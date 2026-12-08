@@ -6,7 +6,7 @@ service cloud.firestore {
       allow create: if request.auth.uid == request.resource.data.ownerId;
       allow update, delete: if request.auth.uid == resource.data.ownerId;
       match /{sub}/{docId} {
-        allow read, create: if request.auth.token.email in
+        allow read, create, update, delete: if request.auth.token.email in
           get(/databases/$(database)/documents/rooms/$(roomId)).data.members;
       }
     }

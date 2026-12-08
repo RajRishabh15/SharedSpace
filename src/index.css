@@ -2,9 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
-body { @apply bg-rose-50 text-slate-800; }
+body {
+  @apply bg-gradient-to-br from-rose-50 via-amber-50/40 to-orange-50 text-slate-800 antialiased min-h-screen;
+}
+
 @layer components {
-  .btn { @apply rounded-lg bg-rose-500 px-4 py-2 font-medium text-white hover:bg-rose-600 disabled:opacity-50; }
-  .input { @apply w-full rounded-lg border border-rose-200 bg-white px-3 py-2 outline-none focus:border-rose-400; }
-  .card { @apply rounded-xl bg-white p-4 shadow-sm; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-rose-600 active:scale-[0.99] disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50/60;
+  }
+  .input {
+    @apply w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-200/60;
+  }
+  .card {
+    @apply rounded-2xl border border-rose-100 bg-white/95 p-5 shadow-sm backdrop-blur;
+  }
 }
