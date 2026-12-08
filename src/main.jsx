@@ -1,25 +1,19 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
+import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from './firebase'
-import { DEMO_USER } from './store'
 import NeonGlyphs from './components/NeonGlyphs'
 import Landing from './pages/Landing'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
 import Dashboard from './pages/Dashboard'
 import Room from './pages/Room'
 import './index.css'
 
-const DEMO_SESSION_KEY = 'memory_rooms_demo_active'
-
-function FloatingNav({ user, onEnterDemo, onSignOut }) {
+function FloatingNav({ user, onSignOut }) {
   const location = useLocation()
   const isRoom = location.pathname.startsWith('/room/')
-
-  const handleGoogleSignIn = () => {
-    if (!auth) return
-    signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message))
-  }
 
   return (
     <header className="sticky top-4 z-30 mx-auto w-full max-w-4xl px-4">
@@ -48,26 +42,21 @@ function FloatingNav({ user, onEnterDemo, onSignOut }) {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-cyan-200/80 sm:inline-flex">
-                {user.isDemo ? 'Demo' : 'Live'}
-              </span>
-              <span className="hidden max-w-[140px] truncate text-xs text-white/65 md:inline">
+              <span className="hidden max-w-[160px] truncate text-xs text-white/65 sm:inline">
                 {user.displayName || user.email}
               </span>
               <button onClick={onSignOut} className="btn-secondary px-4 py-1.5 text-xs">
-                {user.isDemo ? 'Exit Demo' : 'Sign out'}
+                Sign out
               </button>
             </>
           ) : (
             <>
-              {isFirebaseConfigured && (
-                <button onClick={handleGoogleSignIn} className="btn-secondary px-4 py-1.5 text-xs">
-                  Sign in
-                </button>
-              )}
-              <button onClick={onEnterDemo} className="btn px-4 py-1.5 text-xs">
-                Open Space
-              </button>
+              <Link to="/login" className="btn-secondary px-4 py-1.5 text-xs">
+                Log in
+              </Link>
+              <Link to="/signup" className="btn px-4 py-1.5 text-xs">
+                Sign up
+              </Link>
             </>
           )}
         </div>
@@ -77,39 +66,19 @@ function FloatingNav({ user, onEnterDemo, onSignOut }) {
 }
 
 function AppShell() {
-  const [firebaseUser, setFirebaseUser] = useState(isFirebaseConfigured ? undefined : null)
-  const [demoActive, setDemoActive] = useState(() => {
-    try {
-      return localStorage.getItem(DEMO_SESSION_KEY) === '1'
-    } catch {
-      return false
-    }
-  })
+  const [user, setUser] = useState(isFirebaseConfigured ? undefined : null)
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
-    return onAuthStateChanged(auth, setFirebaseUser)
+    return onAuthStateChanged(auth, setUser)
   }, [])
 
-  const enterDemo = () => {
-    localStorage.setItem(DEMO_SESSION_KEY, '1')
-    setDemoActive(true)
-  }
-
   const handleSignOut = async () => {
-    if (demoActive) {
-      localStorage.removeItem(DEMO_SESSION_KEY)
-      setDemoActive(false)
-      return
-    }
     if (auth) await signOut(auth)
   }
 
-  const activeUser = firebaseUser === undefined ? null : firebaseUser || (demoActive ? DEMO_USER : null)
-
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#05060b] text-slate-100">
-      {/* Whole-page interactive WebGL NeonGlyphs background */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <NeonGlyphs
           colors={['#a6f3fa', '#ea6fe0', '#6fd6f7', '#d351b6', '#5aaef0']}
@@ -134,19 +103,19 @@ function AppShell() {
       </div>
 
       <div className="relative z-10 flex min-h-screen flex-col">
-        <FloatingNav user={activeUser} onEnterDemo={enterDemo} onSignOut={handleSignOut} />
+        <FloatingNav user={user === undefined ? null : user} onSignOut={handleSignOut} />
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-8 sm:px-6">
-          {firebaseUser === undefined ? (
+          {user === undefined ? (
             <div className="flex min-h-[60vh] items-center justify-center">
               <div className="glass-pill px-5 py-2.5 text-sm text-white/80">Initializing workspace…</div>
             </div>
-          ) : !activeUser ? (
-            <Landing onEnterDemo={enterDemo} />
           ) : (
             <Routes>
-              <Route path="/" element={<Dashboard user={activeUser} />} />
-              <Route path="/room/:id" element={<Room user={activeUser} />} />
+              <Route path="/" element={user ? <Dashboard user={user} /> : <Landing />} />
+              <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+              <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
+              <Route path="/room/:id" element={user ? <Room user={user} /> : <Navigate to="/login" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           )}

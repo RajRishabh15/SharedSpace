@@ -1,12 +1,11 @@
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
-import { auth, isFirebaseConfigured } from '../firebase'
+import { Link } from 'react-router-dom'
 import { ROOM_CATEGORIES } from '../store'
 
 const PILLARS = [
   {
     tag: '01 · Timeline',
     title: 'Living Chronology',
-    desc: 'Photos, notes, and voice-worthy moments automatically arrange by year into a shared archive.',
+    desc: 'Photos, notes, and milestones automatically arrange by year into a shared archive.',
   },
   {
     tag: '02 · Canvas',
@@ -16,7 +15,7 @@ const PILLARS = [
   {
     tag: '03 · Sound & Film',
     title: 'Music & Video Vault',
-    desc: 'Attach Spotify, Apple Music, or YouTube memories to the exact stories they soundtracked.',
+    desc: 'Attach Spotify, Apple Music, or YouTube memories to the exact moments they soundtracked.',
   },
   {
     tag: '04 · Capsule',
@@ -25,12 +24,7 @@ const PILLARS = [
   },
 ]
 
-export default function Landing({ onEnterDemo }) {
-  const handleGoogleSignIn = () => {
-    if (!auth) return
-    signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message))
-  }
-
+export default function Landing() {
   return (
     <div className="space-y-8 pt-6 sm:pt-12">
       <section className="glass-panel relative overflow-hidden p-8 text-center sm:p-14">
@@ -50,25 +44,13 @@ export default function Landing({ onEnterDemo }) {
           sketch together, save songs, and seal time capsules.
         </p>
 
-        {!isFirebaseConfigured && (
-          <div className="mx-auto mb-7 max-w-lg rounded-2xl border border-amber-300/25 bg-amber-400/[0.07] px-4 py-3 text-left text-xs text-amber-100/90 backdrop-blur-xl">
-            <span className="font-semibold text-amber-200">Local Demo Mode active:</span>{' '}
-            No Firebase <code>.env</code> file is configured yet, so your rooms save locally in your browser.
-          </div>
-        )}
-
         <div className="flex flex-wrap items-center justify-center gap-3">
-          {isFirebaseConfigured && (
-            <button className="btn px-7 py-3 text-sm" onClick={handleGoogleSignIn}>
-              Continue with Google
-            </button>
-          )}
-          <button
-            className={isFirebaseConfigured ? 'btn-secondary px-7 py-3 text-sm' : 'btn px-7 py-3 text-sm'}
-            onClick={onEnterDemo}
-          >
-            {isFirebaseConfigured ? 'Launch Demo Space' : 'Enter Memory Rooms'}
-          </button>
+          <Link to="/signup" className="btn px-7 py-3 text-sm">
+            Get Started
+          </Link>
+          <Link to="/login" className="btn-secondary px-7 py-3 text-sm">
+            Log in
+          </Link>
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-2">

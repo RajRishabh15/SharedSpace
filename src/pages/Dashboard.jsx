@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { createRoom, getUserRole, resetDemoData, ROOM_CATEGORIES, subscribeRooms } from '../store'
+import { createRoom, getUserRole, ROOM_CATEGORIES, subscribeRooms } from '../store'
 
 export default function Dashboard({ user }) {
   const [rooms, setRooms] = useState([])
@@ -17,6 +17,8 @@ export default function Dashboard({ user }) {
     try {
       await createRoom(user, { title, category })
       setTitle('')
+    } catch (err) {
+      alert(err.message)
     } finally {
       setCreating(false)
     }
@@ -24,23 +26,12 @@ export default function Dashboard({ user }) {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-cyan-200/80">Workspace</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Your Memory Rooms</h1>
-          <p className="mt-1 text-sm text-white/60">
-            Open an existing space or start a new room for a trip, relationship, or circle of friends.
-          </p>
-        </div>
-        {user.isDemo && (
-          <button
-            type="button"
-            onClick={resetDemoData}
-            className="btn-secondary whitespace-nowrap px-4 py-2 text-xs"
-          >
-            Reset Sample Data
-          </button>
-        )}
+      <div className="glass-panel">
+        <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-cyan-200/80">Workspace</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-white">Your Memory Rooms</h1>
+        <p className="mt-1 text-sm text-white/60">
+          Open an existing space or start a new room for a trip, relationship, or circle of friends.
+        </p>
       </div>
 
       <form onSubmit={handleCreate} className="glass-surface">
