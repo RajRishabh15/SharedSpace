@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /rooms/{roomId}/{file} {
+      allow read: if member(roomId);
+      allow create: if member(roomId) && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+    function member(roomId) {
+      return request.auth.token.email in
+        firestore.get(/databases/(default)/documents/rooms/$(roomId)).data.members;
+    }
+  }
+}
