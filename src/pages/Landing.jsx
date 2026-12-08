@@ -1,15 +1,28 @@
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from '../firebase'
 import { ROOM_CATEGORIES } from '../store'
-import NeonGlyphs from '../components/NeonGlyphs'
 
-const FEATURES = [
-  { icon: '🕰️', title: 'Living Timeline', desc: 'Every photo and note automatically organizes by year so you can relive your story chronologically.' },
-  { icon: '🎨', title: 'Shared Whiteboard', desc: 'Draw together and pin colorful sticky notes in real time — part Excalidraw, part digital scrapbook.' },
-  { icon: '🎵', title: 'Music Memories', desc: 'Save Spotify, Apple Music, or YouTube Music tracks with the exact moment they remind you of.' },
-  { icon: '📺', title: 'YouTube Collection', desc: 'Collect trip vlogs, hostel laughs, and shared playlists with instant embedded previews.' },
-  { icon: '⏳', title: 'Time Capsule', desc: 'Write letters and lock memories until a future unlock date — sealed until the day arrives.' },
-  { icon: '🔐', title: 'Private Roles', desc: 'Invite friends or family as Owners, Members, or read-only Viewers in your own private spaces.' },
+const PILLARS = [
+  {
+    tag: '01 · Timeline',
+    title: 'Living Chronology',
+    desc: 'Photos, notes, and voice-worthy moments automatically arrange by year into a shared archive.',
+  },
+  {
+    tag: '02 · Canvas',
+    title: 'Shared Whiteboard',
+    desc: 'Sketch freely together and pin translucent sticky notes side by side in real time.',
+  },
+  {
+    tag: '03 · Sound & Film',
+    title: 'Music & Video Vault',
+    desc: 'Attach Spotify, Apple Music, or YouTube memories to the exact stories they soundtracked.',
+  },
+  {
+    tag: '04 · Capsule',
+    title: 'Time-Locked Letters',
+    desc: 'Seal messages until a chosen future date — unreadable by anyone until the countdown ends.',
+  },
 ]
 
 export default function Landing({ onEnterDemo }) {
@@ -19,103 +32,64 @@ export default function Landing({ onEnterDemo }) {
   }
 
   return (
-    <div className="min-h-screen px-4 py-10 sm:px-8">
-      <div className="mx-auto max-w-5xl">
-        <header className="mb-12 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-500 text-xl text-white shadow-sm">
-              ✨
-            </span>
-            <span className="text-xl font-bold tracking-tight text-slate-900">Memory Rooms</span>
-          </div>
-          <span className="rounded-full border border-rose-200 bg-white/80 px-3 py-1 text-xs font-medium text-rose-600">
-            {isFirebaseConfigured ? 'Firebase Connected' : 'Local Demo Ready'}
+    <div className="space-y-8 pt-6 sm:pt-12">
+      <section className="glass-panel relative overflow-hidden p-8 text-center sm:p-14">
+        <div className="mb-5 flex justify-center">
+          <span className="glass-pill font-mono text-[11px] uppercase tracking-widest text-cyan-200">
+            <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(166,243,250,0.9)]" />
+            Private Shared Spaces
           </span>
-        </header>
+        </div>
 
-        <section className="relative mb-10 overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 p-8 text-center text-white shadow-xl sm:p-14">
-          <div className="pointer-events-none absolute inset-0">
-            <NeonGlyphs
-              colors={['#a6f3fa', '#ea6fe0', '#6fd6f7', '#d351b6', '#5aaef0']}
-              cellSize={16}
-              depth={12}
-              tilt={25}
-              turn={0}
-              perspective={60}
-              sway={0.5}
-              density={0.1}
-              speed={0.15}
-              trails={0.25}
-              glow={0.75}
-              scramble={0.5}
-              fade={0.75}
-              aberration={0.5}
-              mouseInteraction={true}
-              burstOnClick={true}
-            />
+        <h1 className="mx-auto mb-4 max-w-2xl text-4xl font-semibold tracking-tight text-white sm:text-6xl">
+          Preserve memories together.
+        </h1>
+
+        <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
+          A quiet, collaborative space for couples, close friends, and families to collect moments,
+          sketch together, save songs, and seal time capsules.
+        </p>
+
+        {!isFirebaseConfigured && (
+          <div className="mx-auto mb-7 max-w-lg rounded-2xl border border-amber-300/25 bg-amber-400/[0.07] px-4 py-3 text-left text-xs text-amber-100/90 backdrop-blur-xl">
+            <span className="font-semibold text-amber-200">Local Demo Mode active:</span>{' '}
+            No Firebase <code>.env</code> file is configured yet, so your rooms save locally in your browser.
           </div>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/35 via-slate-950/55 to-slate-950/80" />
+        )}
 
-          <div className="relative z-10">
-            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-cyan-200 backdrop-blur">
-              Private Digital Spaces · Timelines · Whiteboards · Time Capsules
-            </p>
-            <h1 className="mx-auto mb-4 max-w-2xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-              Preserve Memories Together
-            </h1>
-            <p className="mx-auto mb-8 max-w-2xl text-base text-slate-200 sm:text-lg">
-              Create private digital spaces for friends, couples, families, and classmates.
-              Collect photos, songs, YouTube videos, shared doodles, and sealed time capsules in one living timeline.
-            </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {isFirebaseConfigured && (
+            <button className="btn px-7 py-3 text-sm" onClick={handleGoogleSignIn}>
+              Continue with Google
+            </button>
+          )}
+          <button
+            className={isFirebaseConfigured ? 'btn-secondary px-7 py-3 text-sm' : 'btn px-7 py-3 text-sm'}
+            onClick={onEnterDemo}
+          >
+            {isFirebaseConfigured ? 'Launch Demo Space' : 'Enter Memory Rooms'}
+          </button>
+        </div>
 
-            {!isFirebaseConfigured && (
-              <div className="mx-auto mb-6 max-w-xl rounded-xl border border-amber-300/30 bg-amber-950/60 px-4 py-3 text-left text-xs text-amber-100 backdrop-blur">
-                <p className="font-semibold text-amber-200">Running without Firebase `.env` config</p>
-                <p className="mt-0.5 text-amber-100/90">
-                  No `.env` file was found, so Google Sign-In is disabled. You can explore the full app right now in{' '}
-                  <strong>Local Demo Mode</strong> (saved in your browser), or copy <code>.env.example</code> to <code>.env</code> with your Firebase keys.
-                </p>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              {isFirebaseConfigured && (
-                <button className="btn px-6 py-3 text-base" onClick={handleGoogleSignIn}>
-                  Continue with Google
-                </button>
-              )}
-              <button
-                className={
-                  isFirebaseConfigured
-                    ? 'btn-secondary border-white/20 bg-white/10 px-6 py-3 text-base text-white hover:bg-white/20'
-                    : 'btn px-6 py-3 text-base'
-                }
-                onClick={onEnterDemo}
-              >
-                {isFirebaseConfigured ? 'Try Interactive Demo' : 'Open Memory Rooms (Demo Mode)'}
-              </button>
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-              {ROOM_CATEGORIES.map(cat => (
-                <span key={cat.id} className={`rounded-full border px-3 py-1 text-xs font-medium shadow-sm ${cat.badge}`}>
-                  {cat.emoji} {cat.label}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(f => (
-            <div key={f.title} className="card transition hover:-translate-y-0.5 hover:shadow-md">
-              <div className="mb-2 text-2xl">{f.icon}</div>
-              <h2 className="mb-1 text-base font-bold text-slate-900">{f.title}</h2>
-              <p className="text-sm leading-relaxed text-slate-600">{f.desc}</p>
-            </div>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+          {ROOM_CATEGORIES.map(cat => (
+            <span key={cat.id} className={`glass-pill ${cat.badge}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${cat.dot}`} />
+              {cat.label}
+            </span>
           ))}
-        </section>
-      </div>
+        </div>
+      </section>
+
+      <section className="grid gap-4 sm:grid-cols-2">
+        {PILLARS.map(item => (
+          <div key={item.tag} className="glass-surface transition duration-200 hover:border-white/25 hover:bg-white/[0.07]">
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-cyan-200/80">{item.tag}</p>
+            <h2 className="mb-1.5 text-lg font-medium tracking-tight text-white">{item.title}</h2>
+            <p className="text-sm leading-relaxed text-white/65">{item.desc}</p>
+          </div>
+        ))}
+      </section>
     </div>
   )
 }

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
 
-const PALETTE = ['#e11d48', '#0284c7', '#16a34a', '#d97706', '#7c3aed', '#1e293b']
+const PALETTE = ['#a6f3fa', '#ea6fe0', '#6fd6f7', '#fbbf24', '#34d399', '#f8fafc']
 const NOTE_COLORS = [
-  'bg-amber-100 border-amber-300',
-  'bg-rose-100 border-rose-300',
-  'bg-sky-100 border-sky-300',
-  'bg-emerald-100 border-emerald-300',
+  'border-cyan-300/30 bg-cyan-400/[0.09]',
+  'border-fuchsia-300/30 bg-fuchsia-400/[0.09]',
+  'border-amber-300/30 bg-amber-400/[0.09]',
+  'border-emerald-300/30 bg-emerald-400/[0.09]',
 ]
 
 export default function Whiteboard({ roomId, user, canEdit }) {
@@ -14,7 +14,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
   const points = useRef(null)
   const [strokes, setStrokes] = useState([])
   const [notes, setNotes] = useState([])
-  const [color, setColor] = useState('#e11d48')
+  const [color, setColor] = useState('#a6f3fa')
   const [size, setSize] = useState(4)
   const [noteText, setNoteText] = useState('')
   const [noteColor, setNoteColor] = useState(NOTE_COLORS[0])
@@ -101,7 +101,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
 
   return (
     <div className="space-y-6">
-      <div className="card space-y-3">
+      <div className="glass-surface space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {PALETTE.map(c => (
@@ -110,14 +110,14 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                 type="button"
                 onClick={() => setColor(c)}
                 className={`h-7 w-7 rounded-full border-2 transition ${
-                  color === c ? 'scale-110 border-slate-900' : 'border-white shadow'
+                  color === c ? 'scale-110 border-white shadow-[0_0_12px_rgba(255,255,255,0.45)]' : 'border-white/25'
                 }`}
                 style={{ backgroundColor: c }}
                 aria-label={`Select color ${c}`}
               />
             ))}
             <select
-              className="input w-28 py-1 text-xs"
+              className="input ml-1 w-32 py-1.5 text-xs"
               value={size}
               onChange={e => setSize(Number(e.target.value))}
               aria-label="Brush size"
@@ -129,11 +129,11 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           </div>
           {canEdit && (
             <div className="flex gap-2">
-              <button type="button" onClick={undoStroke} className="btn-secondary px-3 py-1 text-xs">
+              <button type="button" onClick={undoStroke} className="btn-secondary px-4 py-1.5 text-xs">
                 Undo
               </button>
-              <button type="button" onClick={clearBoard} className="btn-secondary px-3 py-1 text-xs text-rose-600">
-                Clear Canvas
+              <button type="button" onClick={clearBoard} className="btn-secondary px-4 py-1.5 text-xs text-rose-200">
+                Clear
               </button>
             </div>
           )}
@@ -143,7 +143,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           ref={canvasRef}
           width="800"
           height="460"
-          className={`w-full touch-none rounded-xl border border-rose-200 bg-white ${
+          className={`w-full touch-none rounded-2xl border border-white/15 bg-slate-950/65 backdrop-blur-xl ${
             canEdit ? 'cursor-crosshair' : 'cursor-default'
           }`}
           onPointerDown={onPointerDown}
@@ -153,14 +153,14 @@ export default function Whiteboard({ roomId, user, canEdit }) {
         />
       </div>
 
-      <div className="card space-y-4">
+      <div className="glass-surface space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-slate-900">Sticky Notes Wall</h3>
-          <span className="text-xs text-slate-400">{notes.length} note(s)</span>
+          <h3 className="text-sm font-medium text-white">Sticky Notes</h3>
+          <span className="font-mono text-xs text-white/45">{notes.length} note(s)</span>
         </div>
 
         {canEdit && (
-          <form onSubmit={addNote} className="flex flex-col gap-2 sm:flex-row">
+          <form onSubmit={addNote} className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <input
               className="input"
               placeholder="Pin a sticky note, inside joke, or trip reminder…"
@@ -173,29 +173,36 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                   key={nc}
                   type="button"
                   onClick={() => setNoteColor(nc)}
-                  className={`h-7 w-7 rounded-lg border ${nc} ${noteColor === nc ? 'ring-2 ring-rose-500' : ''}`}
+                  className={`h-7 w-7 rounded-full border backdrop-blur-xl transition ${nc} ${
+                    noteColor === nc ? 'ring-2 ring-white/75' : 'opacity-70 hover:opacity-100'
+                  }`}
                   aria-label="Choose sticky note color"
                 />
               ))}
-              <button className="btn whitespace-nowrap">Pin Note</button>
+              <button className="btn whitespace-nowrap px-5">Pin Note</button>
             </div>
           </form>
         )}
 
         {notes.length === 0 ? (
-          <p className="text-sm text-slate-500">No sticky notes yet.</p>
+          <p className="text-sm text-white/55">No sticky notes yet.</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {notes.map(n => (
-              <div key={n.id} className={`rounded-2xl border p-4 shadow-sm ${n.color || NOTE_COLORS[0]}`}>
-                <p className="whitespace-pre-wrap text-sm font-medium text-slate-800">{n.text}</p>
-                <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-                  <span>— {n.author}</span>
+              <div
+                key={n.id}
+                className={`rounded-2xl border p-4 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] ${
+                  n.color && !n.color.includes('100') ? n.color : NOTE_COLORS[0]
+                }`}
+              >
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/90">{n.text}</p>
+                <div className="mt-3 flex items-center justify-between text-xs text-white/55">
+                  <span>{n.author}</span>
                   {canEdit && (
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'notes', n.id, user)}
-                      className="hover:text-rose-700"
+                      className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] text-white/65 transition hover:border-rose-400/40 hover:text-rose-200"
                     >
                       Remove
                     </button>

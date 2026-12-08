@@ -14,12 +14,12 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import { db, isFirebaseConfigured, storage } from './firebase'
 
 export const ROOM_CATEGORIES = [
-  { id: 'travel', label: 'Travel Memories', emoji: '🌍', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
-  { id: 'couple', label: 'Couple Room', emoji: '❤️', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
-  { id: 'family', label: 'Family Room', emoji: '👨‍👩‍👧', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
-  { id: 'college', label: 'College Memories', emoji: '🎓', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  { id: 'birthday', label: 'Birthday Room', emoji: '🎂', badge: 'bg-pink-50 text-pink-700 border-pink-200' },
-  { id: 'friends', label: 'Long Distance Friends', emoji: '🏠', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  { id: 'travel', label: 'Travel', dot: 'bg-cyan-300', badge: 'border-cyan-300/30 bg-cyan-400/10 text-cyan-200' },
+  { id: 'couple', label: 'Couple', dot: 'bg-fuchsia-300', badge: 'border-fuchsia-300/30 bg-fuchsia-400/10 text-fuchsia-200' },
+  { id: 'family', label: 'Family', dot: 'bg-amber-300', badge: 'border-amber-300/30 bg-amber-400/10 text-amber-200' },
+  { id: 'college', label: 'College', dot: 'bg-indigo-300', badge: 'border-indigo-300/30 bg-indigo-400/10 text-indigo-200' },
+  { id: 'birthday', label: 'Birthday', dot: 'bg-pink-300', badge: 'border-pink-300/30 bg-pink-400/10 text-pink-200' },
+  { id: 'friends', label: 'Friends', dot: 'bg-emerald-300', badge: 'border-emerald-300/30 bg-emerald-400/10 text-emerald-200' },
 ]
 
 export const DEMO_USER = {
@@ -29,7 +29,7 @@ export const DEMO_USER = {
   isDemo: true,
 }
 
-const DEMO_STORAGE_KEY = 'memory_rooms_demo_v1'
+const DEMO_STORAGE_KEY = 'memory_rooms_demo_v2'
 const DEMO_EVENT = 'memory-rooms-demo-update'
 
 function createInitialDemoData() {
@@ -100,12 +100,12 @@ function createInitialDemoData() {
           },
         ],
         strokes: [
-          { id: 's1', color: '#e11d48', size: 4, points: [120, 140, 160, 110, 210, 140, 260, 105, 310, 145] },
-          { id: 's2', color: '#0284c7', size: 3, points: [100, 320, 200, 300, 300, 320, 400, 300, 500, 320] },
+          { id: 's1', color: '#a6f3fa', size: 4, points: [120, 140, 160, 110, 210, 140, 260, 105, 310, 145] },
+          { id: 's2', color: '#ea6fe0', size: 3, points: [100, 320, 200, 300, 300, 320, 400, 300, 500, 320] },
         ],
         notes: [
-          { id: 'n1', text: 'Next trip: Coorg coffee estate!', color: 'bg-amber-100 border-amber-300', x: 60, y: 40, author: 'Alex Rivera' },
-          { id: 'n2', text: 'Never forget the scooter flat tire 😂', color: 'bg-rose-100 border-rose-300', x: 340, y: 120, author: 'Maya' },
+          { id: 'n1', text: 'Next trip: Coorg coffee estate!', color: 'border-amber-300/30 bg-amber-400/[0.09]', x: 60, y: 40, author: 'Alex Rivera' },
+          { id: 'n2', text: 'Never forget the scooter flat tire 😂', color: 'border-fuchsia-300/30 bg-fuchsia-400/[0.09]', x: 340, y: 120, author: 'Maya' },
         ],
         music: [
           {
@@ -180,7 +180,7 @@ function createInitialDemoData() {
           },
         ],
         strokes: [],
-        notes: [{ id: 'n3', text: 'Reunion in December!', color: 'bg-sky-100 border-sky-300', x: 90, y: 80, author: 'Rohan' }],
+        notes: [{ id: 'n3', text: 'Reunion in December!', color: 'border-cyan-300/30 bg-cyan-400/[0.09]', x: 90, y: 80, author: 'Rohan' }],
         music: [],
         videos: [],
         capsules: [],

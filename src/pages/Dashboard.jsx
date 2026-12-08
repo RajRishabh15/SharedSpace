@@ -24,54 +24,54 @@ export default function Dashboard({ user }) {
 
   return (
     <div className="space-y-6">
-      <div className="card flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="glass-panel flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Your Memory Rooms</h1>
-          <p className="text-sm text-slate-500">
-            Create a private room or open an existing space to add photos, drawings, songs, and time capsules.
+          <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-cyan-200/80">Workspace</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-white">Your Memory Rooms</h1>
+          <p className="mt-1 text-sm text-white/60">
+            Open an existing space or start a new room for a trip, relationship, or circle of friends.
           </p>
         </div>
         {user.isDemo && (
           <button
             type="button"
             onClick={resetDemoData}
-            className="btn-secondary whitespace-nowrap text-xs"
-            title="Restore sample rooms and memories"
+            className="btn-secondary whitespace-nowrap px-4 py-2 text-xs"
           >
             Reset Sample Data
           </button>
         )}
       </div>
 
-      <form onSubmit={handleCreate} className="card space-y-3">
-        <div className="flex flex-col gap-2 sm:flex-row">
+      <form onSubmit={handleCreate} className="glass-surface">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <input
             className="input"
-            placeholder="Create a room, e.g. Goa Trip, College Gang, Anniversary..."
+            placeholder="Name a new room (e.g. Goa Trip, College Gang, Sunday Film Club)"
             value={title}
             onChange={e => setTitle(e.target.value)}
           />
           <select
-            className="input sm:w-52"
+            className="input sm:w-44"
             value={category}
             onChange={e => setCategory(e.target.value)}
             aria-label="Room category"
           >
             {ROOM_CATEGORIES.map(c => (
               <option key={c.id} value={c.id}>
-                {c.emoji} {c.label}
+                {c.label}
               </option>
             ))}
           </select>
-          <button className="btn whitespace-nowrap" disabled={creating}>
+          <button className="btn whitespace-nowrap px-6" disabled={creating}>
             {creating ? 'Creating…' : '+ Create Room'}
           </button>
         </div>
       </form>
 
       {rooms.length === 0 ? (
-        <div className="card py-12 text-center text-slate-500">
-          No rooms yet. Create your first Memory Room above!
+        <div className="glass-surface py-14 text-center text-sm text-white/60">
+          No rooms yet. Create your first Memory Room above.
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -82,22 +82,25 @@ export default function Dashboard({ user }) {
               <Link
                 key={r.id}
                 to={`/room/${r.id}`}
-                className="card group flex flex-col justify-between transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md"
+                className="glass-surface group flex flex-col justify-between transition duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.08]"
               >
                 <div>
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${cat.badge}`}>
-                      {cat.emoji} {cat.label}
+                    <span className={`glass-pill ${cat.badge}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${cat.dot}`} />
+                      {cat.label}
                     </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-600">
-                      {role}
-                    </span>
+                    <span className="glass-pill capitalize text-white/65">{role}</span>
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900 group-hover:text-rose-600">{r.title}</h2>
+                  <h2 className="text-lg font-medium tracking-tight text-white transition group-hover:text-cyan-200">
+                    {r.title}
+                  </h2>
                 </div>
-                <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+                <div className="mt-5 flex items-center justify-between text-xs text-white/55">
                   <span>{r.members?.length || 1} member(s)</span>
-                  <span className="font-medium text-rose-500 group-hover:translate-x-0.5 transition">Open room →</span>
+                  <span className="font-medium text-cyan-200/80 transition group-hover:translate-x-0.5 group-hover:text-cyan-200">
+                    Open →
+                  </span>
                 </div>
               </Link>
             )

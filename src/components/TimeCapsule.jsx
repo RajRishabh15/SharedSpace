@@ -5,8 +5,7 @@ function getDaysRemaining(unlockDate) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const target = new Date(`${unlockDate}T00:00:00`)
-  const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24))
-  return diff
+  return Math.ceil((target - today) / (1000 * 60 * 60 * 24))
 }
 
 export default function TimeCapsule({ roomId, user, canEdit }) {
@@ -34,23 +33,24 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
   return (
     <div className="space-y-6">
       {canEdit && (
-        <form onSubmit={sealCapsule} className="card space-y-3 border-amber-200 bg-gradient-to-br from-white to-amber-50/50">
+        <form onSubmit={sealCapsule} className="glass-surface space-y-3 border-fuchsia-300/20">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-slate-800">⏳ Seal a New Time Capsule</h2>
-              <p className="text-xs text-slate-500">Nobody can read the message until the unlock date arrives.</p>
+              <h2 className="text-sm font-medium text-white/90">Seal a Time Capsule</h2>
+              <p className="text-xs text-white/50">Locked to every member until the unlock date arrives.</p>
             </div>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-fuchsia-200/80">Encrypted by Date</span>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             <input
               className="input"
               placeholder="Title (e.g. Message for Future Us)"
               value={title}
               onChange={e => setTitle(e.target.value)}
             />
-            <div className="flex items-center gap-2">
-              <label className="whitespace-nowrap text-xs font-medium text-slate-600" htmlFor="unlock-date">
-                Unlock on
+            <div className="flex items-center gap-2.5">
+              <label className="whitespace-nowrap font-mono text-xs text-white/60" htmlFor="unlock-date">
+                Unlock
               </label>
               <input
                 id="unlock-date"
@@ -63,19 +63,19 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
             </div>
           </div>
           <textarea
-            className="input min-h-[84px]"
+            className="input min-h-[88px]"
             required
             placeholder="Write something to your future selves..."
             value={content}
             onChange={e => setContent(e.target.value)}
           />
-          <button className="btn">Seal Time Capsule</button>
+          <button className="btn px-6">Seal Time Capsule</button>
         </form>
       )}
 
       {capsules.length === 0 ? (
-        <div className="card py-12 text-center text-slate-500">
-          No time capsules sealed yet. Write a letter to the future!
+        <div className="glass-surface py-14 text-center text-sm text-white/60">
+          No time capsules sealed yet.
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -85,28 +85,28 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
             return (
               <div
                 key={cap.id}
-                className={`card space-y-3 ${
-                  isLocked
-                    ? 'border-amber-200 bg-gradient-to-br from-amber-50/70 to-white'
-                    : 'border-emerald-200 bg-gradient-to-br from-emerald-50/60 to-white'
+                className={`glass-surface space-y-3.5 ${
+                  isLocked ? 'border-amber-300/25' : 'border-emerald-300/25'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span
-                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        isLocked ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                      className={`glass-pill ${
+                        isLocked
+                          ? 'border-amber-300/35 bg-amber-400/10 text-amber-200'
+                          : 'border-emerald-300/35 bg-emerald-400/10 text-emerald-200'
                       }`}
                     >
-                      {isLocked ? `🔒 Locked · ${daysLeft} day(s) left` : '🔓 Unlocked'}
+                      {isLocked ? `Locked · ${daysLeft}d left` : 'Unlocked'}
                     </span>
-                    <h3 className="mt-1.5 font-bold text-slate-900">{cap.title}</h3>
+                    <h3 className="mt-2 text-base font-medium text-white">{cap.title}</h3>
                   </div>
                   {canEdit && (
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'capsules', cap.id, user)}
-                      className="text-xs text-slate-400 hover:text-rose-600"
+                      className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-white/55 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200"
                     >
                       Delete
                     </button>
@@ -114,16 +114,18 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
                 </div>
 
                 {isLocked ? (
-                  <div className="rounded-xl border border-dashed border-amber-300 bg-white/80 p-4 text-center text-sm text-amber-900">
-                    Sealed by <strong>{cap.author}</strong> on {cap.createdAt}.
-                    <div className="mt-1 text-xs text-amber-700">Unlocks on {cap.unlockDate}</div>
+                  <div className="rounded-2xl border border-dashed border-amber-300/30 bg-white/[0.03] p-5 text-center text-xs text-amber-100/80">
+                    Sealed by <strong className="text-white">{cap.author}</strong> on {cap.createdAt}.
+                    <div className="mt-1.5 font-mono text-[11px] uppercase tracking-wider text-amber-200">
+                      Unlocks {cap.unlockDate}
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <p className="whitespace-pre-wrap rounded-xl bg-white/80 p-3 text-sm text-slate-800">
+                    <p className="whitespace-pre-wrap rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-sm leading-relaxed text-white/90">
                       {cap.content}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="font-mono text-[11px] text-white/50">
                       Sealed by {cap.author} · Unlocked {cap.unlockDate}
                     </p>
                   </div>

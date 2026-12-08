@@ -44,14 +44,12 @@ export default function VideoMemories({ roomId, user, canEdit }) {
   return (
     <div className="space-y-6">
       {canEdit && (
-        <form onSubmit={saveVideo} className="card space-y-3">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-700">Add a YouTube Video Memory</h2>
-            <p className="text-xs text-slate-400">
-              First coding tutorial, funny hostel video, or trip vlog — embedded right in your room
-            </p>
+        <form onSubmit={saveVideo} className="glass-surface space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-medium text-white/90">Add a YouTube Memory</h2>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-white/45">Video Collection</span>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             <input
               className="input"
               placeholder="Video title (e.g. Hostel Karaoke Night)"
@@ -67,32 +65,32 @@ export default function VideoMemories({ roomId, user, canEdit }) {
               onChange={e => setUrl(e.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-2.5 sm:flex-row">
             <input
               className="input"
               placeholder="Add a memory note about this video..."
               value={note}
               onChange={e => setNote(e.target.value)}
             />
-            <button className="btn whitespace-nowrap">Add Video</button>
+            <button className="btn whitespace-nowrap px-6">Add Video</button>
           </div>
         </form>
       )}
 
       {videos.length === 0 ? (
-        <div className="card py-12 text-center text-slate-500">
-          No video memories saved yet. Paste a YouTube link above!
+        <div className="glass-surface py-14 text-center text-sm text-white/60">
+          No video memories saved yet.
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {videos.map(v => {
             const ytId = extractYouTubeId(v.url)
             return (
-              <div key={v.id} className="card space-y-3">
+              <div key={v.id} className="glass-surface space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-bold text-slate-900">{v.title}</h3>
-                    <p className="text-xs text-slate-400">
+                    <h3 className="text-base font-medium text-white">{v.title}</h3>
+                    <p className="mt-0.5 font-mono text-xs text-white/45">
                       {v.date} · {v.author}
                     </p>
                   </div>
@@ -100,14 +98,14 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'videos', v.id, user)}
-                      className="text-xs text-slate-400 hover:text-rose-600"
+                      className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-white/55 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200"
                     >
                       Delete
                     </button>
                   )}
                 </div>
                 {ytId ? (
-                  <div className="aspect-video overflow-hidden rounded-xl bg-slate-900">
+                  <div className="aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black/60">
                     <iframe
                       title={v.title}
                       src={`https://www.youtube.com/embed/${ytId}`}
@@ -122,12 +120,12 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                     href={v.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="block rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600 hover:underline"
+                    className="btn-secondary inline-flex px-4 py-2 text-xs"
                   >
                     Open Video Link ↗
                   </a>
                 )}
-                {v.note && <p className="text-sm text-slate-600">{v.note}</p>}
+                {v.note && <p className="text-sm leading-relaxed text-white/75">{v.note}</p>}
               </div>
             )
           })}

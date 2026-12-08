@@ -7,7 +7,7 @@ function getSpotifyEmbedUrl(rawUrl) {
     if (!u.hostname.includes('spotify.com')) return null
     const parts = u.pathname.split('/').filter(Boolean)
     if (parts.length >= 2 && ['track', 'album', 'playlist'].includes(parts[0])) {
-      return `https://open.spotify.com/embed/${parts[0]}/${parts[1]}`
+      return `https://open.spotify.com/embed/${parts[0]}/${parts[1]}?theme=0`
     }
     return null
   } catch {
@@ -50,12 +50,12 @@ export default function MusicMemories({ roomId, user, canEdit }) {
   return (
     <div className="space-y-6">
       {canEdit && (
-        <form onSubmit={saveSong} className="card space-y-3">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-700">Save a Song Memory</h2>
-            <p className="text-xs text-slate-400">Paste a Spotify, Apple Music, or YouTube Music link</p>
+        <form onSubmit={saveSong} className="glass-surface space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-medium text-white/90">Save a Song Memory</h2>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-white/45">Spotify · Apple · YT Music</span>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2">
             <input
               className="input"
               placeholder="Song & Artist (e.g. Ilahi — Arijit Singh)"
@@ -71,48 +71,48 @@ export default function MusicMemories({ roomId, user, canEdit }) {
               onChange={e => setUrl(e.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-2.5 sm:flex-row">
             <input
               className="input"
-              placeholder="Why does this song matter? e.g. 'This song reminds me of our road trip.'"
+              placeholder="What moment does this song bring back?"
               value={note}
               onChange={e => setNote(e.target.value)}
             />
-            <button className="btn whitespace-nowrap">Save Song</button>
+            <button className="btn whitespace-nowrap px-6">Save Song</button>
           </div>
         </form>
       )}
 
       {songs.length === 0 ? (
-        <div className="card py-12 text-center text-slate-500">
-          No music memories yet. Add the soundtrack of this room!
+        <div className="glass-surface py-14 text-center text-sm text-white/60">
+          No music memories yet.
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {songs.map(song => {
             const embedUrl = getSpotifyEmbedUrl(song.url)
             return (
-              <div key={song.id} className="card flex flex-col justify-between gap-3">
-                <div className="space-y-2">
+              <div key={song.id} className="glass-surface flex flex-col justify-between gap-3.5">
+                <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="inline-block rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700">
-                        🎵 {song.platform}
+                      <span className="glass-pill border-cyan-300/30 bg-cyan-400/10 text-cyan-200">
+                        {song.platform}
                       </span>
-                      <h3 className="mt-1 font-bold text-slate-900">{song.title}</h3>
+                      <h3 className="mt-2 text-base font-medium text-white">{song.title}</h3>
                     </div>
                     {canEdit && (
                       <button
                         type="button"
                         onClick={() => deleteSubItem(roomId, 'music', song.id, user)}
-                        className="text-xs text-slate-400 hover:text-rose-600"
+                        className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-white/55 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200"
                       >
                         Delete
                       </button>
                     )}
                   </div>
                   {song.note && (
-                    <p className="rounded-xl bg-amber-50/70 px-3 py-2 text-sm italic text-slate-700">
+                    <p className="rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm italic text-white/75">
                       “{song.note}”
                     </p>
                   )}
@@ -124,19 +124,19 @@ export default function MusicMemories({ roomId, user, canEdit }) {
                       height="152"
                       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                       loading="lazy"
-                      className="rounded-xl border-0"
+                      className="rounded-2xl border border-white/10"
                     />
                   )}
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-400">
-                  <span>Added by {song.author}</span>
+                <div className="flex items-center justify-between text-xs text-white/50">
+                  <span>{song.author}</span>
                   <a
                     href={song.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-medium text-rose-600 hover:underline"
+                    className="btn-secondary px-3.5 py-1 text-xs"
                   >
-                    Open in {song.platform} ↗
+                    Open ↗
                   </a>
                 </div>
               </div>

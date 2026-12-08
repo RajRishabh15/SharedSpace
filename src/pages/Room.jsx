@@ -7,13 +7,7 @@ import MusicMemories from '../components/MusicMemories'
 import VideoMemories from '../components/VideoMemories'
 import TimeCapsule from '../components/TimeCapsule'
 
-const TABS = [
-  { id: 'Timeline', label: '🕰️ Timeline' },
-  { id: 'Whiteboard', label: '🎨 Whiteboard' },
-  { id: 'Music', label: '🎵 Music' },
-  { id: 'Videos', label: '📺 Videos' },
-  { id: 'Time Capsule', label: '⏳ Time Capsule' },
-]
+const TABS = ['Timeline', 'Whiteboard', 'Music', 'Videos', 'Time Capsule']
 
 export default function Room({ user }) {
   const { id } = useParams()
@@ -25,12 +19,21 @@ export default function Room({ user }) {
 
   useEffect(() => subscribeRoom(id, user, setRoom), [id, user])
 
-  if (room === undefined) return <p className="p-6 text-slate-500">Loading room…</p>
+  if (room === undefined) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center">
+        <div className="glass-pill px-5 py-2 text-sm text-white/75">Loading room…</div>
+      </div>
+    )
+  }
+
   if (!room) {
     return (
-      <div className="card space-y-3 py-10 text-center">
-        <p className="text-slate-600">Room not found or you do not have access.</p>
-        <Link to="/" className="btn inline-flex">Back to Dashboard</Link>
+      <div className="glass-panel space-y-4 py-12 text-center">
+        <p className="text-white/75">Room not found or you do not have access.</p>
+        <Link to="/" className="btn inline-flex">
+          Back to Rooms
+        </Link>
       </div>
     )
   }
@@ -48,54 +51,56 @@ export default function Room({ user }) {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="card space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <Link to="/" className="mb-1 inline-block text-xs font-medium text-rose-600 hover:underline">
+    <div className="space-y-6">
+      <div className="glass-panel space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-200/80 transition hover:text-cyan-200">
               ← All Rooms
             </Link>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold text-slate-900">{room.title}</h1>
-              <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${cat.badge}`}>
-                {cat.emoji} {cat.label}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{room.title}</h1>
+              <span className={`glass-pill ${cat.badge}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${cat.dot}`} />
+                {cat.label}
               </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-600">
-                Your role: {role}
-              </span>
+              <span className="glass-pill capitalize text-white/65">{role}</span>
             </div>
           </div>
+
           <button
             type="button"
             onClick={() => setShowMembers(v => !v)}
-            className="btn-secondary text-xs"
+            className="btn-secondary px-4 py-2 text-xs"
           >
-            👥 Members ({room.members?.length || 1})
+            Members ({room.members?.length || 1})
           </button>
         </div>
 
         {showMembers && (
-          <div className="space-y-3 rounded-xl border border-rose-100 bg-rose-50/40 p-4">
+          <div className="space-y-3 rounded-2xl border border-white/[0.12] bg-white/[0.04] p-4 backdrop-blur-xl">
             <div className="flex flex-wrap gap-2">
               {room.members?.map(email => {
                 const memberRole = room.roles?.[email] || (email === user.email && isOwner ? 'owner' : 'member')
                 return (
                   <div
                     key={email}
-                    className="flex items-center gap-2 rounded-full border border-rose-200 bg-white px-3 py-1 text-xs"
+                    className="glass-pill gap-2 py-1 pl-3 pr-2"
                   >
-                    <span className="text-slate-700">{email}</span>
+                    <span className="text-white/85">{email}</span>
                     {isOwner && memberRole !== 'owner' ? (
                       <select
                         value={memberRole}
                         onChange={e => updateMemberRole(id, user, email, e.target.value)}
-                        className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs capitalize"
+                        className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] capitalize text-white outline-none"
                       >
                         <option value="member">member</option>
                         <option value="viewer">viewer</option>
                       </select>
                     ) : (
-                      <span className="font-semibold capitalize text-rose-600">{memberRole}</span>
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium capitalize text-cyan-200">
+                        {memberRole}
+                      </span>
                     )}
                   </div>
                 )
@@ -113,39 +118,39 @@ export default function Room({ user }) {
                   onChange={e => setInviteEmail(e.target.value)}
                 />
                 <select
-                  className="input sm:w-36"
+                  className="input sm:w-40"
                   value={inviteRole}
                   onChange={e => setInviteRole(e.target.value)}
                 >
                   <option value="member">Member (Edit)</option>
                   <option value="viewer">Viewer (Read-only)</option>
                 </select>
-                <button className="btn whitespace-nowrap">Invite</button>
+                <button className="btn whitespace-nowrap px-5">Invite</button>
               </form>
             )}
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2">
+        <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] p-1.5 backdrop-blur-xl">
           {TABS.map(t => (
             <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                tab === t.id
-                  ? 'bg-rose-500 text-white shadow-sm'
-                  : 'bg-rose-50 text-slate-700 hover:bg-rose-100'
+              key={t}
+              onClick={() => setTab(t)}
+              className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200 sm:text-sm ${
+                tab === t
+                  ? 'border border-cyan-200/40 bg-gradient-to-b from-cyan-300/25 via-fuchsia-400/15 to-white/10 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.4),0_6px_20px_rgba(111,214,247,0.2)]'
+                  : 'border border-transparent text-white/65 hover:bg-white/[0.07] hover:text-white'
               }`}
             >
-              {t.label}
+              {t}
             </button>
           ))}
         </div>
       </div>
 
       {!canEdit && (
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs text-slate-600">
-          You have <strong>Viewer</strong> (read-only) access in this room.
+        <div className="glass-pill px-4 py-2 text-xs text-white/75">
+          Read-only Viewer access in this room.
         </div>
       )}
 

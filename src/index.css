@@ -2,21 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-gradient-to-br from-rose-50 via-amber-50/40 to-orange-50 text-slate-800 antialiased min-h-screen;
+@layer base {
+  html,
+  body {
+    @apply min-h-screen bg-[#05060b] text-slate-100 antialiased selection:bg-cyan-400/30 selection:text-white;
+  }
+
+  select option {
+    background-color: #0b0e17;
+    color: #f1f5f9;
+  }
 }
 
 @layer components {
+  .glass-panel {
+    @apply rounded-3xl border border-white/[0.14] bg-white/[0.06] p-6 backdrop-blur-2xl;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+      0 24px 60px -12px rgba(0, 0, 0, 0.55);
+  }
+
+  .glass-surface {
+    @apply rounded-2xl border border-white/[0.11] bg-white/[0.045] p-5 backdrop-blur-xl;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
+      0 12px 32px -8px rgba(0, 0, 0, 0.4);
+  }
+
+  .glass-nav {
+    @apply rounded-full border border-white/[0.16] bg-white/[0.07] backdrop-blur-2xl;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+      0 18px 44px -10px rgba(0, 0, 0, 0.6);
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-rose-600 active:scale-[0.99] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-cyan-200/35 bg-gradient-to-b from-cyan-300/25 via-fuchsia-400/15 to-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-xl transition-all duration-200 hover:border-cyan-200/55 hover:from-cyan-300/35 hover:via-fuchsia-400/25 hover:to-white/15 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
+      0 8px 28px -4px rgba(111, 214, 247, 0.22);
   }
+
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2 font-medium text-slate-700 shadow-sm transition hover:border-rose-300 hover:bg-rose-50/60;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/[0.2] bg-white/[0.08] px-5 py-2.5 text-sm font-medium text-white/90 backdrop-blur-xl transition-all duration-200 hover:border-white/35 hover:bg-white/[0.15] hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+      0 8px 24px -6px rgba(0, 0, 0, 0.4);
   }
+
+  .btn-icon {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.18] bg-white/[0.08] text-white/85 backdrop-blur-xl transition-all duration-200 hover:border-white/35 hover:bg-white/[0.16] hover:text-white active:scale-95;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+  }
+
   .input {
-    @apply w-full rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-200/60;
+    @apply w-full rounded-2xl border border-white/[0.14] bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder:text-white/40 backdrop-blur-xl outline-none transition focus:border-cyan-300/50 focus:bg-white/[0.08] focus:ring-2 focus:ring-cyan-300/20;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
   }
+
   .card {
-    @apply rounded-2xl border border-rose-100 bg-white/95 p-5 shadow-sm backdrop-blur;
+    @apply glass-surface;
+  }
+
+  .glass-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/[0.15] bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/80 backdrop-blur-xl;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
   }
 }
