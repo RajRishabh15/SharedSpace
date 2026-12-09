@@ -98,7 +98,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'videos', v.id, user)}
-                      className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                     >
                       Delete
                     </button>

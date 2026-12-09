@@ -79,7 +79,7 @@ export default function Timeline({ roomId, user, canEdit }) {
             <input
               type="file"
               accept="image/*"
-              className="text-xs text-neutral-600 file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-rose-200 file:bg-rose-50 file:px-3.5 file:py-1.5 file:text-xs file:font-medium file:text-rose-700 hover:file:bg-rose-100"
+              className="text-xs text-neutral-600 file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-violet-200 file:bg-violet-50 file:px-3.5 file:py-1.5 file:text-xs file:font-medium file:text-violet-700 hover:file:bg-violet-100"
               onChange={e => setFile(e.target.files?.[0] || null)}
             />
             <div className="flex flex-1 gap-2 sm:justify-end">
@@ -103,7 +103,7 @@ export default function Timeline({ roomId, user, canEdit }) {
           No memories on this timeline yet.
         </div>
       ) : (
-        <div className="space-y-6 border-l-2 border-rose-300/70 pl-6">
+        <div className="space-y-6 border-l-2 border-violet-300/70 pl-6">
           {items.map((m, i) => {
             const year = (m.date || '').slice(0, 4)
             const prevYear = (items[i - 1]?.date || '').slice(0, 4)
@@ -111,7 +111,7 @@ export default function Timeline({ roomId, user, canEdit }) {
               <div key={m.id} className="relative">
                 {year && year !== prevYear && (
                   <div className="mb-3 -ml-10 flex items-center">
-                    <span className="glass-pill border-rose-300 bg-rose-500 px-3.5 py-1 font-mono text-xs font-semibold text-white">
+                    <span className="glass-pill border-violet-300 bg-gradient-to-r from-sky-400 via-violet-400 to-pink-400 px-3.5 py-1 font-mono text-xs font-semibold text-white">
                       {year}
                     </span>
                   </div>
@@ -125,7 +125,7 @@ export default function Timeline({ roomId, user, canEdit }) {
                       <button
                         type="button"
                         onClick={() => deleteSubItem(roomId, 'memories', m.id, user)}
-                        className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                       >
                         Delete
                       </button>
@@ -150,8 +150,8 @@ export default function Timeline({ roomId, user, canEdit }) {
                           onClick={() => toggleReaction(m, emoji)}
                           className={`rounded-full border px-3 py-1 text-xs transition ${
                             count > 0
-                              ? 'border-rose-200 bg-rose-50 text-rose-700'
-                              : 'border-neutral-200 bg-white text-neutral-600 hover:border-rose-200 hover:bg-rose-50/50'
+                              ? 'border-pink-200 bg-pink-50 text-pink-700'
+                              : 'border-neutral-200 bg-white text-neutral-600 hover:border-violet-200 hover:bg-violet-50/50'
                           }`}
                         >
                           {emoji} {count > 0 ? count : ''}
@@ -161,10 +161,10 @@ export default function Timeline({ roomId, user, canEdit }) {
                   </div>
 
                   {(m.comments?.length > 0 || canEdit) && (
-                    <div className="space-y-2 border-t border-rose-100 pt-3">
+                    <div className="space-y-2 border-t border-violet-100 pt-3">
                       {m.comments?.map(c => (
-                        <div key={c.id} className="rounded-2xl border border-rose-100 bg-rose-50/60 px-3.5 py-2 text-xs">
-                          <span className="font-semibold text-rose-700">{c.author}: </span>
+                        <div key={c.id} className="rounded-2xl border border-sky-100 bg-sky-50/60 px-3.5 py-2 text-xs">
+                          <span className="font-semibold text-violet-700">{c.author}: </span>
                           <span className="text-neutral-700">{c.text}</span>
                         </div>
                       ))}

@@ -27,7 +27,7 @@ export default function Dashboard({ user }) {
   return (
     <div className="space-y-6">
       <div className="glass-panel">
-        <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-rose-600">Workspace</p>
+        <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-violet-600">Workspace</p>
         <h1 className="font-serif text-3xl font-medium tracking-tight text-neutral-950">Your Memory Rooms</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Open an existing space or start a new room for a trip, reunion, family archive, or circle of friends.
@@ -73,7 +73,7 @@ export default function Dashboard({ user }) {
               <Link
                 key={r.id}
                 to={`/room/${r.id}`}
-                className="glass-surface group flex flex-col justify-between transition duration-200 hover:-translate-y-0.5 hover:border-rose-300"
+                className="glass-surface group flex flex-col justify-between transition duration-200 hover:-translate-y-0.5 hover:border-violet-300"
               >
                 <div>
                   <div className="mb-3 flex items-center justify-between gap-2">
@@ -83,13 +83,13 @@ export default function Dashboard({ user }) {
                     </span>
                     <span className="glass-pill capitalize text-neutral-600">{role}</span>
                   </div>
-                  <h2 className="font-serif text-xl font-medium tracking-tight text-neutral-950 transition group-hover:text-rose-600">
+                  <h2 className="font-serif text-xl font-medium tracking-tight text-neutral-950 transition group-hover:text-violet-600">
                     {r.title}
                   </h2>
                 </div>
                 <div className="mt-5 flex items-center justify-between text-xs text-neutral-500">
                   <span>{r.members?.length || 1} member(s)</span>
-                  <span className="font-medium text-rose-600 transition group-hover:translate-x-0.5">
+                  <span className="font-medium text-violet-600 transition group-hover:translate-x-0.5">
                     Open →
                   </span>
                 </div>

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
 
-const PALETTE = ['#e11d48', '#0284c7', '#16a34a', '#d97706', '#7c3aed', '#111827']
+const PALETTE = ['#38bdf8', '#34d399', '#8b5cf6', '#f472b6', '#0284c7', '#1e293b']
 const NOTE_COLORS = [
-  'border-amber-200 bg-amber-50/90 text-amber-950',
-  'border-rose-200 bg-rose-50/90 text-rose-950',
   'border-sky-200 bg-sky-50/90 text-sky-950',
   'border-emerald-200 bg-emerald-50/90 text-emerald-950',
+  'border-violet-200 bg-violet-50/90 text-violet-950',
+  'border-pink-200 bg-pink-50/90 text-pink-950',
 ]
 
 export default function Whiteboard({ roomId, user, canEdit }) {
@@ -14,7 +14,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
   const points = useRef(null)
   const [strokes, setStrokes] = useState([])
   const [notes, setNotes] = useState([])
-  const [color, setColor] = useState('#e11d48')
+  const [color, setColor] = useState('#8b5cf6')
   const [size, setSize] = useState(4)
   const [noteText, setNoteText] = useState('')
   const [noteColor, setNoteColor] = useState(NOTE_COLORS[0])
@@ -132,7 +132,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
               <button type="button" onClick={undoStroke} className="btn-secondary px-4 py-1.5 text-xs">
                 Undo
               </button>
-              <button type="button" onClick={clearBoard} className="btn-secondary px-4 py-1.5 text-xs text-rose-600">
+              <button type="button" onClick={clearBoard} className="btn-secondary px-4 py-1.5 text-xs text-pink-600">
                 Clear
               </button>
             </div>
@@ -143,7 +143,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           ref={canvasRef}
           width="800"
           height="460"
-          className={`w-full touch-none rounded-2xl border border-rose-200/80 bg-white/95 ${
+          className={`w-full touch-none rounded-2xl border border-violet-200/80 bg-white/95 ${
             canEdit ? 'cursor-crosshair' : 'cursor-default'
           }`}
           onPointerDown={onPointerDown}
@@ -174,7 +174,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                   type="button"
                   onClick={() => setNoteColor(nc)}
                   className={`h-7 w-7 rounded-full border transition ${nc} ${
-                    noteColor === nc ? 'ring-2 ring-rose-500' : 'opacity-80 hover:opacity-100'
+                    noteColor === nc ? 'ring-2 ring-violet-500' : 'opacity-80 hover:opacity-100'
                   }`}
                   aria-label="Choose sticky note color"
                 />
@@ -202,7 +202,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'notes', n.id, user)}
-                      className="rounded-full border border-black/10 px-2.5 py-0.5 text-[11px] transition hover:border-rose-400 hover:text-rose-700"
+                      className="rounded-full border border-black/10 px-2.5 py-0.5 text-[11px] transition hover:border-pink-400 hover:text-pink-700"
                     >
                       Remove
                     </button>

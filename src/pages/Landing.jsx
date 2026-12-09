@@ -18,23 +18,29 @@ const CHAPTERS = [
 ]
 
 const EDITIONS = [
-  { title: 'Road Trips', desc: 'Highway stops, car playlists, and every blurry night photo kept in order.' },
-  { title: 'Family Archive', desc: 'Birthdays, old scanned prints, and milestones even grandparents can browse.' },
-  { title: 'College Hostel', desc: 'Late-night chai runs, fest clips, and farewell notes before everyone moves out.' },
-  { title: 'Friend Circles', desc: 'The doodles, inside jokes, and songs that usually get buried in group chats.' },
+  {
+    title: 'Road Trips',
+    desc: 'Highway stops, car playlists, and every blurry night photo kept in order.',
+    tint: 'border-sky-200/80 hover:border-sky-300',
+  },
+  {
+    title: 'Family Archive',
+    desc: 'Birthdays, old scanned prints, and milestones even grandparents can browse.',
+    tint: 'border-emerald-200/80 hover:border-emerald-300',
+  },
+  {
+    title: 'College Hostel',
+    desc: 'Late-night chai runs, fest clips, and farewell notes before everyone moves out.',
+    tint: 'border-violet-200/80 hover:border-violet-300',
+  },
+  {
+    title: 'Friend Circles',
+    desc: 'The doodles, inside jokes, and songs that usually get buried in group chats.',
+    tint: 'border-pink-200/80 hover:border-pink-300',
+  },
 ]
 
-function PolaroidCard({
-  title,
-  meta,
-  stamp,
-  backNote,
-  backTag,
-  tiltClass,
-  sceneBw,
-  sceneColor,
-  isColorful,
-}) {
+function PolaroidCard({ title, meta, stamp, backNote, backTag, tiltClass, sceneClass, backClass }) {
   const [flipped, setFlipped] = useState(false)
 
   return (
@@ -53,57 +59,46 @@ function PolaroidCard({
         {/* Front Side */}
         <div
           style={{ backfaceVisibility: 'hidden' }}
-          className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-neutral-900/[0.14] bg-white p-2.5 shadow-[0_18px_36px_rgba(15,23,42,0.12)]"
+          className="absolute inset-0 flex flex-col justify-between rounded-2xl border border-violet-200/80 bg-white p-2.5 shadow-[0_18px_36px_rgba(139,92,246,0.14)]"
         >
-          <div
-            className={`relative h-36 overflow-hidden rounded-xl border p-3 transition-all duration-500 ${
-              isColorful ? sceneColor : sceneBw
-            }`}
-          >
-            <div
-              className={`absolute bottom-4 left-4 right-4 h-10 rounded-full blur-xl ${
-                isColorful ? 'bg-amber-200/70' : 'bg-white/40'
-              }`}
-            />
+          <div className={`relative h-36 overflow-hidden rounded-xl border p-3 ${sceneClass}`}>
+            <div className="absolute bottom-4 left-4 right-4 h-10 rounded-full bg-white/45 blur-xl" />
             <div className="relative flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-white/90">{stamp}</span>
-              <span className="rounded-full bg-black/30 px-2 py-0.5 font-mono text-[9px] text-white/90">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-800">{stamp}</span>
+              <span className="rounded-full bg-white/75 px-2 py-0.5 font-mono text-[9px] font-medium text-slate-800">
                 Flip ↻
               </span>
             </div>
           </div>
           <div className="px-1 pb-1 pt-2">
-            <p className="font-serif text-sm text-neutral-950">{title}</p>
-            <p className="mt-0.5 font-mono text-[10px] text-neutral-500">{meta}</p>
+            <p className="font-serif text-sm text-slate-900">{title}</p>
+            <p className="mt-0.5 font-mono text-[10px] text-slate-500">{meta}</p>
           </div>
         </div>
 
         {/* Back Side (Handwritten Print Note) */}
         <div
           style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
-          className={`absolute inset-0 flex flex-col justify-between rounded-2xl border p-4 shadow-[0_18px_36px_rgba(15,23,42,0.12)] ${
-            isColorful
-              ? 'border-rose-200 bg-gradient-to-br from-rose-50 via-white to-amber-50'
-              : 'border-neutral-900/15 bg-neutral-50'
-          }`}
+          className={`absolute inset-0 flex flex-col justify-between rounded-2xl border p-4 shadow-[0_18px_36px_rgba(139,92,246,0.14)] ${backClass}`}
         >
-          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-neutral-400">
+          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-slate-500">
             <span>{backTag}</span>
             <span>Flip ↻</span>
           </div>
-          <p className="font-serif text-sm italic leading-relaxed text-neutral-800">&ldquo;{backNote}&rdquo;</p>
-          <p className="font-mono text-[10px] text-neutral-500">{meta}</p>
+          <p className="font-serif text-sm italic leading-relaxed text-slate-800">&ldquo;{backNote}&rdquo;</p>
+          <p className="font-mono text-[10px] text-slate-500">{meta}</p>
         </div>
       </motion.button>
     </div>
   )
 }
 
-function MiniDoodlePad({ isColorful }) {
+function MiniDoodlePad() {
   const canvasRef = useRef(null)
   const drawingRef = useRef(false)
   const lastRef = useRef(null)
   const [hasDrawn, setHasDrawn] = useState(false)
+  const [inkColor, setInkColor] = useState('#8b5cf6')
 
   const getCoords = e => {
     const canvas = canvasRef.current
@@ -122,8 +117,8 @@ function MiniDoodlePad({ isColorful }) {
     const ctx = canvasRef.current.getContext('2d')
     const [x, y] = getCoords(e)
     const [lx, ly] = lastRef.current
-    ctx.strokeStyle = isColorful ? '#e11d48' : '#111827'
-    ctx.lineWidth = 3
+    ctx.strokeStyle = inkColor
+    ctx.lineWidth = 3.5
     ctx.lineCap = 'round'
     ctx.beginPath()
     ctx.moveTo(lx, ly)
@@ -145,25 +140,25 @@ function MiniDoodlePad({ isColorful }) {
   }
 
   return (
-    <div className="relative h-44 overflow-hidden rounded-2xl border border-neutral-900/[0.14] bg-white">
+    <div className="relative h-44 overflow-hidden rounded-2xl border border-violet-200/80 bg-white/95">
       {!hasDrawn && (
         <svg
           viewBox="0 0 360 140"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-65"
           aria-hidden="true"
         >
           <path
             d="M24 96 C 72 30, 128 118, 178 58 S 280 28, 332 82"
             fill="none"
-            stroke={isColorful ? '#e11d48' : '#111827'}
+            stroke="#a78bfa"
             strokeWidth="3"
             strokeLinecap="round"
           />
           <path
             d="M52 114 Q 160 72, 290 110"
             fill="none"
-            stroke={isColorful ? '#f59e0b' : '#737373'}
-            strokeWidth="2"
+            stroke="#38bdf8"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeDasharray="6 6"
           />
@@ -180,12 +175,26 @@ function MiniDoodlePad({ isColorful }) {
         className="relative z-10 h-full w-full cursor-crosshair touch-none"
       />
       <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 z-20 flex items-center justify-between">
-        <span className="glass-pill text-[10px]">Draw here with your cursor</span>
+        <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-violet-200 bg-white/90 px-2.5 py-1 shadow-sm">
+          <span className="text-[10px] font-medium text-slate-600">Draw:</span>
+          {['#38bdf8', '#34d399', '#8b5cf6', '#f472b6'].map(c => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setInkColor(c)}
+              className={`h-3.5 w-3.5 rounded-full border transition ${
+                inkColor === c ? 'scale-125 border-slate-800' : 'border-white'
+              }`}
+              style={{ backgroundColor: c }}
+              aria-label="Pick doodle ink color"
+            />
+          ))}
+        </div>
         {hasDrawn && (
           <button
             type="button"
             onClick={clearPad}
-            className="pointer-events-auto rounded-full border border-neutral-900/15 bg-white/90 px-2.5 py-0.5 text-[10px] font-medium text-neutral-700 shadow-sm hover:bg-white"
+            className="pointer-events-auto rounded-full border border-pink-200 bg-white/90 px-2.5 py-0.5 text-[10px] font-medium text-pink-700 shadow-sm hover:bg-pink-50"
           >
             Clear
           </button>
@@ -195,7 +204,7 @@ function MiniDoodlePad({ isColorful }) {
   )
 }
 
-export default function Landing({ isColorful = false, onActivateColor }) {
+export default function Landing() {
   const [chapterState, setChapterState] = useState({ index: 0, dir: 1 })
   const [likes, setLikes] = useState({ heart: 4, star: 2 })
   const [playingTrack, setPlayingTrack] = useState(true)
@@ -211,7 +220,6 @@ export default function Landing({ isColorful = false, onActivateColor }) {
     }))
   }
 
-  // 3D Parallax tilt + specular glare for the open book
   const mx = useMotionValue(0.5)
   const my = useMotionValue(0.5)
   const sx = useSpring(mx, { stiffness: 140, damping: 20 })
@@ -220,7 +228,7 @@ export default function Landing({ isColorful = false, onActivateColor }) {
   const rotateX = useTransform(sy, [0, 1], [3.5, -3.5])
   const glareX = useTransform(sx, [0, 1], ['15%', '85%'])
   const glareY = useTransform(sy, [0, 1], ['15%', '85%'])
-  const glareBg = useMotionTemplate`radial-gradient(520px circle at ${glareX} ${glareY}, rgba(255,255,255,0.45), transparent 65%)`
+  const glareBg = useMotionTemplate`radial-gradient(520px circle at ${glareX} ${glareY}, rgba(255,255,255,0.55), transparent 65%)`
 
   const handleBookMove = e => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -246,89 +254,71 @@ export default function Landing({ isColorful = false, onActivateColor }) {
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           className="glass-panel relative overflow-hidden p-3 sm:p-5"
         >
-          {/* Specular liquid glass glare layer following cursor */}
           <motion.div
             aria-hidden="true"
             style={{ background: glareBg }}
-            className="pointer-events-none absolute inset-0 z-10 opacity-70"
+            className="pointer-events-none absolute inset-0 z-10 opacity-75"
           />
 
           <div
             style={{ transformStyle: 'preserve-3d' }}
-            className={`relative grid overflow-hidden rounded-[1.5rem] border transition-colors duration-500 lg:grid-cols-2 ${
-              isColorful ? 'border-rose-200/70 bg-white/65' : 'border-neutral-900/[0.12] bg-white/75'
-            }`}
+            className="relative grid overflow-hidden rounded-[1.5rem] border border-violet-200/70 bg-gradient-to-br from-white/90 via-sky-50/45 to-pink-50/55 lg:grid-cols-2"
           >
             {/* Center Book Spine / Binding Seam */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-8 -translate-x-1/2 lg:flex lg:flex-col lg:items-center lg:justify-evenly"
             >
-              <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-neutral-900/15" />
-              <div className="absolute inset-y-0 w-full bg-gradient-to-r from-transparent via-neutral-900/[0.06] to-transparent" />
+              <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-violet-300/45" />
+              <div className="absolute inset-y-0 w-full bg-gradient-to-r from-transparent via-violet-300/15 to-transparent" />
               {[0, 1, 2, 3, 4].map(stitch => (
                 <span
                   key={stitch}
-                  className="relative h-3 w-1.5 rounded-full border border-neutral-900/20 bg-white/90 shadow-sm"
+                  className="relative h-3 w-1.5 rounded-full border border-violet-300/60 bg-white shadow-sm"
                 />
               ))}
             </div>
 
             {/* Left Album Page */}
-            <div className="relative z-10 flex flex-col justify-between gap-8 border-b border-neutral-900/10 p-6 sm:p-9 lg:border-b-0 lg:border-r lg:border-neutral-900/10">
-              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-neutral-400">
+            <div className="relative z-10 flex flex-col justify-between gap-8 border-b border-violet-200/60 p-6 sm:p-9 lg:border-b-0 lg:border-r lg:border-violet-200/60">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-slate-400">
                 <span>Private By Invite</span>
                 <span>Shared Archive</span>
               </div>
 
               <div className="space-y-5">
                 <div className="inline-flex">
-                  <span
-                    className={`glass-pill font-mono text-[11px] uppercase tracking-widest ${
-                      isColorful
-                        ? 'border-rose-200 bg-rose-50 text-rose-700'
-                        : 'border-neutral-900/15 bg-neutral-900/[0.04] text-neutral-800'
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${isColorful ? 'bg-rose-500' : 'bg-neutral-900'}`}
-                    />
+                  <span className="glass-pill border-pink-200 bg-pink-50/90 font-mono text-[11px] uppercase tracking-widest text-pink-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-pink-400" />
                     Shared Memory Space
                   </span>
                 </div>
 
-                <h1 className="font-serif text-4xl font-medium leading-[1.12] tracking-tight text-neutral-950 sm:text-5xl">
+                <h1 className="font-serif text-4xl font-medium leading-[1.12] tracking-tight text-slate-900 sm:text-5xl">
                   One place for the memories you don&apos;t want lost in group chats.
                 </h1>
 
-                <p className="max-w-md text-sm leading-relaxed text-neutral-600 sm:text-base">
+                <p className="max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
                   Open a private room for a trip, your college years, or family photos. Add pictures to a timeline,
                   doodle on a shared board, save the songs you played on repeat, and lock letters for later.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Link to="/signup" onClick={onActivateColor} className="btn px-7 py-3 text-sm">
+                  <Link to="/signup" className="btn px-7 py-3 text-sm">
                     Start a Memory
                   </Link>
-                  <Link to="/login" onClick={onActivateColor} className="btn-secondary px-7 py-3 text-sm">
+                  <Link to="/login" className="btn-secondary px-7 py-3 text-sm">
                     Log in
                   </Link>
                 </div>
               </div>
 
-              <div className="space-y-3 border-t border-neutral-900/10 pt-5">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">Album Shelves</p>
+              <div className="space-y-3 border-t border-violet-200/60 pt-5">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-slate-400">Album Shelves</p>
                 <div className="flex flex-wrap gap-2">
                   {ROOM_CATEGORIES.map(cat => (
-                    <span
-                      key={cat.id}
-                      className={`glass-pill ${
-                        isColorful
-                          ? cat.badge
-                          : 'border-neutral-900/[0.12] bg-neutral-900/[0.04] text-neutral-800'
-                      }`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${isColorful ? cat.dot : 'bg-neutral-800'}`} />
+                    <span key={cat.id} className={`glass-pill ${cat.badge}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${cat.dot}`} />
                       {cat.label}
                     </span>
                   ))}
@@ -339,18 +329,14 @@ export default function Landing({ isColorful = false, onActivateColor }) {
             {/* Right Album Page: 3D Page-Turning Interactive Spread */}
             <div
               style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
-              className="relative z-10 flex flex-col justify-between gap-6 bg-neutral-900/[0.02] p-6 sm:p-9"
+              className="relative z-10 flex flex-col justify-between gap-6 bg-white/40 p-6 sm:p-9"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p
-                    className={`font-mono text-[11px] uppercase tracking-widest ${
-                      isColorful ? 'text-rose-600' : 'text-neutral-500'
-                    }`}
-                  >
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-violet-600">
                     {chapter.folio}
                   </p>
-                  <h2 className="mt-0.5 font-serif text-xl font-medium text-neutral-950">Goa Trip &apos;24</h2>
+                  <h2 className="mt-0.5 font-serif text-xl font-medium text-slate-900">Goa Trip &apos;24</h2>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -393,9 +379,8 @@ export default function Landing({ isColorful = false, onActivateColor }) {
                             backTag="Print #014"
                             backNote="Sam lost his flip-flop to the tide five minutes after this was taken."
                             tiltClass="-rotate-1"
-                            sceneBw="border-neutral-900/10 bg-gradient-to-b from-neutral-900 via-neutral-600 to-neutral-300"
-                            sceneColor="border-rose-200/60 bg-gradient-to-b from-indigo-900 via-rose-500/80 to-amber-300"
-                            isColorful={isColorful}
+                            sceneClass="border-pink-200/80 bg-gradient-to-br from-sky-200 via-violet-200 to-pink-200"
+                            backClass="border-pink-200 bg-gradient-to-br from-pink-50 via-white to-violet-50"
                           />
 
                           <PolaroidCard
@@ -405,32 +390,27 @@ export default function Landing({ isColorful = false, onActivateColor }) {
                             backTag="Print #008"
                             backNote="Stopped at a roadside stall with zero sleep and three cameras."
                             tiltClass="rotate-1 sm:mt-4"
-                            sceneBw="border-neutral-900/10 bg-gradient-to-br from-neutral-800 via-neutral-500 to-neutral-200"
-                            sceneColor="border-sky-200/60 bg-gradient-to-br from-slate-800 via-sky-600 to-emerald-400"
-                            isColorful={isColorful}
+                            sceneClass="border-emerald-200/80 bg-gradient-to-br from-sky-200 via-emerald-200 to-violet-200"
+                            backClass="border-sky-200 bg-gradient-to-br from-sky-50 via-white to-emerald-50"
                           />
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-900/10 bg-white/85 px-4 py-2.5 text-xs">
-                          <span className="italic text-neutral-700">&ldquo;Best weekend we never planned.&rdquo;</span>
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-violet-200/70 bg-white/90 px-4 py-2.5 text-xs">
+                          <span className="italic text-slate-700">&ldquo;Best weekend we never planned.&rdquo;</span>
                           <div className="flex gap-1.5">
                             <button
                               type="button"
                               onClick={() => setLikes(l => ({ ...l, heart: l.heart + 1 }))}
-                              className={`glass-pill cursor-pointer py-0.5 transition active:scale-95 ${
-                                isColorful
-                                  ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                                  : 'border-neutral-900/15 bg-neutral-900 text-white hover:bg-black'
-                              }`}
+                              className="glass-pill cursor-pointer border-pink-200 bg-pink-50 py-0.5 text-pink-700 transition hover:bg-pink-100 active:scale-95"
                             >
-                              {isColorful ? `❤️ ${likes.heart}` : `♥ ${likes.heart}`}
+                              ❤️ {likes.heart}
                             </button>
                             <button
                               type="button"
                               onClick={() => setLikes(l => ({ ...l, star: l.star + 1 }))}
-                              className="glass-pill cursor-pointer py-0.5 transition hover:bg-white active:scale-95"
+                              className="glass-pill cursor-pointer border-sky-200 bg-sky-50 py-0.5 text-sky-700 transition hover:bg-sky-100 active:scale-95"
                             >
-                              {isColorful ? `🥹 ${likes.star}` : `★ ${likes.star}`}
+                              🥹 {likes.star}
                             </button>
                           </div>
                         </div>
@@ -439,29 +419,21 @@ export default function Landing({ isColorful = false, onActivateColor }) {
 
                     {chapter.id === 'Sketchbook' && (
                       <div className="space-y-4">
-                        <MiniDoodlePad isColorful={isColorful} />
+                        <MiniDoodlePad />
                         <div className="grid gap-3 sm:grid-cols-2">
                           <motion.div
                             whileHover={{ scale: 1.03, rotate: -1 }}
-                            className={`rounded-2xl border p-3.5 text-xs shadow-sm ${
-                              isColorful
-                                ? 'border-amber-200 bg-amber-50 text-amber-950'
-                                : 'border-neutral-900/[0.12] bg-white text-neutral-900'
-                            }`}
+                            className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs text-emerald-950 shadow-sm"
                           >
                             <p className="font-medium">Next volume: Coorg coffee estate in Nov</p>
-                            <p className="mt-1.5 text-neutral-500">— Alex</p>
+                            <p className="mt-1.5 text-emerald-700/80">— Alex</p>
                           </motion.div>
                           <motion.div
                             whileHover={{ scale: 1.03, rotate: 1 }}
-                            className={`rounded-2xl border p-3.5 text-xs shadow-sm ${
-                              isColorful
-                                ? 'border-rose-200 bg-rose-50 text-rose-950'
-                                : 'border-neutral-900/[0.12] bg-neutral-100 text-neutral-900'
-                            }`}
+                            className="rounded-2xl border border-pink-200 bg-pink-50/90 p-3.5 text-xs text-pink-950 shadow-sm"
                           >
                             <p className="font-medium">Pack two extra 35mm film rolls</p>
-                            <p className="mt-1.5 text-neutral-500">— Maya</p>
+                            <p className="mt-1.5 text-pink-700/80">— Maya</p>
                           </motion.div>
                         </div>
                       </div>
@@ -469,13 +441,9 @@ export default function Landing({ isColorful = false, onActivateColor }) {
 
                     {chapter.id === 'Soundtrack' && (
                       <div className="space-y-4">
-                        <div className="glass-surface space-y-3 bg-white/85">
+                        <div className="glass-surface space-y-3 bg-white/90">
                           <div className="flex items-center justify-between">
-                            <span
-                              className={`glass-pill ${
-                                isColorful ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : ''
-                              }`}
-                            >
+                            <span className="glass-pill border-emerald-200 bg-emerald-50 text-emerald-700">
                               Spotify Track
                             </span>
                             <button
@@ -487,8 +455,8 @@ export default function Landing({ isColorful = false, onActivateColor }) {
                             </button>
                           </div>
                           <div>
-                            <h3 className="font-serif text-lg text-neutral-950">Ilahi — Yeh Jawaani Hai Deewani</h3>
-                            <p className="mt-1 text-xs italic text-neutral-600">
+                            <h3 className="font-serif text-lg text-slate-900">Ilahi — Yeh Jawaani Hai Deewani</h3>
+                            <p className="mt-1 text-xs italic text-slate-600">
                               &ldquo;Played on repeat as soon as we crossed the state border at 5 AM.&rdquo;
                             </p>
                           </div>
@@ -511,16 +479,12 @@ export default function Landing({ isColorful = false, onActivateColor }) {
                                       }
                                     : { duration: 0.25 }
                                 }
-                                className={`flex-1 rounded-full ${
-                                  isColorful
-                                    ? 'bg-gradient-to-t from-rose-500 to-amber-400'
-                                    : 'bg-neutral-800'
-                                }`}
+                                className="flex-1 rounded-full bg-gradient-to-t from-sky-400 via-violet-400 to-pink-400"
                               />
                             ))}
                           </div>
                         </div>
-                        <div className="rounded-2xl border border-neutral-900/10 bg-white/80 px-4 py-3 text-xs text-neutral-600">
+                        <div className="rounded-2xl border border-sky-200/80 bg-white/85 px-4 py-3 text-xs text-slate-600">
                           Save YouTube vlogs, hostel recordings, and Spotify songs directly inside any album chapter.
                         </div>
                       </div>
@@ -533,48 +497,30 @@ export default function Landing({ isColorful = false, onActivateColor }) {
                           animate={sealShake > 0 ? { x: [0, -6, 6, -4, 4, 0] } : {}}
                           transition={{ duration: 0.35 }}
                           onClick={() => setSealShake(s => s + 1)}
-                          className={`glass-surface cursor-pointer space-y-3 bg-white/85 ${
-                            isColorful ? 'border-amber-200' : 'border-neutral-900/15'
-                          }`}
+                          className="glass-surface cursor-pointer space-y-3 border-violet-200 bg-white/90"
                         >
                           <div className="flex items-center justify-between">
-                            <span
-                              className={`glass-pill ${
-                                isColorful
-                                  ? 'border-amber-200 bg-amber-50 text-amber-800'
-                                  : 'bg-neutral-900 text-white'
-                              }`}
-                            >
+                            <span className="glass-pill border-violet-200 bg-violet-50 text-violet-700">
                               Sealed · Unlocks Jan 1, 2028
                             </span>
-                            <span className="font-mono text-[10px] text-neutral-400">Tap to test lock</span>
+                            <span className="font-mono text-[10px] text-slate-400">Tap to test lock</span>
                           </div>
-                          <h3 className="font-serif text-lg text-neutral-950">Letter for Future Us</h3>
-                          <div className="space-y-2 rounded-2xl border border-dashed border-neutral-900/20 bg-neutral-900/[0.02] p-4">
-                            <div className="h-2.5 w-4/5 rounded-full bg-neutral-900/15 blur-[2px]" />
-                            <div className="h-2.5 w-3/5 rounded-full bg-neutral-900/10 blur-[2px]" />
-                            <p className="pt-1 font-mono text-[11px] text-neutral-500">
+                          <h3 className="font-serif text-lg text-slate-900">Letter for Future Us</h3>
+                          <div className="space-y-2 rounded-2xl border border-dashed border-violet-300 bg-violet-50/40 p-4">
+                            <div className="h-2.5 w-4/5 rounded-full bg-violet-200/70 blur-[2px]" />
+                            <div className="h-2.5 w-3/5 rounded-full bg-pink-200/70 blur-[2px]" />
+                            <p className="pt-1 font-mono text-[11px] text-violet-700">
                               {sealShake > 0
                                 ? 'Locked tight — unreadable until Jan 1, 2028.'
                                 : 'Tucked into the back cover · Hidden until unlock date'}
                             </p>
                           </div>
                         </motion.div>
-                        <div
-                          className={`rounded-2xl border p-4 text-xs ${
-                            isColorful
-                              ? 'border-emerald-200 bg-emerald-50/80 text-emerald-950'
-                              : 'border-neutral-900/[0.12] bg-white text-neutral-800'
-                          }`}
-                        >
-                          <span
-                            className={`font-mono text-[10px] uppercase tracking-wider ${
-                              isColorful ? 'text-emerald-700' : 'text-neutral-500'
-                            }`}
-                          >
+                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/85 p-4 text-xs text-emerald-950">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-700">
                             Opened Feb 14, 2025
                           </span>
-                          <p className="mt-1.5 leading-relaxed text-neutral-700">
+                          <p className="mt-1.5 leading-relaxed text-slate-700">
                             &ldquo;If you&apos;re reading this, it&apos;s been a full year since Anjuna Beach. Call everyone tonight.&rdquo;
                           </p>
                         </div>
@@ -585,7 +531,7 @@ export default function Landing({ isColorful = false, onActivateColor }) {
               </div>
 
               {/* Chapter Selector Strip */}
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-neutral-900/10 pt-4">
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-violet-200/60 pt-4">
                 {CHAPTERS.map((c, idx) => (
                   <button
                     key={c.id}
@@ -593,10 +539,8 @@ export default function Landing({ isColorful = false, onActivateColor }) {
                     onClick={() => goChapter(idx)}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-medium backdrop-blur-md transition-all duration-200 ${
                       chapterState.index === idx
-                        ? isColorful
-                          ? 'border border-rose-300/60 bg-gradient-to-b from-rose-500 to-amber-500 text-white shadow-sm'
-                          : 'border border-neutral-900 bg-neutral-900 text-white shadow-sm'
-                        : 'border border-neutral-900/10 bg-white/80 text-neutral-600 hover:bg-white hover:text-neutral-950'
+                        ? 'border border-violet-300/70 bg-gradient-to-r from-sky-400 via-violet-400 to-pink-400 text-white shadow-sm'
+                        : 'border border-violet-200/70 bg-white/85 text-slate-600 hover:bg-violet-50 hover:text-slate-950'
                     }`}
                   >
                     {c.label}
@@ -615,10 +559,10 @@ export default function Landing({ isColorful = false, onActivateColor }) {
             key={ed.title}
             whileHover={{ y: -6, rotateX: 4, scale: 1.01 }}
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-            className="glass-surface space-y-1.5 transition-colors duration-200 hover:border-neutral-900/20"
+            className={`glass-surface space-y-1.5 ${ed.tint}`}
           >
-            <h3 className="font-serif text-base font-medium text-neutral-950">{ed.title}</h3>
-            <p className="text-xs leading-relaxed text-neutral-600">{ed.desc}</p>
+            <h3 className="font-serif text-base font-medium text-slate-900">{ed.title}</h3>
+            <p className="text-xs leading-relaxed text-slate-600">{ed.desc}</p>
           </motion.div>
         ))}
       </section>

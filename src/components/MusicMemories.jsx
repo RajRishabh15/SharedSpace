@@ -96,7 +96,7 @@ export default function MusicMemories({ roomId, user, canEdit }) {
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="glass-pill border-rose-200 bg-rose-50 text-rose-700">
+                      <span className="glass-pill border-pink-200 bg-pink-50 text-pink-700">
                         {song.platform}
                       </span>
                       <h3 className="mt-2 font-serif text-lg font-medium text-neutral-950">{song.title}</h3>
@@ -105,14 +105,14 @@ export default function MusicMemories({ roomId, user, canEdit }) {
                       <button
                         type="button"
                         onClick={() => deleteSubItem(roomId, 'music', song.id, user)}
-                        className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                       >
                         Delete
                       </button>
                     )}
                   </div>
                   {song.note && (
-                    <p className="rounded-2xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2.5 text-sm italic text-neutral-700">
+                    <p className="rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 text-sm italic text-neutral-700">
                       &ldquo;{song.note}&rdquo;
                     </p>
                   )}

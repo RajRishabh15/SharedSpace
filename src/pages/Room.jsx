@@ -55,7 +55,7 @@ export default function Room({ user }) {
       <div className="glass-panel space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 transition hover:text-rose-700">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-600 transition hover:text-violet-700">
               ← All Rooms
             </Link>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -78,7 +78,7 @@ export default function Room({ user }) {
         </div>
 
         {showMembers && (
-          <div className="space-y-3 rounded-2xl border border-rose-200/70 bg-white/70 p-4">
+          <div className="space-y-3 rounded-2xl border border-violet-200/70 bg-white/75 p-4">
             <div className="flex flex-wrap gap-2">
               {room.members?.map(email => {
                 const memberRole = room.roles?.[email] || (email === user.email && isOwner ? 'owner' : 'member')
@@ -89,13 +89,13 @@ export default function Room({ user }) {
                       <select
                         value={memberRole}
                         onChange={e => updateMemberRole(id, user, email, e.target.value)}
-                        className="rounded-full border border-rose-200 bg-white px-2 py-0.5 text-[11px] capitalize text-neutral-800 outline-none"
+                        className="rounded-full border border-violet-200 bg-white px-2 py-0.5 text-[11px] capitalize text-neutral-800 outline-none"
                       >
                         <option value="member">member</option>
                         <option value="viewer">viewer</option>
                       </select>
                     ) : (
-                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium capitalize text-rose-700">
+                      <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium capitalize text-violet-700">
                         {memberRole}
                       </span>
                     )}
@@ -128,14 +128,14 @@ export default function Room({ user }) {
           </div>
         )}
 
-        <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-rose-200/70 bg-white/60 p-1.5">
+        <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-violet-200/70 bg-white/70 p-1.5">
           {TABS.map(t => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200 sm:text-sm ${
                 tab === t
-                  ? 'border border-rose-300/60 bg-gradient-to-b from-rose-500 to-amber-500 text-white shadow-sm'
+                  ? 'border border-violet-300/70 bg-gradient-to-r from-sky-400 via-violet-400 to-pink-400 text-white shadow-sm'
                   : 'border border-transparent text-neutral-600 hover:bg-white hover:text-neutral-950'
               }`}
             >

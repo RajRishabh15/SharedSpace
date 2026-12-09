@@ -96,7 +96,7 @@ export default function Login() {
     <div className="mx-auto flex min-h-[72vh] max-w-md items-center justify-center py-8">
       <div className="glass-panel w-full space-y-6 p-7 sm:p-8">
         <div className="space-y-1.5 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-rose-600">Welcome Back</p>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-violet-600">Welcome Back</p>
           <h1 className="font-serif text-3xl font-medium tracking-tight text-neutral-950">
             Log in to Memory Rooms
           </h1>
@@ -104,13 +104,13 @@ export default function Login() {
         </div>
 
         {!isFirebaseConfigured && (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-900">
+          <div className="rounded-2xl border border-sky-200 bg-sky-50/90 px-4 py-3 text-xs text-sky-900">
             Firebase config missing: copy <code>.env.example</code> to <code>.env</code> and add your project credentials to enable sign-in.
           </div>
         )}
 
         {error && (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
+          <div className="rounded-2xl border border-pink-200 bg-pink-50 px-4 py-2.5 text-xs text-pink-700">
             {error}
           </div>
         )}
@@ -146,7 +146,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={handleResetPassword}
-                className="text-xs font-medium text-rose-600 transition hover:text-rose-700"
+                className="text-xs font-medium text-violet-600 transition hover:text-violet-700"
               >
                 Forgot password?
               </button>
@@ -185,7 +185,7 @@ export default function Login() {
 
         <p className="text-center text-xs text-neutral-600">
           Don&apos;t have an account?{' '}
-          <Link to="/signup" className="font-semibold text-rose-600 hover:underline">
+          <Link to="/signup" className="font-semibold text-violet-600 hover:underline">
             Start a Memory
           </Link>
         </p>
