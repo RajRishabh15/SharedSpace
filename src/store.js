@@ -4,9 +4,11 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   onSnapshot,
   orderBy,
   query,
+  setDoc,
   updateDoc,
   where,
 } from 'firebase/firestore'
@@ -14,13 +16,150 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import { db, storage } from './firebase'
 
 export const ROOM_CATEGORIES = [
-  { id: 'travel', label: 'Travel', dot: 'bg-sky-400', badge: 'border-sky-200 bg-sky-50/90 text-sky-700' },
-  { id: 'milestones', label: 'Milestones', dot: 'bg-violet-400', badge: 'border-violet-200 bg-violet-50/90 text-violet-700' },
-  { id: 'family', label: 'Family', dot: 'bg-emerald-400', badge: 'border-emerald-200 bg-emerald-50/90 text-emerald-700' },
-  { id: 'college', label: 'College', dot: 'bg-sky-500', badge: 'border-sky-200 bg-sky-100/70 text-sky-800' },
-  { id: 'birthday', label: 'Birthday', dot: 'bg-pink-400', badge: 'border-pink-200 bg-pink-50/90 text-pink-700' },
-  { id: 'friends', label: 'Friends', dot: 'bg-emerald-500', badge: 'border-emerald-200 bg-emerald-100/70 text-emerald-800' },
+  { id: 'travel', label: 'Travel', dot: 'bg-sky-400', cardBg: 'bg-sky-50/90', badge: 'border-sky-200 bg-sky-50/90 text-sky-700' },
+  { id: 'milestones', label: 'Milestones', dot: 'bg-violet-400', cardBg: 'bg-violet-50/90', badge: 'border-violet-200 bg-violet-50/90 text-violet-700' },
+  { id: 'family', label: 'Family', dot: 'bg-emerald-400', cardBg: 'bg-emerald-50/90', badge: 'border-emerald-200 bg-emerald-50/90 text-emerald-700' },
+  { id: 'college', label: 'College', dot: 'bg-sky-500', cardBg: 'bg-sky-100/75', badge: 'border-sky-200 bg-sky-100/70 text-sky-800' },
+  { id: 'birthday', label: 'Birthday', dot: 'bg-pink-400', cardBg: 'bg-pink-50/90', badge: 'border-pink-200 bg-pink-50/90 text-pink-700' },
+  { id: 'friends', label: 'Friends', dot: 'bg-emerald-500', cardBg: 'bg-emerald-100/75', badge: 'border-emerald-200 bg-emerald-100/70 text-emerald-800' },
 ]
+
+export const APP_THEMES = [
+  {
+    id: 'pastel-dream',
+    name: 'Pastel Dream',
+    desc: 'Light blue, green, lavender & pink',
+    pageBg: 'bg-gradient-to-br from-sky-50 via-violet-50/60 to-pink-50',
+    blobs: ['bg-sky-200/60', 'bg-pink-200/55', 'bg-emerald-200/45', 'bg-violet-200/55'],
+    swatch: ['bg-sky-300', 'bg-emerald-300', 'bg-violet-300', 'bg-pink-300'],
+  },
+  {
+    id: 'cotton-candy',
+    name: 'Cotton Candy Sky',
+    desc: 'Airy sky blue & bubblegum pink',
+    pageBg: 'bg-gradient-to-br from-sky-100/70 via-white to-pink-100/70',
+    blobs: ['bg-sky-300/45', 'bg-pink-300/45', 'bg-sky-200/45', 'bg-pink-200/45'],
+    swatch: ['bg-sky-300', 'bg-sky-200', 'bg-pink-200', 'bg-pink-300'],
+  },
+  {
+    id: 'mint-meadow',
+    name: 'Mint Meadow',
+    desc: 'Fresh light green & morning sky',
+    pageBg: 'bg-gradient-to-br from-emerald-50 via-sky-50/70 to-emerald-50/80',
+    blobs: ['bg-emerald-200/60', 'bg-sky-200/55', 'bg-emerald-300/35', 'bg-violet-200/35'],
+    swatch: ['bg-emerald-300', 'bg-emerald-200', 'bg-sky-200', 'bg-sky-300'],
+  },
+  {
+    id: 'lavender-cloud',
+    name: 'Lavender Cloud',
+    desc: 'Soft lilac, periwinkle & blush',
+    pageBg: 'bg-gradient-to-br from-violet-100/70 via-sky-50/60 to-pink-50/80',
+    blobs: ['bg-violet-300/45', 'bg-pink-200/50', 'bg-sky-200/45', 'bg-violet-200/55'],
+    swatch: ['bg-violet-300', 'bg-violet-200', 'bg-pink-200', 'bg-sky-200'],
+  },
+]
+
+export const AVATAR_OPTIONS = [
+  { id: 'slime-mint', label: 'Mint Memo', bg: 'bg-emerald-200' },
+  { id: 'slime-sky', label: 'Sky Memo', bg: 'bg-sky-200' },
+  { id: 'slime-lavender', label: 'Lavender Memo', bg: 'bg-violet-200' },
+  { id: 'slime-pink', label: 'Pink Memo', bg: 'bg-pink-200' },
+  { id: 'camera', label: 'Camera', bg: 'bg-pink-100' },
+  { id: 'star', label: 'Star', bg: 'bg-emerald-100' },
+  { id: 'plane', label: 'Paper Plane', bg: 'bg-sky-100' },
+  { id: 'cassette', label: 'Cassette', bg: 'bg-violet-100' },
+  { id: 'coffee', label: 'Coffee Mug', bg: 'bg-violet-100' },
+  { id: 'heart', label: 'Heart', bg: 'bg-pink-100' },
+  { id: 'cloud', label: 'Cloud', bg: 'bg-sky-100' },
+]
+
+export const DEFAULT_PREFS = {
+  theme: 'pastel-dream',
+  avatarId: 'slime-mint',
+  customPhotoUrl: '',
+  bio: 'Collecting snapshots, doodles, and songs that stay.',
+  mood: 'Ready for a trip',
+  showFloatingDoodles: true,
+}
+
+const PREFS_KEY_PREFIX = 'memory_rooms_prefs_'
+const PREFS_EVENT = 'memory-rooms-prefs-change'
+
+export function readLocalPrefs(uid) {
+  if (!uid) return DEFAULT_PREFS
+  try {
+    const raw = localStorage.getItem(`${PREFS_KEY_PREFIX}${uid}`)
+    return raw ? { ...DEFAULT_PREFS, ...JSON.parse(raw) } : DEFAULT_PREFS
+  } catch {
+    return DEFAULT_PREFS
+  }
+}
+
+export function writeLocalPrefs(uid, prefs) {
+  if (!uid) return
+  try {
+    localStorage.setItem(`${PREFS_KEY_PREFIX}${uid}`, JSON.stringify(prefs))
+    window.dispatchEvent(new CustomEvent(PREFS_EVENT, { detail: { uid, prefs } }))
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function subscribeUserPrefs(uid, cb) {
+  if (!uid) {
+    cb(DEFAULT_PREFS)
+    return () => {}
+  }
+  cb(readLocalPrefs(uid))
+
+  const onLocal = e => {
+    if (e.detail?.uid === uid) cb({ ...DEFAULT_PREFS, ...e.detail.prefs })
+  }
+  window.addEventListener(PREFS_EVENT, onLocal)
+
+  let unsubFirestore = () => {}
+  if (db) {
+    getDoc(doc(db, 'users', uid))
+      .then(snap => {
+        if (snap.exists()) {
+          const merged = { ...DEFAULT_PREFS, ...snap.data() }
+          writeLocalPrefs(uid, merged)
+          cb(merged)
+        }
+      })
+      .catch(() => {})
+
+    unsubFirestore = onSnapshot(
+      doc(db, 'users', uid),
+      snap => {
+        if (snap.exists()) {
+          const merged = { ...DEFAULT_PREFS, ...snap.data() }
+          writeLocalPrefs(uid, merged)
+          cb(merged)
+        }
+      },
+      () => {}
+    )
+  }
+
+  return () => {
+    window.removeEventListener(PREFS_EVENT, onLocal)
+    unsubFirestore()
+  }
+}
+
+export async function saveUserPrefs(uid, patch) {
+  const next = { ...readLocalPrefs(uid), ...patch }
+  writeLocalPrefs(uid, next)
+  if (db && uid) {
+    try {
+      await setDoc(doc(db, 'users', uid), next, { merge: true })
+    } catch {
+      // Local preferences remain saved even if Firestore user rules aren't published yet
+    }
+  }
+  return next
+}
 
 export function getUserRole(room, user) {
   if (!room || !user) return 'viewer'
@@ -40,12 +179,13 @@ export function subscribeRooms(user, cb) {
   )
 }
 
-export async function createRoom(user, { title, category = 'travel' }) {
+export async function createRoom(user, { title, category = 'travel', description = '' }) {
   if (!db) throw new Error('Firebase is not configured.')
   const email = user.email.toLowerCase()
   const refDoc = await addDoc(collection(db, 'rooms'), {
     title: title.trim(),
     category,
+    description: description.trim(),
     ownerId: user.uid,
     members: [email],
     roles: { [email]: 'owner' },

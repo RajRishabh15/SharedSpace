@@ -368,3 +368,88 @@ export function FloatingStickers() {
     </div>
   )
 }
+
+function MiniSlimeAvatar({ fill = '#a7f3d0', className = 'h-8 w-8' }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+      <path
+        d="M12 46 C8 46 8 36 13 30 C16 25 18 16 29 13 C38 10 47 13 52 20 C57 27 57 35 55 41 C53 46 47 47 32 47 C20 47 16 46 12 46 Z"
+        fill={fill}
+        stroke="#0f172a"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <circle cx="25" cy="31" r="2.6" fill="#0f172a" />
+      <circle cx="39" cy="31" r="2.6" fill="#0f172a" />
+      <path d="M28 37 Q32 41 36 37" stroke="#0f172a" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+const AVATAR_BG = {
+  'slime-mint': 'bg-emerald-100',
+  'slime-sky': 'bg-sky-100',
+  'slime-lavender': 'bg-violet-100',
+  'slime-pink': 'bg-pink-100',
+  camera: 'bg-pink-100',
+  star: 'bg-emerald-100',
+  plane: 'bg-sky-100',
+  cassette: 'bg-violet-100',
+  coffee: 'bg-violet-100',
+  heart: 'bg-pink-100',
+  cloud: 'bg-sky-100',
+}
+
+export function AvatarBadge({ avatarId = 'slime-mint', customPhotoUrl = '', size = 'md', className = '' }) {
+  const sizeClass =
+    size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-16 w-16' : size === 'xl' ? 'h-20 w-20' : 'h-11 w-11'
+  const iconClass =
+    size === 'sm' ? 'h-6 w-6' : size === 'lg' ? 'h-12 w-12' : size === 'xl' ? 'h-14 w-14' : 'h-8 w-8'
+
+  if (customPhotoUrl) {
+    return (
+      <img
+        src={customPhotoUrl}
+        alt="Profile avatar"
+        className={`${sizeClass} shrink-0 rounded-full border-2 border-slate-900 bg-white object-cover shadow-[0_2px_0_#0f172a] ${className}`}
+      />
+    )
+  }
+
+  const bg = AVATAR_BG[avatarId] || 'bg-emerald-100'
+  const renderIcon = () => {
+    switch (avatarId) {
+      case 'slime-sky':
+        return <MiniSlimeAvatar fill="#bae6fd" className={iconClass} />
+      case 'slime-lavender':
+        return <MiniSlimeAvatar fill="#ddd6fe" className={iconClass} />
+      case 'slime-pink':
+        return <MiniSlimeAvatar fill="#fbcfe8" className={iconClass} />
+      case 'camera':
+        return <StickerCamera className={iconClass} />
+      case 'star':
+        return <StickerStar className={iconClass} />
+      case 'plane':
+        return <StickerPlane className={iconClass} />
+      case 'cassette':
+        return <StickerCassette className={iconClass} />
+      case 'coffee':
+        return <DoodleCoffee className={iconClass} />
+      case 'heart':
+        return <DoodleHeart className={iconClass} />
+      case 'cloud':
+        return <DoodleCloud className={iconClass} />
+      case 'slime-mint':
+      default:
+        return <MiniSlimeAvatar fill="#a7f3d0" className={iconClass} />
+    }
+  }
+
+  return (
+    <span
+      className={`inline-flex ${sizeClass} shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-slate-900 ${bg} shadow-[0_2px_0_#0f172a] ${className}`}
+    >
+      {renderIcon()}
+    </span>
+  )
+}
