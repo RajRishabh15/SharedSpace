@@ -78,7 +78,7 @@ export default function Room({ user }) {
         </div>
 
         {showMembers && (
-          <div className="space-y-3 rounded-2xl border border-white/[0.12] bg-white/[0.04] p-4 backdrop-blur-xl">
+          <div className="space-y-3 rounded-2xl border border-white/[0.12] bg-white/[0.04] p-4">
             <div className="flex flex-wrap gap-2">
               {room.members?.map(email => {
                 const memberRole = room.roles?.[email] || (email === user.email && isOwner ? 'owner' : 'member')
@@ -131,7 +131,7 @@ export default function Room({ user }) {
           </div>
         )}
 
-        <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] p-1.5 backdrop-blur-xl">
+        <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] p-1.5">
           {TABS.map(t => (
             <button
               key={t}

@@ -143,7 +143,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           ref={canvasRef}
           width="800"
           height="460"
-          className={`w-full touch-none rounded-2xl border border-white/15 bg-slate-950/65 backdrop-blur-xl ${
+          className={`w-full touch-none rounded-2xl border border-white/15 bg-slate-950/75 ${
             canEdit ? 'cursor-crosshair' : 'cursor-default'
           }`}
           onPointerDown={onPointerDown}
@@ -173,7 +173,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                   key={nc}
                   type="button"
                   onClick={() => setNoteColor(nc)}
-                  className={`h-7 w-7 rounded-full border backdrop-blur-xl transition ${nc} ${
+                  className={`h-7 w-7 rounded-full border transition ${nc} ${
                     noteColor === nc ? 'ring-2 ring-white/75' : 'opacity-70 hover:opacity-100'
                   }`}
                   aria-label="Choose sticky note color"
@@ -191,7 +191,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
             {notes.map(n => (
               <div
                 key={n.id}
-                className={`rounded-2xl border p-4 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] ${
+                className={`rounded-2xl border p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] ${
                   n.color && !n.color.includes('100') ? n.color : NOTE_COLORS[0]
                 }`}
               >

@@ -148,7 +148,7 @@ export default function Timeline({ roomId, user, canEdit }) {
                           key={emoji}
                           type="button"
                           onClick={() => toggleReaction(m, emoji)}
-                          className={`rounded-full border px-3 py-1 text-xs backdrop-blur-xl transition ${
+                          className={`rounded-full border px-3 py-1 text-xs transition ${
                             count > 0
                               ? 'border-cyan-200/35 bg-cyan-400/15 text-white'
                               : 'border-white/15 bg-white/[0.05] text-white/65 hover:border-white/30 hover:bg-white/10'

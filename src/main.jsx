@@ -79,25 +79,26 @@ function AppShell() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#05060b] text-slate-100">
-      <div className="pointer-events-none fixed inset-0 z-0">
+      <div className="pointer-events-none fixed inset-0 z-0 transform-gpu will-change-transform">
         <NeonGlyphs
           colors={['#a6f3fa', '#ea6fe0', '#6fd6f7', '#d351b6', '#5aaef0']}
-          cellSize={16}
-          depth={12}
-          tilt={25}
+          cellSize={18}
+          depth={5}
+          tilt={12}
           turn={0}
           perspective={60}
-          sway={0.5}
+          sway={0.2}
           density={0.1}
-          speed={0.15}
-          trails={0.25}
-          glow={0.75}
-          scramble={0.5}
+          speed={0.12}
+          trails={0}
+          glow={0.5}
+          scramble={0.4}
           fade={0.75}
-          aberration={0.5}
+          aberration={0.25}
           mouseInteraction={true}
           burstOnClick={true}
-          opacity={0.78}
+          dpr={1}
+          opacity={0.75}
         />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(111,214,247,0.08),rgba(5,6,11,0.52)_68%,rgba(5,6,11,0.82))]" />
       </div>

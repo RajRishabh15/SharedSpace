@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 const MAX_COLORS = 8;
 const MAX_CLICKS = 4;
-const MAX_STEPS = 56;
-const MAX_RENDER_DIM = 2400;
-const BLOOM_LEVELS = 6;
+const MAX_STEPS = 24;
+const MAX_RENDER_DIM = 1440;
+const BLOOM_LEVELS = 3;
 const INTRO_SECONDS = 2.4;
 const CLICK_SECONDS = 1.6;
 const ATLAS_CELL = 64;
@@ -513,7 +513,7 @@ const NeonGlyphs = ({
     });
     if (!gl) return undefined;
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
-    const floatTargets = Boolean(gl.getExtension('EXT_color_buffer_float'));
+    const floatTargets = false;
     const jobs = {};
     const programs = {};
     let broken = false;
@@ -654,7 +654,7 @@ const NeonGlyphs = ({
       const h = canvas.height;
       if (state.targets && state.targets.width === w && state.targets.height === h) return;
       freeTargets();
-      const quality = Math.min(1, 1.5 / Math.max(state.ratio, 1));
+      const quality = Math.min(0.55, 0.75 / Math.max(state.ratio, 1));
       const sw = Math.max(1, Math.round(w * quality));
       const sh = Math.max(1, Math.round(h * quality));
       const levels = [];
@@ -865,8 +865,12 @@ const NeonGlyphs = ({
         if (!broken && pending().length) raf = requestAnimationFrame(frame);
         return;
       }
+      if (last && now - last < 32 && state.clicks.length === 0) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const s = settingsRef.current;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      const dt = last ? Math.min(0.06, (now - last) / 1000) : 0;
       last = now;
       const moving = !s.paused && !reduce;
       if (moving) {
