@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 
 const DEFAULT_QUOTES = [
-  'Welcome back! Your Goa photos missed you.',
+  "Hi, I'm Memo! Your Goa photos missed you.",
   'Psst… someone pinned a new doodle on the board!',
   'Good memories belong in a room, not buried in chat.',
   'Boop! Ready to open your shared soundtrack?',
@@ -16,7 +16,7 @@ const SLIME_THEMES = [
   { fill: '#fbcfe8', shine: '#fdf2f8', cheek: '#7dd3fc', name: 'Bubblegum' },
 ]
 
-export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0 }) {
+export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, coverEyes = false }) {
   const faceRef = useRef(null)
   const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 })
   const [blinking, setBlinking] = useState(false)
@@ -142,8 +142,8 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0 }
         animate={{ y: [0, -4, 0] }}
         transition={{ repeat: Infinity, duration: 2.8, ease: 'easeInOut' }}
         className="group relative cursor-pointer focus:outline-none"
-        aria-label="Boop the memory slime buddy for a new quote"
-        title="Click me to boop & switch quote!"
+        aria-label="Boop Memo the slime buddy for a new quote"
+        title="Click to boop Memo!"
       >
         <svg viewBox="0 0 130 96" className="h-24 w-32 drop-shadow-[0_4px_0_rgba(15,23,42,0.18)]" fill="none">
           {/* Little slime droplets */}
@@ -196,15 +196,58 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0 }
 
           {/* Cute smile */}
           <path
-            d={thinking ? 'M60 55 Q65 52 69 55' : 'M58 54 Q64.5 60 71 54'}
+            d={
+              coverEyes
+                ? 'M59 56 Q64.5 59 70 56'
+                : thinking
+                  ? 'M60 55 Q65 52 69 55'
+                  : 'M58 54 Q64.5 60 71 54'
+            }
             stroke="#0f172a"
             strokeWidth="2.8"
             strokeLinecap="round"
           />
+
+          {/* Little slime hands covering eyes when typing password */}
+          <motion.g
+            initial={false}
+            animate={coverEyes ? { y: 0, opacity: 1 } : { y: 26, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+          >
+            {/* Left little hand */}
+            <g transform="rotate(-10 49 43)">
+              <rect
+                x="35"
+                y="33"
+                width="26"
+                height="20"
+                rx="10"
+                fill={theme.fill}
+                stroke="#0f172a"
+                strokeWidth="3"
+              />
+              <path d="M43 34 V40 M49 33 V39 M55 34 V40" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
+            </g>
+
+            {/* Right little hand */}
+            <g transform="rotate(10 80 43)">
+              <rect
+                x="69"
+                y="33"
+                width="26"
+                height="20"
+                rx="10"
+                fill={theme.fill}
+                stroke="#0f172a"
+                strokeWidth="3"
+              />
+              <path d="M75 34 V40 M81 33 V39 M87 34 V40" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
+            </g>
+          </motion.g>
         </svg>
 
         <span className="mt-0.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 transition group-hover:text-violet-700">
-          Tap buddy · {theme.name} Slime
+          {coverEyes ? "Memo · Not peeking!" : `Memo · ${theme.name} Slime`}
         </span>
       </motion.button>
     </div>

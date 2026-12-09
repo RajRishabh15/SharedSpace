@@ -22,7 +22,7 @@ import {
 import SlimeBuddy from '../components/SlimeBuddy'
 
 const SIGNUP_QUOTES = [
-  "Hi! I'm Bloop, your memory-keeping slime buddy!",
+  "Hi! I'm Memo, your memory-keeping slime buddy!",
   'Ready to turn messy group-chat photos into an album?',
   'You can doodle together on a live shared board!',
   'Seal a letter today and unlock it in 2028!',
@@ -50,6 +50,7 @@ export default function Signup() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [hidingEyes, setHidingEyes] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -110,7 +111,7 @@ export default function Signup() {
           </div>
 
           <div className="relative my-4 flex flex-col items-center gap-4">
-            <SlimeBuddy quotes={SIGNUP_QUOTES} initialTheme={2} />
+            <SlimeBuddy quotes={SIGNUP_QUOTES} initialTheme={2} coverEyes={hidingEyes} />
 
             <div className="grid w-full grid-cols-2 gap-2">
               <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-900 bg-pink-100 px-3 py-2 text-xs font-bold text-slate-900 shadow-[0_3px_0_#0f172a]">
@@ -217,6 +218,8 @@ export default function Signup() {
                   className="input"
                   placeholder="Min 6 chars"
                   value={password}
+                  onFocus={() => setHidingEyes(true)}
+                  onBlur={() => setHidingEyes(false)}
                   onChange={e => setPassword(e.target.value)}
                 />
               </div>
@@ -234,6 +237,8 @@ export default function Signup() {
                   className="input"
                   placeholder="Repeat password"
                   value={confirm}
+                  onFocus={() => setHidingEyes(true)}
+                  onBlur={() => setHidingEyes(false)}
                   onChange={e => setConfirm(e.target.value)}
                 />
               </div>

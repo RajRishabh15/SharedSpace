@@ -42,6 +42,7 @@ export default function Login() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [hidingEyes, setHidingEyes] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -132,7 +133,7 @@ export default function Login() {
               <DoodleHeart className="h-9 w-9 rotate-6" />
             </div>
 
-            <SlimeBuddy initialTheme={0} />
+            <SlimeBuddy initialTheme={0} coverEyes={hidingEyes} />
           </div>
 
           <div className="flex items-center justify-between border-t-2 border-dashed border-slate-900/15 pt-4">
@@ -217,6 +218,8 @@ export default function Login() {
                 className="input"
                 placeholder="Enter your password"
                 value={password}
+                onFocus={() => setHidingEyes(true)}
+                onBlur={() => setHidingEyes(false)}
                 onChange={e => setPassword(e.target.value)}
               />
             </div>
