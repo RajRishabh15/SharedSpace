@@ -105,7 +105,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                   )}
                 </div>
                 {ytId ? (
-                  <div className="aspect-video overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-900">
+                  <div className="aspect-video overflow-hidden rounded-2xl border-2 border-slate-900 bg-slate-900 shadow-[0_4px_0_#0f172a]">
                     <iframe
                       title={v.title}
                       src={`https://www.youtube.com/embed/${ytId}`}

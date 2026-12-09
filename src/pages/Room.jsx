@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getUserRole, inviteMember, ROOM_CATEGORIES, subscribeRoom, updateMemberRole } from '../store'
 import LoadingScreen from '../components/LoadingScreen'
+import { StickerStar } from '../components/CartoonDoodles'
 import Timeline from '../components/Timeline'
 import Whiteboard from '../components/Whiteboard'
 import MusicMemories from '../components/MusicMemories'
@@ -56,12 +57,13 @@ export default function Room({ user }) {
               ← All Rooms
             </Link>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-serif text-3xl font-medium tracking-tight text-neutral-950">{room.title}</h1>
+              <StickerStar className="h-9 w-9" />
+              <h1 className="font-cartoon text-3xl font-bold tracking-tight text-slate-950">{room.title}</h1>
               <span className={`glass-pill ${cat.badge}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${cat.dot}`} />
+                <span className={`h-2 w-2 rounded-full border border-slate-900 ${cat.dot}`} />
                 {cat.label}
               </span>
-              <span className="glass-pill capitalize text-neutral-600">{role}</span>
+              <span className="glass-pill bg-white capitalize text-slate-700">{role}</span>
             </div>
           </div>
 
@@ -125,15 +127,15 @@ export default function Room({ user }) {
           </div>
         )}
 
-        <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-violet-200/70 bg-white/70 p-1.5">
+        <div className="inline-flex flex-wrap gap-1.5 rounded-full border-2 border-slate-900 bg-white/85 p-1.5 shadow-[0_3px_0_#0f172a]">
           {TABS.map(t => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200 sm:text-sm ${
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-150 sm:text-sm ${
                 tab === t
-                  ? 'border border-violet-300/70 bg-gradient-to-r from-sky-400 via-violet-400 to-pink-400 text-white shadow-sm'
-                  : 'border border-transparent text-neutral-600 hover:bg-white hover:text-neutral-950'
+                  ? 'border-2 border-slate-900 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_2px_0_#0f172a]'
+                  : 'border-2 border-transparent text-slate-600 hover:bg-sky-50 hover:text-slate-950'
               }`}
             >
               {t}

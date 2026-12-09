@@ -7,6 +7,7 @@ import {
   signInWithPopup,
 } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from '../firebase'
+import { StickerCamera } from '../components/CartoonDoodles'
 
 function formatAuthError(err) {
   switch (err?.code) {
@@ -96,11 +97,14 @@ export default function Login() {
     <div className="mx-auto flex min-h-[72vh] max-w-md items-center justify-center py-8">
       <div className="glass-panel w-full space-y-6 p-7 sm:p-8">
         <div className="space-y-1.5 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-violet-600">Welcome Back</p>
-          <h1 className="font-serif text-3xl font-medium tracking-tight text-neutral-950">
+          <div className="mx-auto flex justify-center">
+            <StickerCamera className="h-12 w-12" />
+          </div>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">Welcome Back</p>
+          <h1 className="font-cartoon text-3xl font-bold tracking-tight text-slate-950">
             Log in to Memory Rooms
           </h1>
-          <p className="text-sm text-neutral-600">Access your shared timelines, boards, and capsules.</p>
+          <p className="text-sm font-semibold text-slate-600">Access your shared timelines, boards, and capsules.</p>
         </div>
 
         {!isFirebaseConfigured && (

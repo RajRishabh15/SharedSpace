@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
+import { StickerCapsule } from './CartoonDoodles'
 
 function getDaysRemaining(unlockDate) {
   const today = new Date()
@@ -90,17 +91,18 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span
-                      className={`glass-pill ${
-                        isLocked
-                          ? 'border-violet-200 bg-violet-50 text-violet-800'
-                          : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      }`}
-                    >
-                      {isLocked ? `Locked · ${daysLeft}d left` : 'Unlocked'}
-                    </span>
-                    <h3 className="mt-2 font-serif text-lg font-medium text-neutral-950">{cap.title}</h3>
+                  <div className="flex items-start gap-3">
+                    <StickerCapsule locked={isLocked} className="h-11 w-11 shrink-0" />
+                    <div>
+                      <span
+                        className={`glass-pill ${
+                          isLocked ? 'bg-violet-200 text-slate-900' : 'bg-emerald-200 text-slate-900'
+                        }`}
+                      >
+                        {isLocked ? `Locked · ${daysLeft}d left` : 'Unlocked'}
+                      </span>
+                      <h3 className="mt-2 font-cartoon text-lg font-bold text-slate-950">{cap.title}</h3>
+                    </div>
                   </div>
                   {canEdit && (
                     <button

@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { createRoom, getUserRole, ROOM_CATEGORIES, subscribeRooms } from '../store'
+import { StickerCamera, StickerCassette, StickerPlane, StickerStar } from '../components/CartoonDoodles'
+
+const CATEGORY_ICONS = {
+  travel: StickerPlane,
+  milestones: StickerStar,
+  family: StickerCamera,
+  college: StickerCassette,
+  birthday: StickerStar,
+  friends: StickerCamera,
+}
 
 export default function Dashboard({ user }) {
   const [rooms, setRooms] = useState([])
@@ -26,12 +37,19 @@ export default function Dashboard({ user }) {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel">
-        <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-violet-600">Workspace</p>
-        <h1 className="font-serif text-3xl font-medium tracking-tight text-neutral-950">Your Memory Rooms</h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          Open an existing space or start a new room for a trip, reunion, family archive, or circle of friends.
-        </p>
+      <div className="glass-panel flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">
+            Workspace
+          </p>
+          <h1 className="font-cartoon text-3xl font-bold tracking-tight text-slate-950">Your Memory Rooms</h1>
+          <p className="mt-1 text-sm font-semibold text-slate-600">
+            Open an existing space or start a new room for a trip, reunion, family archive, or circle of friends.
+          </p>
+        </div>
+        <motion.div whileHover={{ rotate: 12, scale: 1.1 }} className="hidden sm:block">
+          <StickerCamera className="h-14 w-14" />
+        </motion.div>
       </div>
 
       <form onSubmit={handleCreate} className="glass-surface">
@@ -61,39 +79,42 @@ export default function Dashboard({ user }) {
       </form>
 
       {rooms.length === 0 ? (
-        <div className="glass-surface py-14 text-center text-sm text-neutral-500">
-          No rooms yet. Create your first Memory Room above.
+        <div className="glass-surface py-14 text-center text-sm font-semibold text-slate-500">
+          No rooms yet. Create your first Memory Room above!
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {rooms.map(r => {
             const cat = ROOM_CATEGORIES.find(c => c.id === r.category) || ROOM_CATEGORIES[0]
             const role = getUserRole(r, user)
+            const Icon = CATEGORY_ICONS[cat.id] || StickerStar
             return (
-              <Link
-                key={r.id}
-                to={`/room/${r.id}`}
-                className="glass-surface group flex flex-col justify-between transition duration-200 hover:-translate-y-0.5 hover:border-violet-300"
-              >
-                <div>
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className={`glass-pill ${cat.badge}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${cat.dot}`} />
-                      {cat.label}
-                    </span>
-                    <span className="glass-pill capitalize text-neutral-600">{role}</span>
+              <motion.div key={r.id} whileHover={{ y: -4, rotate: -0.5 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
+                <Link
+                  to={`/room/${r.id}`}
+                  className="glass-surface group flex h-full flex-col justify-between hover:bg-sky-50/70"
+                >
+                  <div>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className={`glass-pill ${cat.badge}`}>
+                        <span className={`h-2 w-2 rounded-full border border-slate-900 ${cat.dot}`} />
+                        {cat.label}
+                      </span>
+                      <span className="glass-pill bg-white capitalize text-slate-700">{role}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <h2 className="font-cartoon text-2xl font-bold tracking-tight text-slate-950 transition group-hover:text-violet-700">
+                        {r.title}
+                      </h2>
+                      <Icon className="h-10 w-10 shrink-0 transition group-hover:rotate-6" />
+                    </div>
                   </div>
-                  <h2 className="font-serif text-xl font-medium tracking-tight text-neutral-950 transition group-hover:text-violet-600">
-                    {r.title}
-                  </h2>
-                </div>
-                <div className="mt-5 flex items-center justify-between text-xs text-neutral-500">
-                  <span>{r.members?.length || 1} member(s)</span>
-                  <span className="font-medium text-violet-600 transition group-hover:translate-x-0.5">
-                    Open →
-                  </span>
-                </div>
-              </Link>
+                  <div className="mt-5 flex items-center justify-between text-xs font-bold text-slate-500">
+                    <span>{r.members?.length || 1} member(s)</span>
+                    <span className="text-violet-700 transition group-hover:translate-x-0.5">Open →</span>
+                  </div>
+                </Link>
+              </motion.div>
             )
           })}
         </div>

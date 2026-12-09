@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
+import { StickerCassette } from './CartoonDoodles'
 
 function getSpotifyEmbedUrl(rawUrl) {
   try {
@@ -95,11 +96,12 @@ export default function MusicMemories({ roomId, user, canEdit }) {
               <div key={song.id} className="glass-surface flex flex-col justify-between gap-3.5">
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="glass-pill border-pink-200 bg-pink-50 text-pink-700">
-                        {song.platform}
-                      </span>
-                      <h3 className="mt-2 font-serif text-lg font-medium text-neutral-950">{song.title}</h3>
+                    <div className="flex items-start gap-3">
+                      <StickerCassette className="h-10 w-10 shrink-0" />
+                      <div>
+                        <span className="glass-pill bg-pink-200 text-slate-900">{song.platform}</span>
+                        <h3 className="mt-2 font-cartoon text-lg font-bold text-slate-950">{song.title}</h3>
+                      </div>
                     </div>
                     {canEdit && (
                       <button

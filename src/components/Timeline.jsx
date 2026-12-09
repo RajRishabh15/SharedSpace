@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
 import { addSubItem, deleteSubItem, subscribeSubcollection, updateSubItem, uploadRoomImage } from '../store'
 
 const REACTIONS = ['❤️', '😂', '🥹', '🔥']
@@ -103,7 +104,7 @@ export default function Timeline({ roomId, user, canEdit }) {
           No memories on this timeline yet.
         </div>
       ) : (
-        <div className="space-y-6 border-l-2 border-violet-300/70 pl-6">
+        <div className="space-y-6 border-l-4 border-dashed border-violet-300 pl-6">
           {items.map((m, i) => {
             const year = (m.date || '').slice(0, 4)
             const prevYear = (items[i - 1]?.date || '').slice(0, 4)
@@ -111,7 +112,7 @@ export default function Timeline({ roomId, user, canEdit }) {
               <div key={m.id} className="relative">
                 {year && year !== prevYear && (
                   <div className="mb-3 -ml-10 flex items-center">
-                    <span className="glass-pill border-violet-300 bg-gradient-to-r from-sky-400 via-violet-400 to-pink-400 px-3.5 py-1 font-mono text-xs font-semibold text-white">
+                    <span className="glass-pill -rotate-2 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 px-3.5 py-1 font-mono text-xs font-extrabold text-slate-950">
                       {year}
                     </span>
                   </div>
@@ -136,7 +137,7 @@ export default function Timeline({ roomId, user, canEdit }) {
                     <img
                       src={m.mediaUrl}
                       alt={m.text || 'memory'}
-                      className="max-h-96 w-full rounded-2xl border border-neutral-200 object-cover"
+                      className="max-h-96 w-full rounded-2xl border-2 border-slate-900 object-cover shadow-[0_4px_0_#0f172a]"
                     />
                   )}
 
@@ -144,18 +145,19 @@ export default function Timeline({ roomId, user, canEdit }) {
                     {REACTIONS.map(emoji => {
                       const count = m.reactions?.[emoji] || 0
                       return (
-                        <button
+                        <motion.button
                           key={emoji}
                           type="button"
+                          whileTap={{ scale: 1.25 }}
                           onClick={() => toggleReaction(m, emoji)}
-                          className={`rounded-full border px-3 py-1 text-xs transition ${
+                          className={`rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold shadow-[0_2px_0_#0f172a] transition ${
                             count > 0
-                              ? 'border-pink-200 bg-pink-50 text-pink-700'
-                              : 'border-neutral-200 bg-white text-neutral-600 hover:border-violet-200 hover:bg-violet-50/50'
+                              ? 'bg-pink-200 text-slate-950'
+                              : 'bg-white text-slate-700 hover:bg-sky-100'
                           }`}
                         >
                           {emoji} {count > 0 ? count : ''}
-                        </button>
+                        </motion.button>
                       )
                     })}
                   </div>

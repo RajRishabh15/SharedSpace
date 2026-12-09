@@ -3,10 +3,10 @@ import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
 
 const PALETTE = ['#38bdf8', '#34d399', '#8b5cf6', '#f472b6', '#0284c7', '#1e293b']
 const NOTE_COLORS = [
-  'border-sky-200 bg-sky-50/90 text-sky-950',
-  'border-emerald-200 bg-emerald-50/90 text-emerald-950',
-  'border-violet-200 bg-violet-50/90 text-violet-950',
-  'border-pink-200 bg-pink-50/90 text-pink-950',
+  'border-2 border-slate-900 bg-sky-100 text-slate-900 shadow-[0_3px_0_#0f172a]',
+  'border-2 border-slate-900 bg-emerald-100 text-slate-900 shadow-[0_3px_0_#0f172a]',
+  'border-2 border-slate-900 bg-violet-100 text-slate-900 shadow-[0_3px_0_#0f172a]',
+  'border-2 border-slate-900 bg-pink-100 text-slate-900 shadow-[0_3px_0_#0f172a]',
 ]
 
 export default function Whiteboard({ roomId, user, canEdit }) {
@@ -143,7 +143,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           ref={canvasRef}
           width="800"
           height="460"
-          className={`w-full touch-none rounded-2xl border border-violet-200/80 bg-white/95 ${
+          className={`w-full touch-none rounded-2xl border-2 border-slate-900 bg-white shadow-[0_4px_0_#0f172a] ${
             canEdit ? 'cursor-crosshair' : 'cursor-default'
           }`}
           onPointerDown={onPointerDown}

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from './firebase'
 import LoadingScreen from './components/LoadingScreen'
+import { FloatingStickers } from './components/CartoonDoodles'
 import Landing from './pages/Landing'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -24,8 +25,8 @@ function FloatingNav({ user, onSignOut }) {
             to="/"
             className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 transition hover:bg-violet-50/70"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/80 bg-gradient-to-br from-sky-400 via-violet-400 to-pink-400 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.7)]">
-              <span className="h-2.5 w-2.5 rounded-full bg-white shadow-sm" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-slate-900 bg-gradient-to-br from-sky-300 via-violet-300 to-pink-300 shadow-[0_2px_0_#0f172a]">
+              <span className="h-2.5 w-2.5 rounded-full border border-slate-900 bg-white" />
             </span>
             <span className="text-sm font-semibold tracking-tight text-slate-900">Memory Rooms</span>
           </Link>
@@ -109,6 +110,7 @@ function AppShell() {
         <div className="absolute bottom-[-8rem] left-1/4 h-[28rem] w-[28rem] rounded-full bg-emerald-200/45 blur-3xl" />
         <div className="absolute bottom-10 right-1/4 h-[24rem] w-[24rem] rounded-full bg-violet-200/55 blur-3xl" />
       </div>
+      <FloatingStickers />
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <FloatingNav user={user === undefined ? null : user} onSignOut={handleSignOut} />
