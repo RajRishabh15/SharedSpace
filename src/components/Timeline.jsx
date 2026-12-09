@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { addSubItem, deleteSubItem, subscribeSubcollection, updateSubItem, uploadRoomImage } from '../store'
+import { DoodleHeart, DoodleSparkles } from './CartoonDoodles'
 
 const REACTIONS = ['❤️', '😂', '🥹', '🔥']
 
@@ -67,7 +68,10 @@ export default function Timeline({ roomId, user, canEdit }) {
       {canEdit && (
         <form onSubmit={save} className="glass-surface space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-neutral-900">Add to Timeline</h2>
+            <div className="flex items-center gap-2">
+              <DoodleSparkles className="h-6 w-6" />
+              <h2 className="text-sm font-medium text-neutral-900">Add to Timeline</h2>
+            </div>
             <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">Photo &amp; Note</span>
           </div>
           <textarea
@@ -100,8 +104,9 @@ export default function Timeline({ roomId, user, canEdit }) {
       )}
 
       {items.length === 0 ? (
-        <div className="glass-surface py-14 text-center text-sm text-neutral-500">
-          No memories on this timeline yet.
+        <div className="glass-surface flex flex-col items-center gap-2.5 py-14 text-center text-sm font-semibold text-neutral-500">
+          <DoodleHeart className="h-11 w-11" />
+          <span>No memories on this timeline yet.</span>
         </div>
       ) : (
         <div className="space-y-6 border-l-4 border-dashed border-violet-300 pl-6">

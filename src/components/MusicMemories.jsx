@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
-import { StickerCassette } from './CartoonDoodles'
+import { StickerCassette, DoodleMusicNote } from './CartoonDoodles'
 
 function getSpotifyEmbedUrl(rawUrl) {
   try {
@@ -53,7 +53,10 @@ export default function MusicMemories({ roomId, user, canEdit }) {
       {canEdit && (
         <form onSubmit={saveSong} className="glass-surface space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-neutral-900">Save a Song Memory</h2>
+            <div className="flex items-center gap-2">
+              <DoodleMusicNote className="h-6 w-6" />
+              <h2 className="text-sm font-bold text-neutral-900">Save a Song Memory</h2>
+            </div>
             <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">Spotify · Apple · YT Music</span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">

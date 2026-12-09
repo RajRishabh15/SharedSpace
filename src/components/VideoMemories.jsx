@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
+import { DoodleFilmStrip } from './CartoonDoodles'
 
 function extractYouTubeId(rawUrl) {
   try {
@@ -46,7 +47,10 @@ export default function VideoMemories({ roomId, user, canEdit }) {
       {canEdit && (
         <form onSubmit={saveVideo} className="glass-surface space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-neutral-900">Add a YouTube Memory</h2>
+            <div className="flex items-center gap-2">
+              <DoodleFilmStrip className="h-7 w-7" />
+              <h2 className="text-sm font-bold text-neutral-900">Add a YouTube Memory</h2>
+            </div>
             <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">Video Collection</span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import {
   GoogleAuthProvider,
   sendPasswordResetEmail,
@@ -7,7 +8,18 @@ import {
   signInWithPopup,
 } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from '../firebase'
-import { StickerCamera } from '../components/CartoonDoodles'
+import {
+  CartoonBeachScene,
+  DoodleCloud,
+  DoodleHeart,
+  DoodleMusicNote,
+  DoodleSparkles,
+  DoodleSquiggle,
+  StickerCamera,
+  StickerCapsule,
+  StickerCassette,
+} from '../components/CartoonDoodles'
+import SlimeBuddy from '../components/SlimeBuddy'
 
 function formatAuthError(err) {
   switch (err?.code) {
@@ -94,105 +106,148 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[72vh] max-w-md items-center justify-center py-8">
-      <div className="glass-panel w-full space-y-6 p-7 sm:p-8">
-        <div className="space-y-1.5 text-center">
-          <div className="mx-auto flex justify-center">
-            <StickerCamera className="h-12 w-12" />
-          </div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">Welcome Back</p>
-          <h1 className="font-cartoon text-3xl font-bold tracking-tight text-slate-950">
-            Log in to Memory Rooms
-          </h1>
-          <p className="text-sm font-semibold text-slate-600">Access your shared timelines, boards, and capsules.</p>
-        </div>
-
-        {!isFirebaseConfigured && (
-          <div className="rounded-2xl border border-sky-200 bg-sky-50/90 px-4 py-3 text-xs text-sky-900">
-            Firebase config missing: copy <code>.env.example</code> to <code>.env</code> and add your project credentials to enable sign-in.
-          </div>
-        )}
-
-        {error && (
-          <div className="rounded-2xl border border-pink-200 bg-pink-50 px-4 py-2.5 text-xs text-pink-700">
-            {error}
-          </div>
-        )}
-
-        {notice && (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800">
-            {notice}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label htmlFor="login-email" className="block text-xs font-medium text-neutral-700">
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              required
-              autoComplete="email"
-              className="input"
-              placeholder="you@example.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-            />
+    <div className="mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center py-6">
+      <div className="glass-panel grid w-full overflow-hidden p-0 md:grid-cols-2">
+        {/* Left Scrapbook Doodle Showcase */}
+        <div className="hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-sky-100/85 via-violet-100/75 to-pink-100/85 p-8 md:flex">
+          <div className="flex items-center justify-between">
+            <span className="glass-pill bg-white text-slate-900">Your Rooms Missed You</span>
+            <DoodleCloud className="h-9 w-14" />
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label htmlFor="login-password" className="block text-xs font-medium text-neutral-700">
-                Password
-              </label>
-              <button
-                type="button"
-                onClick={handleResetPassword}
-                className="text-xs font-medium text-violet-600 transition hover:text-violet-700"
+          <div className="relative my-4 flex flex-col items-center gap-4">
+            <div className="flex items-center gap-3">
+              <StickerCassette className="h-10 w-10 -rotate-6" />
+              <motion.div
+                whileHover={{ rotate: 0, scale: 1.03 }}
+                className="relative w-48 -rotate-2 rounded-2xl border-2 border-slate-900 bg-white p-2 shadow-[0_5px_0_#0f172a]"
               >
-                Forgot password?
-              </button>
+                <span className="absolute -top-2.5 left-1/2 h-4 w-12 -translate-x-1/2 rounded border-2 border-slate-900 bg-pink-200" />
+                <div className="h-24 overflow-hidden rounded-xl border-2 border-slate-900">
+                  <CartoonBeachScene />
+                </div>
+                <p className="mt-1.5 font-cartoon text-sm font-bold text-slate-900">Goa Trip &apos;24</p>
+                <p className="font-mono text-[10px] font-bold text-slate-500">14 photos · 2 doodles</p>
+              </motion.div>
+              <DoodleHeart className="h-9 w-9 rotate-6" />
             </div>
-            <input
-              id="login-password"
-              type="password"
-              required
-              autoComplete="current-password"
-              className="input"
-              placeholder="Enter your password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-            />
+
+            <SlimeBuddy initialTheme={0} />
           </div>
 
-          <button type="submit" className="btn w-full py-2.5" disabled={busy || !isFirebaseConfigured}>
-            {busy ? 'Signing in…' : 'Log in'}
-          </button>
-        </form>
-
-        <div className="flex items-center gap-3">
-          <div className="h-px flex-1 bg-neutral-900/10" />
-          <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">or</span>
-          <div className="h-px flex-1 bg-neutral-900/10" />
+          <div className="flex items-center justify-between border-t-2 border-dashed border-slate-900/15 pt-4">
+            <div className="flex items-center gap-2">
+              <StickerCapsule locked={false} className="h-8 w-8" />
+              <span className="text-xs font-bold text-slate-700">Jump back into your timeline</span>
+            </div>
+            <DoodleMusicNote className="h-7 w-7" />
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleGoogle}
-          disabled={busy || !isFirebaseConfigured}
-          className="btn-secondary w-full py-2.5"
-        >
-          Continue with Google
-        </button>
+        {/* Right Login Form */}
+        <div className="space-y-6 p-7 sm:p-9">
+          <div className="space-y-1.5 text-center">
+            <div className="mx-auto flex items-center justify-center gap-2">
+              <StickerCamera className="h-11 w-11" />
+              <DoodleSparkles className="h-7 w-7" />
+            </div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">
+              Welcome Back
+            </p>
+            <h1 className="font-cartoon text-3xl font-bold tracking-tight text-slate-950">
+              Log in to Memory Rooms
+            </h1>
+            <DoodleSquiggle className="mx-auto h-3 w-32" />
+            <p className="text-sm font-semibold text-slate-600">Access your shared timelines, boards, and capsules.</p>
+          </div>
 
-        <p className="text-center text-xs text-neutral-600">
-          Don&apos;t have an account?{' '}
-          <Link to="/signup" className="font-semibold text-violet-600 hover:underline">
-            Start a Memory
-          </Link>
-        </p>
+          {!isFirebaseConfigured && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-sky-100 px-4 py-3 text-xs font-semibold text-slate-900">
+              Firebase config missing: copy <code>.env.example</code> to <code>.env</code> and add your project credentials to enable sign-in.
+            </div>
+          )}
+
+          {error && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-pink-100 px-4 py-2.5 text-xs font-bold text-slate-900">
+              {error}
+            </div>
+          )}
+
+          {notice && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-emerald-100 px-4 py-2.5 text-xs font-bold text-slate-900">
+              {notice}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="login-email" className="block text-xs font-bold text-slate-700">
+                Email
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                autoComplete="email"
+                className="input"
+                placeholder="you@example.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="login-password" className="block text-xs font-bold text-slate-700">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={handleResetPassword}
+                  className="text-xs font-bold text-violet-600 transition hover:text-violet-800"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <input
+                id="login-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                className="input"
+                placeholder="Enter your password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+              />
+            </div>
+
+            <button type="submit" className="btn w-full py-2.5" disabled={busy || !isFirebaseConfigured}>
+              {busy ? 'Signing in…' : 'Log in'}
+            </button>
+          </form>
+
+          <div className="flex items-center gap-3">
+            <div className="h-0.5 flex-1 bg-slate-900/10" />
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">or</span>
+            <div className="h-0.5 flex-1 bg-slate-900/10" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={busy || !isFirebaseConfigured}
+            className="btn-secondary w-full py-2.5"
+          >
+            Continue with Google
+          </button>
+
+          <p className="text-center text-xs font-semibold text-slate-600">
+            Don&apos;t have an account?{' '}
+            <Link to="/signup" className="font-bold text-violet-700 hover:underline">
+              Start a Memory
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   )

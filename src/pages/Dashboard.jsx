@@ -2,7 +2,15 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { createRoom, getUserRole, ROOM_CATEGORIES, subscribeRooms } from '../store'
-import { StickerCamera, StickerCassette, StickerPlane, StickerStar } from '../components/CartoonDoodles'
+import {
+  DoodleCloud,
+  DoodleCoffee,
+  DoodleSparkles,
+  StickerCamera,
+  StickerCassette,
+  StickerPlane,
+  StickerStar,
+} from '../components/CartoonDoodles'
 
 const CATEGORY_ICONS = {
   travel: StickerPlane,
@@ -47,9 +55,13 @@ export default function Dashboard({ user }) {
             Open an existing space or start a new room for a trip, reunion, family archive, or circle of friends.
           </p>
         </div>
-        <motion.div whileHover={{ rotate: 12, scale: 1.1 }} className="hidden sm:block">
-          <StickerCamera className="h-14 w-14" />
-        </motion.div>
+        <div className="hidden items-center gap-2 sm:flex">
+          <DoodleCloud className="h-10 w-14" />
+          <motion.div whileHover={{ rotate: 12, scale: 1.1 }}>
+            <StickerCamera className="h-14 w-14" />
+          </motion.div>
+          <DoodleSparkles className="h-8 w-8" />
+        </div>
       </div>
 
       <form onSubmit={handleCreate} className="glass-surface">
@@ -79,8 +91,9 @@ export default function Dashboard({ user }) {
       </form>
 
       {rooms.length === 0 ? (
-        <div className="glass-surface py-14 text-center text-sm font-semibold text-slate-500">
-          No rooms yet. Create your first Memory Room above!
+        <div className="glass-surface flex flex-col items-center gap-3 py-14 text-center text-sm font-semibold text-slate-500">
+          <DoodleCoffee className="h-12 w-12" />
+          <span>No rooms yet. Create your first Memory Room above!</span>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">

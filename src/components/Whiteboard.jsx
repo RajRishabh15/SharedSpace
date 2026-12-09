@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
+import { DoodleCloud, DoodleSquiggle } from './CartoonDoodles'
 
 const PALETTE = ['#38bdf8', '#34d399', '#8b5cf6', '#f472b6', '#0284c7', '#1e293b']
 const NOTE_COLORS = [
@@ -155,7 +156,13 @@ export default function Whiteboard({ roomId, user, canEdit }) {
 
       <div className="glass-surface space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-neutral-900">Sticky Notes</h3>
+          <div className="flex items-center gap-2">
+            <DoodleCloud className="h-7 w-10" />
+            <div>
+              <h3 className="text-sm font-bold text-neutral-900">Sticky Notes</h3>
+              <DoodleSquiggle className="h-2.5 w-20" />
+            </div>
+          </div>
           <span className="font-mono text-xs text-neutral-400">{notes.length} note(s)</span>
         </div>
 

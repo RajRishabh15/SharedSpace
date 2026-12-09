@@ -7,7 +7,27 @@ import {
   updateProfile,
 } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from '../firebase'
-import { StickerStar } from '../components/CartoonDoodles'
+import {
+  DoodleCloud,
+  DoodleCoffee,
+  DoodleFilmStrip,
+  DoodleHeart,
+  DoodleSparkles,
+  DoodleSquiggle,
+  StickerCamera,
+  StickerCapsule,
+  StickerPlane,
+  StickerStar,
+} from '../components/CartoonDoodles'
+import SlimeBuddy from '../components/SlimeBuddy'
+
+const SIGNUP_QUOTES = [
+  "Hi! I'm Bloop, your memory-keeping slime buddy!",
+  'Ready to turn messy group-chat photos into an album?',
+  'You can doodle together on a live shared board!',
+  'Seal a letter today and unlock it in 2028!',
+  'Tap me anytime to change my mood & color!',
+]
 
 function formatSignupError(err) {
   switch (err?.code) {
@@ -80,126 +100,172 @@ export default function Signup() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[72vh] max-w-md items-center justify-center py-8">
-      <div className="glass-panel w-full space-y-6 p-7 sm:p-8">
-        <div className="space-y-1.5 text-center">
-          <div className="mx-auto flex justify-center">
-            <StickerStar className="h-12 w-12" />
+    <div className="mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center py-6">
+      <div className="glass-panel grid w-full overflow-hidden p-0 md:grid-cols-2">
+        {/* Left Scrapbook Doodle Showcase */}
+        <div className="hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-emerald-100/75 via-sky-100/80 to-pink-100/80 p-8 md:flex">
+          <div className="flex items-center justify-between">
+            <span className="glass-pill bg-white text-slate-900">Start Your First Room</span>
+            <DoodleCoffee className="h-10 w-10" />
           </div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">Get Started</p>
-          <h1 className="font-cartoon text-3xl font-bold tracking-tight text-slate-950">
-            Create your account
-          </h1>
-          <p className="text-sm font-semibold text-slate-600">Start a private Memory Room in seconds.</p>
+
+          <div className="relative my-4 flex flex-col items-center gap-4">
+            <SlimeBuddy quotes={SIGNUP_QUOTES} initialTheme={2} />
+
+            <div className="grid w-full grid-cols-2 gap-2">
+              <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-900 bg-pink-100 px-3 py-2 text-xs font-bold text-slate-900 shadow-[0_3px_0_#0f172a]">
+                <StickerCamera className="h-6 w-6 shrink-0" />
+                <span>Photo Wall</span>
+              </div>
+              <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-900 bg-sky-100 px-3 py-2 text-xs font-bold text-slate-900 shadow-[0_3px_0_#0f172a]">
+                <StickerPlane className="h-6 w-6 shrink-0" />
+                <span>Doodle Board</span>
+              </div>
+              <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-900 bg-emerald-100 px-3 py-2 text-xs font-bold text-slate-900 shadow-[0_3px_0_#0f172a]">
+                <DoodleFilmStrip className="h-6 w-6 shrink-0" />
+                <span>Videos &amp; Songs</span>
+              </div>
+              <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-900 bg-violet-100 px-3 py-2 text-xs font-bold text-slate-900 shadow-[0_3px_0_#0f172a]">
+                <StickerCapsule locked={true} className="h-6 w-6 shrink-0" />
+                <span>Time Capsule</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between border-t-2 border-dashed border-slate-900/15 pt-4">
+            <div className="flex items-center gap-2">
+              <DoodleHeart className="h-7 w-7" />
+              <span className="text-xs font-bold text-slate-700">Invite friends with just an email</span>
+            </div>
+            <DoodleCloud className="h-7 w-10" />
+          </div>
         </div>
 
-        {!isFirebaseConfigured && (
-          <div className="rounded-2xl border border-sky-200 bg-sky-50/90 px-4 py-3 text-xs text-sky-900">
-            Firebase config missing: copy <code>.env.example</code> to <code>.env</code> and add your project credentials to enable sign-up.
-          </div>
-        )}
-
-        {error && (
-          <div className="rounded-2xl border border-pink-200 bg-pink-50 px-4 py-2.5 text-xs text-pink-700">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label htmlFor="signup-name" className="block text-xs font-medium text-neutral-700">
-              Full Name
-            </label>
-            <input
-              id="signup-name"
-              type="text"
-              required
-              autoComplete="name"
-              className="input"
-              placeholder="Alex Rivera"
-              value={name}
-              onChange={e => setName(e.target.value)}
-            />
+        {/* Right Sign Up Form */}
+        <div className="space-y-6 p-7 sm:p-9">
+          <div className="space-y-1.5 text-center">
+            <div className="mx-auto flex items-center justify-center gap-2">
+              <StickerStar className="h-11 w-11" />
+              <DoodleSparkles className="h-7 w-7" />
+            </div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">
+              Get Started
+            </p>
+            <h1 className="font-cartoon text-3xl font-bold tracking-tight text-slate-950">
+              Create your account
+            </h1>
+            <DoodleSquiggle className="mx-auto h-3 w-32" />
+            <p className="text-sm font-semibold text-slate-600">Start a private Memory Room in seconds.</p>
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="signup-email" className="block text-xs font-medium text-neutral-700">
-              Email
-            </label>
-            <input
-              id="signup-email"
-              type="email"
-              required
-              autoComplete="email"
-              className="input"
-              placeholder="you@example.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-            />
-          </div>
+          {!isFirebaseConfigured && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-sky-100 px-4 py-3 text-xs font-semibold text-slate-900">
+              Firebase config missing: copy <code>.env.example</code> to <code>.env</code> and add your project credentials to enable sign-up.
+            </div>
+          )}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          {error && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-pink-100 px-4 py-2.5 text-xs font-bold text-slate-900">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="signup-password" className="block text-xs font-medium text-neutral-700">
-                Password
+              <label htmlFor="signup-name" className="block text-xs font-bold text-slate-700">
+                Full Name
               </label>
               <input
-                id="signup-password"
-                type="password"
+                id="signup-name"
+                type="text"
                 required
-                minLength={6}
-                autoComplete="new-password"
+                autoComplete="name"
                 className="input"
-                placeholder="Min 6 chars"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
+                placeholder="Alex Rivera"
+                value={name}
+                onChange={e => setName(e.target.value)}
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="signup-confirm" className="block text-xs font-medium text-neutral-700">
-                Confirm
+              <label htmlFor="signup-email" className="block text-xs font-bold text-slate-700">
+                Email
               </label>
               <input
-                id="signup-confirm"
-                type="password"
+                id="signup-email"
+                type="email"
                 required
-                minLength={6}
-                autoComplete="new-password"
+                autoComplete="email"
                 className="input"
-                placeholder="Repeat password"
-                value={confirm}
-                onChange={e => setConfirm(e.target.value)}
+                placeholder="you@example.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
               />
             </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label htmlFor="signup-password" className="block text-xs font-bold text-slate-700">
+                  Password
+                </label>
+                <input
+                  id="signup-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  className="input"
+                  placeholder="Min 6 chars"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="signup-confirm" className="block text-xs font-bold text-slate-700">
+                  Confirm
+                </label>
+                <input
+                  id="signup-confirm"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  className="input"
+                  placeholder="Repeat password"
+                  value={confirm}
+                  onChange={e => setConfirm(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="btn w-full py-2.5" disabled={busy || !isFirebaseConfigured}>
+              {busy ? 'Creating account…' : 'Create Account'}
+            </button>
+          </form>
+
+          <div className="flex items-center gap-3">
+            <div className="h-0.5 flex-1 bg-slate-900/10" />
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">or</span>
+            <div className="h-0.5 flex-1 bg-slate-900/10" />
           </div>
 
-          <button type="submit" className="btn w-full py-2.5" disabled={busy || !isFirebaseConfigured}>
-            {busy ? 'Creating account…' : 'Create Account'}
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={busy || !isFirebaseConfigured}
+            className="btn-secondary w-full py-2.5"
+          >
+            Continue with Google
           </button>
-        </form>
 
-        <div className="flex items-center gap-3">
-          <div className="h-px flex-1 bg-neutral-900/10" />
-          <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">or</span>
-          <div className="h-px flex-1 bg-neutral-900/10" />
+          <p className="text-center text-xs font-semibold text-slate-600">
+            Already have an account?{' '}
+            <Link to="/login" className="font-bold text-violet-700 hover:underline">
+              Log in
+            </Link>
+          </p>
         </div>
-
-        <button
-          type="button"
-          onClick={handleGoogle}
-          disabled={busy || !isFirebaseConfigured}
-          className="btn-secondary w-full py-2.5"
-        >
-          Continue with Google
-        </button>
-
-        <p className="text-center text-xs text-neutral-600">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-violet-600 hover:underline">
-            Log in
-          </Link>
-        </p>
       </div>
     </div>
   )

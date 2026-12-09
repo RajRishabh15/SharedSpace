@@ -12,6 +12,13 @@ import { ROOM_CATEGORIES } from '../store'
 import {
   CartoonBeachScene,
   CartoonRoadTripScene,
+  DoodleArrow,
+  DoodleCloud,
+  DoodleCoffee,
+  DoodleHeart,
+  DoodleMusicNote,
+  DoodleSparkles,
+  DoodleSquiggle,
   StickerCamera,
   StickerCapsule,
   StickerCassette,
@@ -220,6 +227,33 @@ function MiniDoodlePad() {
             <StickerPlane className="h-10 w-10" />
           </motion.div>
         )}
+        {stamps.includes('heart') && (
+          <motion.div
+            initial={{ scale: 0, rotate: -12 }}
+            animate={{ scale: 1, rotate: -6 }}
+            className="pointer-events-none absolute left-16 bottom-10"
+          >
+            <DoodleHeart className="h-9 w-9" />
+          </motion.div>
+        )}
+        {stamps.includes('coffee') && (
+          <motion.div
+            initial={{ scale: 0, rotate: 10 }}
+            animate={{ scale: 1, rotate: 6 }}
+            className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2"
+          >
+            <DoodleCoffee className="h-9 w-9" />
+          </motion.div>
+        )}
+        {stamps.includes('note') && (
+          <motion.div
+            initial={{ scale: 0, rotate: -8 }}
+            animate={{ scale: 1, rotate: 10 }}
+            className="pointer-events-none absolute right-4 bottom-10"
+          >
+            <DoodleMusicNote className="h-9 w-9" />
+          </motion.div>
+        )}
 
         <canvas
           ref={canvasRef}
@@ -267,6 +301,9 @@ function MiniDoodlePad() {
           { id: 'star', label: 'Star' },
           { id: 'camera', label: 'Camera' },
           { id: 'plane', label: 'Plane' },
+          { id: 'heart', label: 'Heart' },
+          { id: 'coffee', label: 'Mug' },
+          { id: 'note', label: 'Note' },
         ].map(s => (
           <button
             key={s.id}
@@ -380,11 +417,15 @@ export default function Landing() {
                   >
                     <StickerCamera className="h-10 w-10" />
                   </motion.div>
+                  <DoodleSparkles className="h-7 w-7" />
                 </div>
 
-                <h1 className="font-cartoon text-4xl font-bold leading-[1.1] tracking-tight text-slate-950 sm:text-5xl">
-                  One place for the memories you don&apos;t want lost in group chats.
-                </h1>
+                <div>
+                  <h1 className="font-cartoon text-4xl font-bold leading-[1.1] tracking-tight text-slate-950 sm:text-5xl">
+                    One place for the memories you don&apos;t want lost in group chats.
+                  </h1>
+                  <DoodleSquiggle className="mt-2 h-4 w-40" />
+                </div>
 
                 <p className="max-w-md text-sm font-semibold leading-relaxed text-slate-600 sm:text-base">
                   Open a private room for a trip, your college years, or family photos. Add pictures to a timeline,
@@ -422,11 +463,14 @@ export default function Landing() {
               className="relative z-10 flex flex-col justify-between gap-6 bg-white/45 p-6 sm:p-9"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700">
-                    {chapter.folio}
-                  </p>
-                  <h2 className="mt-0.5 font-cartoon text-2xl font-bold text-slate-950">Goa Trip &apos;24</h2>
+                <div className="flex items-center gap-2.5">
+                  <div>
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700">
+                      {chapter.folio}
+                    </p>
+                    <h2 className="mt-0.5 font-cartoon text-2xl font-bold text-slate-950">Goa Trip &apos;24</h2>
+                  </div>
+                  <DoodleCloud className="h-8 w-12" />
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -488,9 +532,12 @@ export default function Landing() {
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-slate-900 bg-white px-4 py-2.5 text-xs shadow-[0_3px_0_#0f172a]">
-                          <span className="font-bold italic text-slate-700">
-                            &ldquo;Best weekend we never planned.&rdquo;
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <DoodleArrow className="h-5 w-8 -rotate-12" />
+                            <span className="font-bold italic text-slate-700">
+                              &ldquo;Click a photo to flip it!&rdquo;
+                            </span>
+                          </div>
                           <div className="flex gap-2">
                             <motion.button
                               type="button"
@@ -546,6 +593,7 @@ export default function Landing() {
                               >
                                 <StickerCassette className="h-10 w-10" />
                               </motion.div>
+                              <DoodleMusicNote className="h-7 w-7" />
                               <span className="glass-pill bg-emerald-200 text-slate-900">Spotify Track</span>
                             </div>
                             <button
@@ -626,10 +674,13 @@ export default function Landing() {
 
                         <div className="flex items-start gap-3 rounded-2xl border-2 border-slate-900 bg-emerald-100/90 p-4 text-xs shadow-[0_3px_0_#0f172a]">
                           <StickerCapsule locked={false} className="h-10 w-10 shrink-0" />
-                          <div>
-                            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                              Opened Feb 14, 2025
-                            </span>
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between">
+                              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                                Opened Feb 14, 2025
+                              </span>
+                              <DoodleHeart className="h-5 w-5" />
+                            </div>
                             <p className="mt-1 font-semibold leading-relaxed text-slate-800">
                               &ldquo;If you&apos;re reading this, it&apos;s been a full year since Anjuna Beach. Call everyone tonight.&rdquo;
                             </p>
