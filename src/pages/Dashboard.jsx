@@ -4,8 +4,6 @@ import { motion } from 'framer-motion'
 import { createRoom, getUserRole, ROOM_CATEGORIES, subscribeRooms } from '../store'
 import {
   AvatarBadge,
-  DoodleCloud,
-  DoodleSparkles,
   StickerCamera,
   StickerCassette,
   StickerPlane,
@@ -149,14 +147,8 @@ export default function Dashboard({ user, prefs }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="hidden items-center gap-1.5 lg:flex">
-            <DoodleCloud className="h-9 w-12" />
-            <DoodleSparkles className="h-7 w-7" />
-          </div>
-          <Link to="/account" className="btn-secondary whitespace-nowrap px-4 py-2 text-xs">
-            Profile &amp; Themes
-          </Link>
+        <div className="flex justify-center sm:justify-end">
+          <SlimeBuddy compact quotes={DASHBOARD_QUOTES} initialTheme={0} />
         </div>
       </div>
 
