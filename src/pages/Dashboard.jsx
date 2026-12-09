@@ -184,8 +184,8 @@ export default function Dashboard({ user, prefs }) {
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {ROOM_CATEGORIES.map(c => {
               const active = category === c.id
               return (
@@ -193,7 +193,7 @@ export default function Dashboard({ user, prefs }) {
                   key={c.id}
                   type="button"
                   onClick={() => setCategory(c.id)}
-                  className={`rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold transition ${
+                  className={`shrink-0 whitespace-nowrap rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold transition ${
                     active
                       ? `${c.cardBg} text-slate-950 shadow-[0_2px_0_#0f172a] ring-2 ring-violet-300`
                       : 'bg-white text-slate-600 hover:bg-sky-50'
@@ -206,7 +206,7 @@ export default function Dashboard({ user, prefs }) {
             })}
           </div>
 
-          <button className="btn whitespace-nowrap px-6" disabled={creating || !title.trim()}>
+          <button className="btn w-full whitespace-nowrap px-6 sm:w-auto" disabled={creating || !title.trim()}>
             {creating ? 'Creating…' : '+ Create Room'}
           </button>
         </div>
@@ -215,11 +215,11 @@ export default function Dashboard({ user, prefs }) {
       {/* Filter Bar when rooms exist */}
       {rooms.length > 0 && (
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             <button
               type="button"
               onClick={() => setFilterCat('all')}
-              className={`rounded-full border-2 border-slate-900 px-3.5 py-1 text-xs font-bold transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full border-2 border-slate-900 px-3.5 py-1 text-xs font-bold transition ${
                 filterCat === 'all' ? 'bg-violet-200 text-slate-950 shadow-[0_2px_0_#0f172a]' : 'bg-white text-slate-600'
               }`}
             >
@@ -230,7 +230,7 @@ export default function Dashboard({ user, prefs }) {
                 key={c.id}
                 type="button"
                 onClick={() => setFilterCat(c.id)}
-                className={`rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold transition ${
                   filterCat === c.id ? `${c.cardBg} text-slate-950 shadow-[0_2px_0_#0f172a]` : 'bg-white text-slate-600'
                 }`}
               >

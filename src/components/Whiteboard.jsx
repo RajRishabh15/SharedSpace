@@ -174,7 +174,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
               value={noteText}
               onChange={e => setNoteText(e.target.value)}
             />
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {NOTE_COLORS.map(nc => (
                 <button
                   key={nc}
@@ -186,7 +186,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                   aria-label="Choose sticky note color"
                 />
               ))}
-              <button className="btn whitespace-nowrap px-5">Pin Note</button>
+              <button className="btn flex-1 whitespace-nowrap px-5 sm:flex-none">Pin Note</button>
             </div>
           </form>
         )}

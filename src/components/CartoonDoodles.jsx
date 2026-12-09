@@ -667,6 +667,53 @@ export function FloatingStickers() {
         >
           <StickerCapsule locked={false} className="h-11 w-11 drop-shadow-[0_4px_0_rgba(15,23,42,0.14)]" />
         </motion.button>
+
+        {/* Mobile & Tablet compact bottom doodle dock (<1024px) */}
+        <div className="pointer-events-auto fixed bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-slate-900 bg-white/90 px-3 py-1.5 shadow-[0_4px_0_#0f172a] backdrop-blur-md lg:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setFlashActive(true)
+              spawnShower('stars', 12, 3600)
+            }}
+            aria-label="Snap camera doodle"
+            className="rounded-full p-1 transition active:scale-90"
+          >
+            <StickerCamera className="h-7 w-7" />
+          </button>
+          <button
+            type="button"
+            onClick={() => spawnShower('hearts', 20, 4000)}
+            aria-label="Heart rain doodle"
+            className="rounded-full p-1 transition active:scale-90"
+          >
+            <DoodleHeart className="h-7 w-7" />
+          </button>
+          <button
+            type="button"
+            onClick={() => spawnShower('rain', 18, 4000)}
+            aria-label="Cloud rain doodle"
+            className="rounded-full p-1 transition active:scale-90"
+          >
+            <DoodleCloud className="h-6 w-8" />
+          </button>
+          <button
+            type="button"
+            onClick={() => spawnShower('notes', 15, 4000)}
+            aria-label="Music notes doodle"
+            className="rounded-full p-1 transition active:scale-90"
+          >
+            <DoodleMusicNote className="h-7 w-7" />
+          </button>
+          <button
+            type="button"
+            onClick={() => spawnShower('stars', 20, 4000)}
+            aria-label="Star shower doodle"
+            className="rounded-full p-1 transition active:scale-90"
+          >
+            <StickerStar className="h-7 w-7" />
+          </button>
+        </div>
       </div>
     </>
   )

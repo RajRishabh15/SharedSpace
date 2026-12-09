@@ -64,7 +64,7 @@ function PolaroidCard({ title, meta, stamp, backNote, backTag, tiltClass, tapeCo
   const [flipped, setFlipped] = useState(false)
 
   return (
-    <div style={{ perspective: '1000px' }} className={`relative ${tiltClass}`}>
+    <div style={{ perspective: '1000px' }} className={`relative mx-auto w-full max-w-[260px] sm:max-w-none ${tiltClass}`}>
       {/* Cartoon Washi Tape holding the Polaroid */}
       <span
         aria-hidden="true"
@@ -397,7 +397,7 @@ export default function Landing() {
             </div>
 
             {/* Left Album Page */}
-            <div className="relative z-10 flex flex-col justify-between gap-8 border-b-2 border-slate-900 p-6 sm:p-9 lg:border-b-0 lg:border-r-2 lg:border-slate-900">
+            <div className="relative z-10 flex flex-col justify-between gap-6 border-b-2 border-slate-900 p-5 sm:gap-8 sm:p-8 lg:border-b-0 lg:border-r-2 lg:border-slate-900 lg:p-9">
               <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-widest text-slate-500">
                 <span>Private By Invite</span>
                 <span>Shared Archive</span>
@@ -421,7 +421,7 @@ export default function Landing() {
                 </div>
 
                 <div>
-                  <h1 className="font-cartoon text-4xl font-bold leading-[1.1] tracking-tight text-slate-950 sm:text-5xl">
+                  <h1 className="font-cartoon text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
                     One place for the memories you don&apos;t want lost in group chats.
                   </h1>
                   <DoodleSquiggle className="mt-2 h-4 w-40" />
@@ -460,7 +460,7 @@ export default function Landing() {
             {/* Right Album Page: 3D Page-Turning Interactive Scrapbook */}
             <div
               style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
-              className="relative z-10 flex flex-col justify-between gap-6 bg-white/45 p-6 sm:p-9"
+              className="relative z-10 flex flex-col justify-between gap-5 bg-white/45 p-5 sm:gap-6 sm:p-8 lg:p-9"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -493,7 +493,7 @@ export default function Landing() {
                 </div>
               </div>
 
-              <div className="relative min-h-[315px]">
+              <div className="relative sm:min-h-[315px]">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={chapter.id}
@@ -699,7 +699,7 @@ export default function Landing() {
                     key={c.id}
                     type="button"
                     onClick={() => goChapter(idx)}
-                    className={`rounded-full border-2 border-slate-900 px-3.5 py-1.5 text-xs font-bold transition-all duration-150 active:translate-y-0.5 ${
+                    className={`rounded-full border-2 border-slate-900 px-2.5 py-1 text-[11px] font-bold transition-all duration-150 active:translate-y-0.5 sm:px-3.5 sm:py-1.5 sm:text-xs ${
                       chapterState.index === idx
                         ? 'bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_3px_0_#0f172a]'
                         : 'bg-white text-slate-700 hover:bg-sky-50'

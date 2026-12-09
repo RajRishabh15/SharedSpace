@@ -21,35 +21,37 @@ function FloatingNav({ user, prefs, onSignOut }) {
   const isAccount = location.pathname === '/account'
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-4 z-40 mx-auto w-full max-w-4xl px-4">
-      <nav className="glass-nav pointer-events-auto flex items-center justify-between gap-3 px-2.5 py-2">
-        <div className="flex items-center gap-2.5">
+    <header className="pointer-events-none fixed inset-x-0 top-3 z-40 mx-auto w-full max-w-4xl px-3 sm:top-4 sm:px-4">
+      <nav className="glass-nav pointer-events-auto flex items-center justify-between gap-2 px-2 py-1.5 sm:gap-3 sm:px-2.5 sm:py-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
           <Link
             to="/"
-            className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 transition hover:bg-violet-50/70"
+            className="flex min-w-0 items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition hover:bg-violet-50/70 sm:gap-2.5 sm:py-1 sm:pl-1 sm:pr-3"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-slate-900 bg-gradient-to-br from-sky-300 via-violet-300 to-pink-300 shadow-[0_2px_0_#0f172a]">
-              <span className="h-2.5 w-2.5 rounded-full border border-slate-900 bg-white" />
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-gradient-to-br from-sky-300 via-violet-300 to-pink-300 shadow-[0_2px_0_#0f172a] sm:h-8 sm:w-8">
+              <span className="h-2 w-2 rounded-full border border-slate-900 bg-white sm:h-2.5 sm:w-2.5" />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-slate-900">Memory Rooms</span>
+            <span className="truncate text-xs font-bold tracking-tight text-slate-900 sm:text-sm">
+              Memory Rooms
+            </span>
           </Link>
 
           {user && (isRoom || isAccount) && (
             <Link
               to="/"
-              className="hidden rounded-full border-2 border-slate-900 bg-white px-3 py-1 text-xs font-bold text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:bg-sky-50 sm:inline-flex"
+              className="inline-flex shrink-0 rounded-full border-2 border-slate-900 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:bg-sky-50 sm:px-3 sm:py-1 sm:text-xs"
             >
               Rooms
             </Link>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {user ? (
             <>
               <Link
                 to="/account"
-                className={`flex items-center gap-2 rounded-full border-2 border-slate-900 py-0.5 pl-1 pr-3 text-xs font-bold transition hover:-translate-y-0.5 ${
+                className={`flex items-center gap-1.5 rounded-full border-2 border-slate-900 py-0.5 pl-0.5 pr-1 sm:gap-2 sm:pl-1 sm:pr-3 text-xs font-bold transition hover:-translate-y-0.5 ${
                   isAccount ? 'bg-violet-200 text-slate-950' : 'bg-white text-slate-800 hover:bg-sky-50'
                 } shadow-[0_2px_0_#0f172a]`}
                 title="Account, Profile & Themes"
@@ -59,16 +61,16 @@ function FloatingNav({ user, prefs, onSignOut }) {
                   {user.displayName || user.email}
                 </span>
               </Link>
-              <button onClick={onSignOut} className="btn-secondary px-4 py-1.5 text-xs">
+              <button onClick={onSignOut} className="btn-secondary whitespace-nowrap px-3 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-xs">
                 Sign out
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="btn-secondary px-4 py-1.5 text-xs">
+              <Link to="/login" className="btn-secondary whitespace-nowrap px-3 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-xs">
                 Log in
               </Link>
-              <Link to="/signup" className="btn px-4 py-1.5 text-xs">
+              <Link to="/signup" className="btn whitespace-nowrap px-3 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-xs">
                 Start a Memory
               </Link>
             </>
@@ -138,7 +140,7 @@ function AppShell() {
       <div className="relative z-10 flex min-h-screen flex-col">
         <FloatingNav user={user === undefined ? null : user} prefs={prefs} onSignOut={handleSignOut} />
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-24 sm:px-6">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-24 pt-20 sm:px-6 sm:pb-16 sm:pt-24">
           {user !== undefined && (
             <Routes>
               <Route path="/" element={user ? <Dashboard user={user} prefs={prefs} /> : <Landing />} />

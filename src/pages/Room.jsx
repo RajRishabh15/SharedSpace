@@ -82,8 +82,8 @@ export default function Room({ user }) {
               {room.members?.map(email => {
                 const memberRole = room.roles?.[email] || (email === user.email && isOwner ? 'owner' : 'member')
                 return (
-                  <div key={email} className="glass-pill gap-2 py-1 pl-3 pr-2">
-                    <span className="text-neutral-800">{email}</span>
+                  <div key={email} className="glass-pill max-w-full gap-2 py-1 pl-3 pr-2">
+                    <span className="truncate text-neutral-800">{email}</span>
                     {isOwner && memberRole !== 'owner' ? (
                       <select
                         value={memberRole}
@@ -127,12 +127,12 @@ export default function Room({ user }) {
           </div>
         )}
 
-        <div className="inline-flex flex-wrap gap-1.5 rounded-full border-2 border-slate-900 bg-white/85 p-1.5 shadow-[0_3px_0_#0f172a]">
+        <div className="flex w-full gap-1.5 overflow-x-auto rounded-full border-2 border-slate-900 bg-white/85 p-1.5 shadow-[0_3px_0_#0f172a] sm:inline-flex sm:w-auto sm:flex-wrap sm:overflow-visible">
           {TABS.map(t => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-150 sm:text-sm ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-150 sm:px-4 sm:text-sm ${
                 tab === t
                   ? 'border-2 border-slate-900 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_2px_0_#0f172a]'
                   : 'border-2 border-transparent text-slate-600 hover:bg-sky-50 hover:text-slate-950'

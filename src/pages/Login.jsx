@@ -146,9 +146,12 @@ export default function Login() {
         </div>
 
         {/* Right Login Form */}
-        <div className="space-y-6 p-7 sm:p-9">
+        <div className="space-y-5 p-5 sm:space-y-6 sm:p-9">
+          <div className="flex justify-center md:hidden">
+            <SlimeBuddy initialTheme={0} coverEyes={hidingEyes} />
+          </div>
           <div className="space-y-1.5 text-center">
-            <div className="mx-auto flex items-center justify-center gap-2">
+            <div className="mx-auto hidden items-center justify-center gap-2 md:flex">
               <StickerCamera className="h-11 w-11" />
               <DoodleSparkles className="h-7 w-7" />
             </div>

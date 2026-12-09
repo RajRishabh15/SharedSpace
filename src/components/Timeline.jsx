@@ -109,14 +109,14 @@ export default function Timeline({ roomId, user, canEdit }) {
           <span>No memories on this timeline yet.</span>
         </div>
       ) : (
-        <div className="space-y-6 border-l-4 border-dashed border-violet-300 pl-6">
+        <div className="space-y-6 border-l-4 border-dashed border-violet-300 pl-4 sm:pl-6">
           {items.map((m, i) => {
             const year = (m.date || '').slice(0, 4)
             const prevYear = (items[i - 1]?.date || '').slice(0, 4)
             return (
               <div key={m.id} className="relative">
                 {year && year !== prevYear && (
-                  <div className="mb-3 -ml-10 flex items-center">
+                  <div className="mb-3 -ml-7 flex items-center sm:-ml-10">
                     <span className="glass-pill -rotate-2 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 px-3.5 py-1 font-mono text-xs font-extrabold text-slate-950">
                       {year}
                     </span>
