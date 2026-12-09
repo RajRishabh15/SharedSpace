@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { sendPasswordResetEmail, signOut, updateProfile } from 'firebase/auth'
 import { motion } from 'framer-motion'
 import { auth } from '../firebase'
-import { APP_THEMES, AVATAR_OPTIONS, saveUserPrefs } from '../store'
+import { APP_THEMES, AVATAR_OPTIONS, isSafeAvatarSrc, saveUserPrefs } from '../store'
 import { AvatarBadge, DoodleSparkles, DoodleSquiggle } from '../components/CartoonDoodles'
 
 const MOOD_PRESETS = [
@@ -53,6 +53,12 @@ export default function Account({ user, prefs, onUserUpdated }) {
     setStatus('')
     setError('')
     try {
+      const trimmedPhoto = customPhotoUrl.trim()
+      if (trimmedPhoto && !isSafeAvatarSrc(trimmedPhoto)) {
+        setError('Please enter a valid http:// or https:// image URL.')
+        setSaving(false)
+        return
+      }
       if (auth?.currentUser && displayName.trim()) {
         await updateProfile(auth.currentUser, { displayName: displayName.trim() })
         await auth.currentUser.reload()
@@ -62,7 +68,7 @@ export default function Account({ user, prefs, onUserUpdated }) {
         bio: bio.trim(),
         mood,
         avatarId,
-        customPhotoUrl: customPhotoUrl.trim(),
+        customPhotoUrl: trimmedPhoto,
       })
       setStatus('Profile saved!')
     } catch (err) {

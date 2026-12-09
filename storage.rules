@@ -3,12 +3,25 @@ service firebase.storage {
   match /b/{bucket}/o {
     match /rooms/{roomId}/{file} {
       allow read: if member(roomId);
-      allow create: if member(roomId) && request.resource.size < 5 * 1024 * 1024
+      allow create: if canEdit(roomId)
+        && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }
+
     function member(roomId) {
-      return request.auth.token.email in
-        firestore.get(/databases/(default)/documents/rooms/$(roomId)).data.members;
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() in
+          firestore.get(/databases/(default)/documents/rooms/$(roomId)).data.members;
+    }
+
+    function canEdit(roomId) {
+      let room = firestore.get(/databases/(default)/documents/rooms/$(roomId)).data;
+      let mail = request.auth.token.email.lower();
+      return request.auth != null
+        && request.auth.token.email != null
+        && mail in room.members
+        && (room.ownerId == request.auth.uid || !(mail in room.roles) || room.roles[mail] != 'viewer');
     }
   }
 }

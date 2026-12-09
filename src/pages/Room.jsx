@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { getUserRole, inviteMember, ROOM_CATEGORIES, subscribeRoom, updateMemberRole } from '../store'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  deleteRoom,
+  getUserRole,
+  inviteMember,
+  removeMember,
+  ROOM_CATEGORIES,
+  subscribeRoom,
+  updateMemberRole,
+} from '../store'
 import LoadingScreen from '../components/LoadingScreen'
 import { StickerStar } from '../components/CartoonDoodles'
 import Timeline from '../components/Timeline'
@@ -13,6 +21,7 @@ const TABS = ['Timeline', 'Whiteboard', 'Music', 'Videos', 'Time Capsule']
 
 export default function Room({ user }) {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [room, setRoom] = useState(undefined)
   const [tab, setTab] = useState('Timeline')
   const [showMembers, setShowMembers] = useState(false)
@@ -43,9 +52,29 @@ export default function Room({ user }) {
 
   const handleInvite = async e => {
     e.preventDefault()
-    if (!inviteEmail.trim()) return
-    await inviteMember(id, user, inviteEmail, inviteRole)
-    setInviteEmail('')
+    const clean = inviteEmail.trim().toLowerCase()
+    if (!clean) return
+    if (clean === user.email?.toLowerCase()) {
+      alert('You are already the owner of this room.')
+      return
+    }
+    try {
+      await inviteMember(id, user, clean, inviteRole)
+      setInviteEmail('')
+    } catch (err) {
+      alert(err?.message || 'Unable to invite member.')
+    }
+  }
+
+  const handleDeleteRoom = async () => {
+    if (!isOwner) return
+    if (!window.confirm(`Delete "${room.title}"? This cannot be undone.`)) return
+    try {
+      await deleteRoom(id)
+      navigate('/')
+    } catch (err) {
+      alert(err?.message || 'Unable to delete room.')
+    }
   }
 
   return (
@@ -67,13 +96,24 @@ export default function Room({ user }) {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowMembers(v => !v)}
-            className="btn-secondary px-4 py-2 text-xs"
-          >
-            Members ({room.members?.length || 1})
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowMembers(v => !v)}
+              className="btn-secondary px-4 py-2 text-xs"
+            >
+              Members ({room.members?.length || 1})
+            </button>
+            {isOwner && (
+              <button
+                type="button"
+                onClick={handleDeleteRoom}
+                className="btn-secondary border-pink-300 px-3.5 py-2 text-xs text-pink-700 hover:bg-pink-50"
+              >
+                Delete Room
+              </button>
+            )}
+          </div>
         </div>
 
         {showMembers && (
@@ -85,14 +125,25 @@ export default function Room({ user }) {
                   <div key={email} className="glass-pill max-w-full gap-2 py-1 pl-3 pr-2">
                     <span className="truncate text-neutral-800">{email}</span>
                     {isOwner && memberRole !== 'owner' ? (
-                      <select
-                        value={memberRole}
-                        onChange={e => updateMemberRole(id, user, email, e.target.value)}
-                        className="rounded-full border border-violet-200 bg-white px-2 py-0.5 text-[11px] capitalize text-neutral-800 outline-none"
-                      >
-                        <option value="member">member</option>
-                        <option value="viewer">viewer</option>
-                      </select>
+                      <div className="flex items-center gap-1">
+                        <select
+                          value={memberRole}
+                          onChange={e => updateMemberRole(id, user, email, e.target.value)}
+                          className="rounded-full border border-violet-200 bg-white px-2 py-0.5 text-[11px] capitalize text-neutral-800 outline-none"
+                        >
+                          <option value="member">member</option>
+                          <option value="viewer">viewer</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => removeMember(id, email)}
+                          className="rounded-full px-1.5 text-[11px] font-bold text-slate-500 hover:text-pink-600"
+                          title="Remove member"
+                          aria-label={`Remove ${email}`}
+                        >
+                          ×
+                        </button>
+                      </div>
                     ) : (
                       <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium capitalize text-violet-700">
                         {memberRole}

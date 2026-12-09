@@ -22,6 +22,7 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
   const faceRef = useRef(null)
   const dragStartRef = useRef(null)
   const maxPullRef = useRef(0)
+  const quoteClickTimerRef = useRef(null)
 
   const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 })
   const [blinking, setBlinking] = useState(false)
@@ -101,11 +102,18 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
   const triggerNextQuote = (cycleColor = true) => {
     if (cycleColor) setThemeIdx(t => (t + 1) % SLIME_THEMES.length)
     setThinking(true)
-    setTimeout(() => {
+    if (quoteClickTimerRef.current) clearTimeout(quoteClickTimerRef.current)
+    quoteClickTimerRef.current = setTimeout(() => {
       setQuoteIdx(i => (i + 1) % quotes.length)
       setThinking(false)
     }, 420)
   }
+
+  useEffect(() => {
+    return () => {
+      if (quoteClickTimerRef.current) clearTimeout(quoteClickTimerRef.current)
+    }
+  }, [])
 
   // Pullable slime pointer handlers
   useEffect(() => {

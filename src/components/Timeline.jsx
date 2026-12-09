@@ -41,9 +41,14 @@ export default function Timeline({ roomId, user, canEdit }) {
   }
 
   const toggleReaction = async (item, emoji) => {
+    if (!canEdit) return
     const reactions = { ...(item.reactions || {}) }
     reactions[emoji] = (reactions[emoji] || 0) + 1
-    await updateSubItem(roomId, 'memories', item.id, user, { reactions })
+    try {
+      await updateSubItem(roomId, 'memories', item.id, user, { reactions })
+    } catch (err) {
+      alert(err?.message || 'Unable to update reaction.')
+    }
   }
 
   const addComment = async (e, item) => {
@@ -59,8 +64,12 @@ export default function Timeline({ roomId, user, canEdit }) {
         createdAt: new Date().toISOString(),
       },
     ]
-    await updateSubItem(roomId, 'memories', item.id, user, { comments: nextComments })
-    setCommentDrafts(prev => ({ ...prev, [item.id]: '' }))
+    try {
+      await updateSubItem(roomId, 'memories', item.id, user, { comments: nextComments })
+      setCommentDrafts(prev => ({ ...prev, [item.id]: '' }))
+    } catch (err) {
+      alert(err?.message || 'Unable to post comment.')
+    }
   }
 
   return (
@@ -153,9 +162,10 @@ export default function Timeline({ roomId, user, canEdit }) {
                         <motion.button
                           key={emoji}
                           type="button"
-                          whileTap={{ scale: 1.25 }}
+                          disabled={!canEdit}
+                          whileTap={canEdit ? { scale: 1.25 } : undefined}
                           onClick={() => toggleReaction(m, emoji)}
-                          className={`rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold shadow-[0_2px_0_#0f172a] transition ${
+                          className={`rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold shadow-[0_2px_0_#0f172a] transition disabled:cursor-default disabled:opacity-80 ${
                             count > 0
                               ? 'bg-pink-200 text-slate-950'
                               : 'bg-white text-slate-700 hover:bg-sky-100'

@@ -75,29 +75,49 @@ export default function Whiteboard({ roomId, user, canEdit }) {
     const pts = points.current
     points.current = null
     if (pts.length >= 2) {
-      await addSubItem(roomId, 'strokes', user, { color, size, points: pts })
+      try {
+        await addSubItem(roomId, 'strokes', user, { color, size, points: pts })
+      } catch (err) {
+        alert(err?.message || 'Unable to save drawing stroke.')
+      }
     }
   }
 
   const undoStroke = async () => {
+    if (!canEdit) return
     const last = strokes[strokes.length - 1]
-    if (last) await deleteSubItem(roomId, 'strokes', last.id, user)
+    if (last) {
+      try {
+        await deleteSubItem(roomId, 'strokes', last.id, user)
+      } catch (err) {
+        alert(err?.message || 'Unable to undo stroke.')
+      }
+    }
   }
 
   const clearBoard = async () => {
-    await Promise.all(strokes.map(s => deleteSubItem(roomId, 'strokes', s.id, user)))
+    if (!canEdit) return
+    try {
+      await Promise.all(strokes.map(s => deleteSubItem(roomId, 'strokes', s.id, user)))
+    } catch (err) {
+      alert(err?.message || 'Unable to clear board.')
+    }
   }
 
   const addNote = async e => {
     e.preventDefault()
     if (!canEdit || !noteText.trim()) return
-    await addSubItem(roomId, 'notes', user, {
-      text: noteText.trim(),
-      color: noteColor,
-      author: user.displayName || user.email,
-      createdAt: new Date().toISOString(),
-    })
-    setNoteText('')
+    try {
+      await addSubItem(roomId, 'notes', user, {
+        text: noteText.trim(),
+        color: noteColor,
+        author: user.displayName || user.email,
+        createdAt: new Date().toISOString(),
+      })
+      setNoteText('')
+    } catch (err) {
+      alert(err?.message || 'Unable to pin note.')
+    }
   }
 
   return (

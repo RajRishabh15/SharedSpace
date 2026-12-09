@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
+import { addSubItem, deleteSubItem, isSafeHttpUrl, subscribeSubcollection } from '../store'
 import { StickerCassette, DoodleMusicNote } from './CartoonDoodles'
 
 function getSpotifyEmbedUrl(rawUrl) {
@@ -29,23 +29,35 @@ export default function MusicMemories({ roomId, user, canEdit }) {
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
   const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => subscribeSubcollection(roomId, 'music', user, setSongs, 'date'), [roomId, user])
 
   const saveSong = async e => {
     e.preventDefault()
-    if (!canEdit || !url.trim()) return
-    await addSubItem(roomId, 'music', user, {
-      title: title.trim() || 'Shared Track',
-      url: url.trim(),
-      platform: detectPlatform(url),
-      note: note.trim(),
-      author: user.displayName || user.email,
-      date: new Date().toLocaleDateString('en-CA'),
-    })
-    setTitle('')
-    setUrl('')
-    setNote('')
+    if (!canEdit || !url.trim() || busy) return
+    if (!isSafeHttpUrl(url)) {
+      alert('Please enter a valid http:// or https:// music link.')
+      return
+    }
+    setBusy(true)
+    try {
+      await addSubItem(roomId, 'music', user, {
+        title: title.trim() || 'Shared Track',
+        url: url.trim(),
+        platform: detectPlatform(url),
+        note: note.trim(),
+        author: user.displayName || user.email,
+        date: new Date().toLocaleDateString('en-CA'),
+      })
+      setTitle('')
+      setUrl('')
+      setNote('')
+    } catch (err) {
+      alert(err?.message || 'Unable to save song.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -82,7 +94,9 @@ export default function MusicMemories({ roomId, user, canEdit }) {
               value={note}
               onChange={e => setNote(e.target.value)}
             />
-            <button className="btn whitespace-nowrap px-6">Save Song</button>
+            <button className="btn whitespace-nowrap px-6" disabled={busy}>
+              {busy ? 'Saving…' : 'Save Song'}
+            </button>
           </div>
         </form>
       )}
@@ -135,14 +149,16 @@ export default function MusicMemories({ roomId, user, canEdit }) {
                 </div>
                 <div className="flex items-center justify-between text-xs text-neutral-500">
                   <span>{song.author}</span>
-                  <a
-                    href={song.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-secondary px-3.5 py-1 text-xs"
-                  >
-                    Open ↗
-                  </a>
+                  {isSafeHttpUrl(song.url) && (
+                    <a
+                      href={song.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-secondary px-3.5 py-1 text-xs"
+                    >
+                      Open ↗
+                    </a>
+                  )}
                 </div>
               </div>
             )

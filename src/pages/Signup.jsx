@@ -74,6 +74,7 @@ export default function Signup() {
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password)
       if (name.trim()) {
         await updateProfile(cred.user, { displayName: name.trim() })
+        await cred.user.reload()
       }
       navigate('/')
     } catch (err) {

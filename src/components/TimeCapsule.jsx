@@ -6,6 +6,7 @@ function getDaysRemaining(unlockDate) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const target = new Date(`${unlockDate}T00:00:00`)
+  if (Number.isNaN(target.getTime())) return 0
   return Math.ceil((target - today) / (1000 * 60 * 60 * 24))
 }
 
@@ -14,21 +15,30 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
   const [title, setTitle] = useState('')
   const [unlockDate, setUnlockDate] = useState('2028-01-01')
   const [content, setContent] = useState('')
+  const [busy, setBusy] = useState(false)
+  const todayStr = new Date().toLocaleDateString('en-CA')
 
   useEffect(() => subscribeSubcollection(roomId, 'capsules', user, setCapsules, 'unlockDate'), [roomId, user])
 
   const sealCapsule = async e => {
     e.preventDefault()
-    if (!canEdit || !content.trim() || !unlockDate) return
-    await addSubItem(roomId, 'capsules', user, {
-      title: title.trim() || 'Message for Future Us',
-      unlockDate,
-      content: content.trim(),
-      author: user.displayName || user.email,
-      createdAt: new Date().toLocaleDateString('en-CA'),
-    })
-    setTitle('')
-    setContent('')
+    if (!canEdit || !content.trim() || !unlockDate || busy) return
+    setBusy(true)
+    try {
+      await addSubItem(roomId, 'capsules', user, {
+        title: title.trim() || 'Message for Future Us',
+        unlockDate,
+        content: content.trim(),
+        author: user.displayName || user.email,
+        createdAt: new Date().toLocaleDateString('en-CA'),
+      })
+      setTitle('')
+      setContent('')
+    } catch (err) {
+      alert(err?.message || 'Unable to seal capsule.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -57,6 +67,7 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
                 id="unlock-date"
                 type="date"
                 required
+                min={todayStr}
                 className="input"
                 value={unlockDate}
                 onChange={e => setUnlockDate(e.target.value)}
@@ -70,7 +81,9 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
             value={content}
             onChange={e => setContent(e.target.value)}
           />
-          <button className="btn px-6">Seal Time Capsule</button>
+          <button className="btn px-6" disabled={busy}>
+            {busy ? 'Sealing…' : 'Seal Time Capsule'}
+          </button>
         </form>
       )}
 

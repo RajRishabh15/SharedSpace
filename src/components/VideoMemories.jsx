@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
+import { addSubItem, deleteSubItem, isSafeHttpUrl, subscribeSubcollection } from '../store'
 import { DoodleFilmStrip } from './CartoonDoodles'
 
 function extractYouTubeId(rawUrl) {
@@ -24,22 +24,34 @@ export default function VideoMemories({ roomId, user, canEdit }) {
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
   const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => subscribeSubcollection(roomId, 'videos', user, setVideos, 'date'), [roomId, user])
 
   const saveVideo = async e => {
     e.preventDefault()
-    if (!canEdit || !url.trim()) return
-    await addSubItem(roomId, 'videos', user, {
-      title: title.trim() || 'Saved Video Memory',
-      url: url.trim(),
-      note: note.trim(),
-      author: user.displayName || user.email,
-      date: new Date().toLocaleDateString('en-CA'),
-    })
-    setTitle('')
-    setUrl('')
-    setNote('')
+    if (!canEdit || !url.trim() || busy) return
+    if (!isSafeHttpUrl(url)) {
+      alert('Please enter a valid http:// or https:// video link.')
+      return
+    }
+    setBusy(true)
+    try {
+      await addSubItem(roomId, 'videos', user, {
+        title: title.trim() || 'Saved Video Memory',
+        url: url.trim(),
+        note: note.trim(),
+        author: user.displayName || user.email,
+        date: new Date().toLocaleDateString('en-CA'),
+      })
+      setTitle('')
+      setUrl('')
+      setNote('')
+    } catch (err) {
+      alert(err?.message || 'Unable to save video.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -76,7 +88,9 @@ export default function VideoMemories({ roomId, user, canEdit }) {
               value={note}
               onChange={e => setNote(e.target.value)}
             />
-            <button className="btn whitespace-nowrap px-6">Add Video</button>
+            <button className="btn whitespace-nowrap px-6" disabled={busy}>
+              {busy ? 'Adding…' : 'Add Video'}
+            </button>
           </div>
         </form>
       )}
@@ -119,7 +133,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                       loading="lazy"
                     />
                   </div>
-                ) : (
+                ) : isSafeHttpUrl(v.url) ? (
                   <a
                     href={v.url}
                     target="_blank"
@@ -128,7 +142,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                   >
                     Open Video Link ↗
                   </a>
-                )}
+                ) : null}
                 {v.note && <p className="text-sm leading-relaxed text-neutral-600">{v.note}</p>}
               </div>
             )

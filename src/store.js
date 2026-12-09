@@ -1,5 +1,6 @@
 import {
   addDoc,
+  arrayRemove,
   arrayUnion,
   collection,
   deleteDoc,
@@ -84,6 +85,22 @@ export const DEFAULT_PREFS = {
 
 const PREFS_KEY_PREFIX = 'memory_rooms_prefs_'
 const PREFS_EVENT = 'memory-rooms-prefs-change'
+
+export function isSafeHttpUrl(raw) {
+  if (!raw || typeof raw !== 'string') return false
+  try {
+    const parsed = new URL(raw.trim())
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+export function isSafeAvatarSrc(raw) {
+  if (!raw || typeof raw !== 'string') return false
+  if (raw.startsWith('data:image/')) return true
+  return isSafeHttpUrl(raw)
+}
 
 export function readLocalPrefs(uid) {
   if (!uid) return DEFAULT_PREFS
@@ -175,12 +192,18 @@ export function subscribeRooms(user, cb) {
   }
   return onSnapshot(
     query(collection(db, 'rooms'), where('members', 'array-contains', user.email.toLowerCase())),
-    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })))
+    s => {
+      const list = s.docs.map(d => ({ id: d.id, ...d.data() }))
+      list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+      cb(list)
+    },
+    () => cb([])
   )
 }
 
 export async function createRoom(user, { title, category = 'travel', description = '' }) {
   if (!db) throw new Error('Firebase is not configured.')
+  if (!user?.email) throw new Error('Account email is required to create a room.')
   const email = user.email.toLowerCase()
   const refDoc = await addDoc(collection(db, 'rooms'), {
     title: title.trim(),
@@ -199,24 +222,52 @@ export function subscribeRoom(roomId, _user, cb) {
     cb(null)
     return () => {}
   }
-  return onSnapshot(doc(db, 'rooms', roomId), s => cb(s.exists() ? { id: s.id, ...s.data() } : null))
+  return onSnapshot(
+    doc(db, 'rooms', roomId),
+    s => cb(s.exists() ? { id: s.id, ...s.data() } : null),
+    () => cb(null)
+  )
+}
+
+export async function deleteRoom(roomId) {
+  if (!db) throw new Error('Firebase is not configured.')
+  await deleteDoc(doc(db, 'rooms', roomId))
 }
 
 export async function inviteMember(roomId, _user, rawEmail, role = 'member') {
   if (!db) throw new Error('Firebase is not configured.')
   const email = rawEmail.trim().toLowerCase()
   if (!email) return
-  await updateDoc(doc(db, 'rooms', roomId), {
-    members: arrayUnion(email),
-    [`roles.${email}`]: role,
-  })
+  const safeRole = role === 'viewer' ? 'viewer' : 'member'
+  // Use setDoc with merge so emails containing '.' (e.g. .com) are stored as literal map keys instead of nested paths
+  await setDoc(
+    doc(db, 'rooms', roomId),
+    {
+      members: arrayUnion(email),
+      roles: { [email]: safeRole },
+    },
+    { merge: true }
+  )
 }
 
 export async function updateMemberRole(roomId, _user, rawEmail, role) {
   if (!db) throw new Error('Firebase is not configured.')
   const email = rawEmail.trim().toLowerCase()
+  const safeRole = role === 'viewer' ? 'viewer' : 'member'
+  await setDoc(
+    doc(db, 'rooms', roomId),
+    {
+      roles: { [email]: safeRole },
+    },
+    { merge: true }
+  )
+}
+
+export async function removeMember(roomId, rawEmail) {
+  if (!db) throw new Error('Firebase is not configured.')
+  const email = rawEmail.trim().toLowerCase()
   await updateDoc(doc(db, 'rooms', roomId), {
-    [`roles.${email}`]: role,
+    members: arrayRemove(email),
   })
 }
 
@@ -227,7 +278,11 @@ export function subscribeSubcollection(roomId, subName, _user, cb, orderField = 
   }
   const colRef = collection(db, 'rooms', roomId, subName)
   const q = orderField ? query(colRef, orderBy(orderField, 'desc')) : colRef
-  return onSnapshot(q, s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))))
+  return onSnapshot(
+    q,
+    s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))),
+    () => cb([])
+  )
 }
 
 export async function addSubItem(roomId, subName, _user, data) {
@@ -248,6 +303,12 @@ export async function deleteSubItem(roomId, subName, docId, _user) {
 
 export async function uploadRoomImage(roomId, _user, file) {
   if (!file) return ''
+  if (!file.type?.startsWith('image/')) {
+    throw new Error('Please choose an image file.')
+  }
+  if (file.size >= 5 * 1024 * 1024) {
+    throw new Error('Image must be smaller than 5 MB.')
+  }
   if (!storage) throw new Error('Firebase Storage is not configured.')
   const r = ref(storage, `rooms/${roomId}/${crypto.randomUUID()}`)
   await uploadBytes(r, file)
