@@ -27,10 +27,10 @@ export default function Dashboard({ user }) {
   return (
     <div className="space-y-6">
       <div className="glass-panel">
-        <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-cyan-200/80">Workspace</p>
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Your Memory Rooms</h1>
-        <p className="mt-1 text-sm text-white/60">
-          Open an existing space or start a new room for a trip, relationship, or circle of friends.
+        <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-rose-600">Workspace</p>
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-neutral-950">Your Memory Rooms</h1>
+        <p className="mt-1 text-sm text-neutral-600">
+          Open an existing space or start a new room for a trip, reunion, family archive, or circle of friends.
         </p>
       </div>
 
@@ -61,7 +61,7 @@ export default function Dashboard({ user }) {
       </form>
 
       {rooms.length === 0 ? (
-        <div className="glass-surface py-14 text-center text-sm text-white/60">
+        <div className="glass-surface py-14 text-center text-sm text-neutral-500">
           No rooms yet. Create your first Memory Room above.
         </div>
       ) : (
@@ -73,7 +73,7 @@ export default function Dashboard({ user }) {
               <Link
                 key={r.id}
                 to={`/room/${r.id}`}
-                className="glass-surface group flex flex-col justify-between transition duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.08]"
+                className="glass-surface group flex flex-col justify-between transition duration-200 hover:-translate-y-0.5 hover:border-rose-300"
               >
                 <div>
                   <div className="mb-3 flex items-center justify-between gap-2">
@@ -81,15 +81,15 @@ export default function Dashboard({ user }) {
                       <span className={`h-1.5 w-1.5 rounded-full ${cat.dot}`} />
                       {cat.label}
                     </span>
-                    <span className="glass-pill capitalize text-white/65">{role}</span>
+                    <span className="glass-pill capitalize text-neutral-600">{role}</span>
                   </div>
-                  <h2 className="text-lg font-medium tracking-tight text-white transition group-hover:text-cyan-200">
+                  <h2 className="font-serif text-xl font-medium tracking-tight text-neutral-950 transition group-hover:text-rose-600">
                     {r.title}
                   </h2>
                 </div>
-                <div className="mt-5 flex items-center justify-between text-xs text-white/55">
+                <div className="mt-5 flex items-center justify-between text-xs text-neutral-500">
                   <span>{r.members?.length || 1} member(s)</span>
-                  <span className="font-medium text-cyan-200/80 transition group-hover:translate-x-0.5 group-hover:text-cyan-200">
+                  <span className="font-medium text-rose-600 transition group-hover:translate-x-0.5">
                     Open →
                   </span>
                 </div>

@@ -14,12 +14,12 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import { db, storage } from './firebase'
 
 export const ROOM_CATEGORIES = [
-  { id: 'travel', label: 'Travel', dot: 'bg-cyan-300', badge: 'border-cyan-300/30 bg-cyan-400/10 text-cyan-200' },
-  { id: 'couple', label: 'Couple', dot: 'bg-fuchsia-300', badge: 'border-fuchsia-300/30 bg-fuchsia-400/10 text-fuchsia-200' },
-  { id: 'family', label: 'Family', dot: 'bg-amber-300', badge: 'border-amber-300/30 bg-amber-400/10 text-amber-200' },
-  { id: 'college', label: 'College', dot: 'bg-indigo-300', badge: 'border-indigo-300/30 bg-indigo-400/10 text-indigo-200' },
-  { id: 'birthday', label: 'Birthday', dot: 'bg-pink-300', badge: 'border-pink-300/30 bg-pink-400/10 text-pink-200' },
-  { id: 'friends', label: 'Friends', dot: 'bg-emerald-300', badge: 'border-emerald-300/30 bg-emerald-400/10 text-emerald-200' },
+  { id: 'travel', label: 'Travel', dot: 'bg-sky-500', badge: 'border-sky-200 bg-sky-50/90 text-sky-800' },
+  { id: 'milestones', label: 'Milestones', dot: 'bg-fuchsia-500', badge: 'border-fuchsia-200 bg-fuchsia-50/90 text-fuchsia-800' },
+  { id: 'family', label: 'Family', dot: 'bg-amber-500', badge: 'border-amber-200 bg-amber-50/90 text-amber-800' },
+  { id: 'college', label: 'College', dot: 'bg-indigo-500', badge: 'border-indigo-200 bg-indigo-50/90 text-indigo-800' },
+  { id: 'birthday', label: 'Birthday', dot: 'bg-rose-500', badge: 'border-rose-200 bg-rose-50/90 text-rose-800' },
+  { id: 'friends', label: 'Friends', dot: 'bg-emerald-500', badge: 'border-emerald-200 bg-emerald-50/90 text-emerald-800' },
 ]
 
 export function getUserRole(room, user) {

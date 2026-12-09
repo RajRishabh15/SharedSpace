@@ -82,26 +82,28 @@ export default function Signup() {
     <div className="mx-auto flex min-h-[72vh] max-w-md items-center justify-center py-8">
       <div className="glass-panel w-full space-y-6 p-7 sm:p-8">
         <div className="space-y-1.5 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-cyan-200/80">Get Started</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Create your account</h1>
-          <p className="text-sm text-white/60">Start a private Memory Room in seconds.</p>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-rose-600">Get Started</p>
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-neutral-950">
+            Create your account
+          </h1>
+          <p className="text-sm text-neutral-600">Start a private Memory Room in seconds.</p>
         </div>
 
         {!isFirebaseConfigured && (
-          <div className="rounded-2xl border border-amber-300/25 bg-amber-400/[0.08] px-4 py-3 text-xs text-amber-100">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-900">
             Firebase config missing: copy <code>.env.example</code> to <code>.env</code> and add your project credentials to enable sign-up.
           </div>
         )}
 
         {error && (
-          <div className="rounded-2xl border border-rose-400/35 bg-rose-500/15 px-4 py-2.5 text-xs text-rose-100">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="signup-name" className="block text-xs font-medium text-white/75">
+            <label htmlFor="signup-name" className="block text-xs font-medium text-neutral-700">
               Full Name
             </label>
             <input
@@ -117,7 +119,7 @@ export default function Signup() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="signup-email" className="block text-xs font-medium text-white/75">
+            <label htmlFor="signup-email" className="block text-xs font-medium text-neutral-700">
               Email
             </label>
             <input
@@ -134,7 +136,7 @@ export default function Signup() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="signup-password" className="block text-xs font-medium text-white/75">
+              <label htmlFor="signup-password" className="block text-xs font-medium text-neutral-700">
                 Password
               </label>
               <input
@@ -151,7 +153,7 @@ export default function Signup() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="signup-confirm" className="block text-xs font-medium text-white/75">
+              <label htmlFor="signup-confirm" className="block text-xs font-medium text-neutral-700">
                 Confirm
               </label>
               <input
@@ -174,9 +176,9 @@ export default function Signup() {
         </form>
 
         <div className="flex items-center gap-3">
-          <div className="h-px flex-1 bg-white/10" />
-          <span className="font-mono text-[10px] uppercase tracking-widest text-white/40">or</span>
-          <div className="h-px flex-1 bg-white/10" />
+          <div className="h-px flex-1 bg-neutral-900/10" />
+          <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">or</span>
+          <div className="h-px flex-1 bg-neutral-900/10" />
         </div>
 
         <button
@@ -188,9 +190,9 @@ export default function Signup() {
           Continue with Google
         </button>
 
-        <p className="text-center text-xs text-white/60">
+        <p className="text-center text-xs text-neutral-600">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-cyan-200 hover:underline">
+          <Link to="/login" className="font-semibold text-rose-600 hover:underline">
             Log in
           </Link>
         </p>

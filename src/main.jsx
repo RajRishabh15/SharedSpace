@@ -11,7 +11,10 @@ import Dashboard from './pages/Dashboard'
 import Room from './pages/Room'
 import './index.css'
 
-function FloatingNav({ user, onSignOut }) {
+const BW_COLORS = ['#111827', '#3f3f46', '#52525b', '#71717a', '#18181b']
+const LIGHT_COLORFUL_PALETTE = ['#e11d48', '#f59e0b', '#0284c7', '#8b5cf6', '#10b981']
+
+function FloatingNav({ user, isColorful, onActivateColor, onSignOut }) {
   const location = useLocation()
   const isRoom = location.pathname.startsWith('/room/')
 
@@ -21,18 +24,24 @@ function FloatingNav({ user, onSignOut }) {
         <div className="flex items-center gap-2.5">
           <Link
             to="/"
-            className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 transition hover:bg-white/[0.08]"
+            className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-3 transition hover:bg-black/[0.04]"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-gradient-to-br from-cyan-300/35 via-fuchsia-400/25 to-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.45)]">
-              <span className="h-2.5 w-2.5 rounded-full bg-cyan-200 shadow-[0_0_12px_rgba(166,243,250,0.9)]" />
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-500 ${
+                isColorful
+                  ? 'border-rose-300/70 bg-gradient-to-br from-rose-500 via-amber-400 to-sky-400 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.6)]'
+                  : 'border-neutral-900/20 bg-neutral-900 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3)]'
+              }`}
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-white shadow-sm" />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-white">Memory Rooms</span>
+            <span className="text-sm font-semibold tracking-tight text-neutral-900">Memory Rooms</span>
           </Link>
 
           {user && isRoom && (
             <Link
               to="/"
-              className="hidden rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/80 transition hover:bg-white/[0.12] hover:text-white sm:inline-flex"
+              className="hidden rounded-full border border-neutral-900/[0.12] bg-white/70 px-3 py-1 text-xs font-medium text-neutral-700 transition hover:bg-white hover:text-neutral-950 sm:inline-flex"
             >
               Rooms
             </Link>
@@ -42,7 +51,7 @@ function FloatingNav({ user, onSignOut }) {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <span className="hidden max-w-[160px] truncate text-xs text-white/65 sm:inline">
+              <span className="hidden max-w-[160px] truncate text-xs text-neutral-600 sm:inline">
                 {user.displayName || user.email}
               </span>
               <button onClick={onSignOut} className="btn-secondary px-4 py-1.5 text-xs">
@@ -51,11 +60,11 @@ function FloatingNav({ user, onSignOut }) {
             </>
           ) : (
             <>
-              <Link to="/login" className="btn-secondary px-4 py-1.5 text-xs">
+              <Link to="/login" onClick={onActivateColor} className="btn-secondary px-4 py-1.5 text-xs">
                 Log in
               </Link>
-              <Link to="/signup" className="btn px-4 py-1.5 text-xs">
-                Sign up
+              <Link to="/signup" onClick={onActivateColor} className="btn px-4 py-1.5 text-xs">
+                Start a Memory
               </Link>
             </>
           )}
@@ -66,54 +75,94 @@ function FloatingNav({ user, onSignOut }) {
 }
 
 function AppShell() {
+  const location = useLocation()
   const [user, setUser] = useState(isFirebaseConfigured ? undefined : null)
+  const [colorUnlocked, setColorUnlocked] = useState(false)
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
     return onAuthStateChanged(auth, setUser)
   }, [])
 
+  const isColorful =
+    Boolean(user) ||
+    colorUnlocked ||
+    location.pathname === '/login' ||
+    location.pathname === '/signup' ||
+    location.pathname.startsWith('/room/')
+
+  const activateColor = () => setColorUnlocked(true)
+
   const handleSignOut = async () => {
     if (auth) await signOut(auth)
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#05060b] text-slate-100">
+    <div
+      data-theme={isColorful ? 'color' : 'bw'}
+      className={`relative min-h-screen overflow-x-hidden transition-colors duration-700 ${
+        isColorful
+          ? 'bg-gradient-to-br from-rose-50 via-amber-50/70 to-sky-50 text-slate-900'
+          : 'bg-[#f6f6f7] text-neutral-900'
+      }`}
+    >
       <div className="pointer-events-none fixed inset-0 z-0 transform-gpu will-change-transform">
         <NeonGlyphs
-          colors={['#a6f3fa', '#ea6fe0', '#6fd6f7', '#d351b6', '#5aaef0']}
+          colors={isColorful ? LIGHT_COLORFUL_PALETTE : BW_COLORS}
+          characters="MEMORYROOMS0123456789✦★♡∞·"
           cellSize={18}
           depth={5}
           tilt={12}
           turn={0}
           perspective={60}
           sway={0.2}
-          density={0.1}
-          speed={0.12}
+          density={0.08}
+          speed={0.11}
           trails={0}
-          glow={0.5}
-          scramble={0.4}
+          glow={0.35}
+          scramble={0.3}
           fade={0.75}
-          aberration={0.25}
+          aberration={isColorful ? 0.2 : 0}
           mouseInteraction={true}
           burstOnClick={true}
+          lightMode={true}
           dpr={1}
-          opacity={0.75}
+          opacity={isColorful ? 0.52 : 0.42}
         />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(111,214,247,0.08),rgba(5,6,11,0.52)_68%,rgba(5,6,11,0.82))]" />
+        <div
+          className={`absolute inset-0 transition-colors duration-700 ${
+            isColorful
+              ? 'bg-[radial-gradient(circle_at_50%_18%,rgba(255,255,255,0.22),rgba(255,248,246,0.65)_68%,rgba(255,243,245,0.88))]'
+              : 'bg-[radial-gradient(circle_at_50%_18%,rgba(255,255,255,0.22),rgba(246,246,247,0.68)_68%,rgba(242,242,244,0.9))]'
+          }`}
+        />
       </div>
 
       <div className="relative z-10 flex min-h-screen flex-col">
-        <FloatingNav user={user === undefined ? null : user} onSignOut={handleSignOut} />
+        <FloatingNav
+          user={user === undefined ? null : user}
+          isColorful={isColorful}
+          onActivateColor={activateColor}
+          onSignOut={handleSignOut}
+        />
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-8 sm:px-6">
           {user === undefined ? (
             <div className="flex min-h-[60vh] items-center justify-center">
-              <div className="glass-pill px-5 py-2.5 text-sm text-white/80">Initializing workspace…</div>
+              <div className="glass-pill px-5 py-2.5 text-sm text-neutral-700">Initializing workspace…</div>
             </div>
           ) : (
             <Routes>
-              <Route path="/" element={user ? <Dashboard user={user} /> : <Landing />} />
+              <Route
+                path="/"
+                element={
+                  user ? (
+                    <Dashboard user={user} />
+                  ) : (
+                    <Landing isColorful={isColorful} onActivateColor={activateColor} />
+                  )
+                }
+              />
               <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
               <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
               <Route path="/room/:id" element={user ? <Room user={user} /> : <Navigate to="/login" replace />} />

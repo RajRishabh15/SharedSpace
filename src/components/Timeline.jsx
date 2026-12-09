@@ -66,8 +66,8 @@ export default function Timeline({ roomId, user, canEdit }) {
       {canEdit && (
         <form onSubmit={save} className="glass-surface space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-white/90">Add to Timeline</h2>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-white/45">Photo &amp; Note</span>
+            <h2 className="text-sm font-medium text-neutral-900">Add to Timeline</h2>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">Photo &amp; Note</span>
           </div>
           <textarea
             className="input min-h-[88px]"
@@ -79,7 +79,7 @@ export default function Timeline({ roomId, user, canEdit }) {
             <input
               type="file"
               accept="image/*"
-              className="text-xs text-white/60 file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-white/20 file:bg-white/10 file:px-3.5 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-white/20"
+              className="text-xs text-neutral-600 file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-rose-200 file:bg-rose-50 file:px-3.5 file:py-1.5 file:text-xs file:font-medium file:text-rose-700 hover:file:bg-rose-100"
               onChange={e => setFile(e.target.files?.[0] || null)}
             />
             <div className="flex flex-1 gap-2 sm:justify-end">
@@ -99,11 +99,11 @@ export default function Timeline({ roomId, user, canEdit }) {
       )}
 
       {items.length === 0 ? (
-        <div className="glass-surface py-14 text-center text-sm text-white/60">
+        <div className="glass-surface py-14 text-center text-sm text-neutral-500">
           No memories on this timeline yet.
         </div>
       ) : (
-        <div className="space-y-6 border-l border-white/15 pl-6">
+        <div className="space-y-6 border-l-2 border-rose-300/70 pl-6">
           {items.map((m, i) => {
             const year = (m.date || '').slice(0, 4)
             const prevYear = (items[i - 1]?.date || '').slice(0, 4)
@@ -111,32 +111,32 @@ export default function Timeline({ roomId, user, canEdit }) {
               <div key={m.id} className="relative">
                 {year && year !== prevYear && (
                   <div className="mb-3 -ml-10 flex items-center">
-                    <span className="glass-pill border-cyan-200/35 bg-cyan-400/15 px-3.5 py-1 font-mono text-xs font-semibold text-cyan-100">
+                    <span className="glass-pill border-rose-300 bg-rose-500 px-3.5 py-1 font-mono text-xs font-semibold text-white">
                       {year}
                     </span>
                   </div>
                 )}
                 <article className="glass-surface space-y-3.5">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-mono text-xs text-white/50">
-                      {m.date} · <span className="text-white/80">{m.author}</span>
+                    <p className="font-mono text-xs text-neutral-400">
+                      {m.date} · <span className="text-neutral-700">{m.author}</span>
                     </p>
                     {canEdit && (
                       <button
                         type="button"
                         onClick={() => deleteSubItem(roomId, 'memories', m.id, user)}
-                        className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-white/55 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200"
+                        className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
                       >
                         Delete
                       </button>
                     )}
                   </div>
-                  {m.text && <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/90">{m.text}</p>}
+                  {m.text && <p className="whitespace-pre-wrap text-sm leading-relaxed text-neutral-800">{m.text}</p>}
                   {m.mediaUrl && (
                     <img
                       src={m.mediaUrl}
                       alt={m.text || 'memory'}
-                      className="max-h-96 w-full rounded-2xl border border-white/10 object-cover"
+                      className="max-h-96 w-full rounded-2xl border border-neutral-200 object-cover"
                     />
                   )}
 
@@ -150,8 +150,8 @@ export default function Timeline({ roomId, user, canEdit }) {
                           onClick={() => toggleReaction(m, emoji)}
                           className={`rounded-full border px-3 py-1 text-xs transition ${
                             count > 0
-                              ? 'border-cyan-200/35 bg-cyan-400/15 text-white'
-                              : 'border-white/15 bg-white/[0.05] text-white/65 hover:border-white/30 hover:bg-white/10'
+                              ? 'border-rose-200 bg-rose-50 text-rose-700'
+                              : 'border-neutral-200 bg-white text-neutral-600 hover:border-rose-200 hover:bg-rose-50/50'
                           }`}
                         >
                           {emoji} {count > 0 ? count : ''}
@@ -161,11 +161,11 @@ export default function Timeline({ roomId, user, canEdit }) {
                   </div>
 
                   {(m.comments?.length > 0 || canEdit) && (
-                    <div className="space-y-2 border-t border-white/10 pt-3">
+                    <div className="space-y-2 border-t border-rose-100 pt-3">
                       {m.comments?.map(c => (
-                        <div key={c.id} className="rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs">
-                          <span className="font-medium text-cyan-200/90">{c.author}: </span>
-                          <span className="text-white/80">{c.text}</span>
+                        <div key={c.id} className="rounded-2xl border border-rose-100 bg-rose-50/60 px-3.5 py-2 text-xs">
+                          <span className="font-semibold text-rose-700">{c.author}: </span>
+                          <span className="text-neutral-700">{c.text}</span>
                         </div>
                       ))}
                       {canEdit && (

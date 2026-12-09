@@ -46,8 +46,8 @@ export default function VideoMemories({ roomId, user, canEdit }) {
       {canEdit && (
         <form onSubmit={saveVideo} className="glass-surface space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-white/90">Add a YouTube Memory</h2>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-white/45">Video Collection</span>
+            <h2 className="text-sm font-medium text-neutral-900">Add a YouTube Memory</h2>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">Video Collection</span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <input
@@ -78,7 +78,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
       )}
 
       {videos.length === 0 ? (
-        <div className="glass-surface py-14 text-center text-sm text-white/60">
+        <div className="glass-surface py-14 text-center text-sm text-neutral-500">
           No video memories saved yet.
         </div>
       ) : (
@@ -89,8 +89,8 @@ export default function VideoMemories({ roomId, user, canEdit }) {
               <div key={v.id} className="glass-surface space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-medium text-white">{v.title}</h3>
-                    <p className="mt-0.5 font-mono text-xs text-white/45">
+                    <h3 className="font-serif text-lg font-medium text-neutral-950">{v.title}</h3>
+                    <p className="mt-0.5 font-mono text-xs text-neutral-400">
                       {v.date} · {v.author}
                     </p>
                   </div>
@@ -98,14 +98,14 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'videos', v.id, user)}
-                      className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-white/55 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200"
+                      className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
                     >
                       Delete
                     </button>
                   )}
                 </div>
                 {ytId ? (
-                  <div className="aspect-video overflow-hidden rounded-2xl border border-white/10 bg-black/60">
+                  <div className="aspect-video overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-900">
                     <iframe
                       title={v.title}
                       src={`https://www.youtube.com/embed/${ytId}`}
@@ -125,7 +125,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                     Open Video Link ↗
                   </a>
                 )}
-                {v.note && <p className="text-sm leading-relaxed text-white/75">{v.note}</p>}
+                {v.note && <p className="text-sm leading-relaxed text-neutral-600">{v.note}</p>}
               </div>
             )
           })}

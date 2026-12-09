@@ -96,32 +96,34 @@ export default function Login() {
     <div className="mx-auto flex min-h-[72vh] max-w-md items-center justify-center py-8">
       <div className="glass-panel w-full space-y-6 p-7 sm:p-8">
         <div className="space-y-1.5 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-cyan-200/80">Welcome Back</p>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Log in to Memory Rooms</h1>
-          <p className="text-sm text-white/60">Access your shared timelines, boards, and capsules.</p>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-rose-600">Welcome Back</p>
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-neutral-950">
+            Log in to Memory Rooms
+          </h1>
+          <p className="text-sm text-neutral-600">Access your shared timelines, boards, and capsules.</p>
         </div>
 
         {!isFirebaseConfigured && (
-          <div className="rounded-2xl border border-amber-300/25 bg-amber-400/[0.08] px-4 py-3 text-xs text-amber-100">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-900">
             Firebase config missing: copy <code>.env.example</code> to <code>.env</code> and add your project credentials to enable sign-in.
           </div>
         )}
 
         {error && (
-          <div className="rounded-2xl border border-rose-400/35 bg-rose-500/15 px-4 py-2.5 text-xs text-rose-100">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
             {error}
           </div>
         )}
 
         {notice && (
-          <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/15 px-4 py-2.5 text-xs text-emerald-100">
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-800">
             {notice}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="login-email" className="block text-xs font-medium text-white/75">
+            <label htmlFor="login-email" className="block text-xs font-medium text-neutral-700">
               Email
             </label>
             <input
@@ -138,13 +140,13 @@ export default function Login() {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label htmlFor="login-password" className="block text-xs font-medium text-white/75">
+              <label htmlFor="login-password" className="block text-xs font-medium text-neutral-700">
                 Password
               </label>
               <button
                 type="button"
                 onClick={handleResetPassword}
-                className="text-xs text-cyan-200/80 transition hover:text-cyan-200"
+                className="text-xs font-medium text-rose-600 transition hover:text-rose-700"
               >
                 Forgot password?
               </button>
@@ -167,9 +169,9 @@ export default function Login() {
         </form>
 
         <div className="flex items-center gap-3">
-          <div className="h-px flex-1 bg-white/10" />
-          <span className="font-mono text-[10px] uppercase tracking-widest text-white/40">or</span>
-          <div className="h-px flex-1 bg-white/10" />
+          <div className="h-px flex-1 bg-neutral-900/10" />
+          <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">or</span>
+          <div className="h-px flex-1 bg-neutral-900/10" />
         </div>
 
         <button
@@ -181,10 +183,10 @@ export default function Login() {
           Continue with Google
         </button>
 
-        <p className="text-center text-xs text-white/60">
+        <p className="text-center text-xs text-neutral-600">
           Don&apos;t have an account?{' '}
-          <Link to="/signup" className="font-medium text-cyan-200 hover:underline">
-            Sign up
+          <Link to="/signup" className="font-semibold text-rose-600 hover:underline">
+            Start a Memory
           </Link>
         </p>
       </div>
