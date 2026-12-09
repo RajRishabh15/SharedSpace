@@ -1,8 +1,10 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from './firebase'
+import LoadingScreen from './components/LoadingScreen'
 import Landing from './pages/Landing'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -66,6 +68,12 @@ function FloatingNav({ user, onSignOut }) {
 
 function AppShell() {
   const [user, setUser] = useState(isFirebaseConfigured ? undefined : null)
+  const [introReady, setIntroReady] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIntroReady(true), 1200)
+    return () => clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
@@ -76,8 +84,24 @@ function AppShell() {
     if (auth) await signOut(auth)
   }
 
+  const isLoading = user === undefined || !introReady
+
   return (
     <div className="relative min-h-screen overflow-x-clip bg-gradient-to-br from-sky-50 via-violet-50/60 to-pink-50 text-slate-900">
+      <AnimatePresence>
+        {isLoading && (
+          <motion.div
+            key="loader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="fixed inset-0 z-50"
+          >
+            <LoadingScreen fullScreen label="Loading Memory Rooms…" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Bright pastel ambient mesh (light blue, light green, light lavender, light pink) */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-sky-200/60 blur-3xl" />
@@ -90,11 +114,7 @@ function AppShell() {
         <FloatingNav user={user === undefined ? null : user} onSignOut={handleSignOut} />
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-24 sm:px-6">
-          {user === undefined ? (
-            <div className="flex min-h-[60vh] items-center justify-center">
-              <div className="glass-pill px-5 py-2.5 text-sm text-slate-700">Initializing workspace…</div>
-            </div>
-          ) : (
+          {user !== undefined && (
             <Routes>
               <Route path="/" element={user ? <Dashboard user={user} /> : <Landing />} />
               <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getUserRole, inviteMember, ROOM_CATEGORIES, subscribeRoom, updateMemberRole } from '../store'
+import LoadingScreen from '../components/LoadingScreen'
 import Timeline from '../components/Timeline'
 import Whiteboard from '../components/Whiteboard'
 import MusicMemories from '../components/MusicMemories'
@@ -20,11 +21,7 @@ export default function Room({ user }) {
   useEffect(() => subscribeRoom(id, user, setRoom), [id, user])
 
   if (room === undefined) {
-    return (
-      <div className="flex min-h-[40vh] items-center justify-center">
-        <div className="glass-pill px-5 py-2 text-sm text-neutral-600">Loading room…</div>
-      </div>
-    )
+    return <LoadingScreen label="Loading room…" />
   }
 
   if (!room) {
