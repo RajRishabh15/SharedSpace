@@ -16,6 +16,10 @@
     font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
   }
 
+  .font-typewriter {
+    font-family: 'Courier Prime', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
   select option {
     background-color: #ffffff;
     color: #0f172a;

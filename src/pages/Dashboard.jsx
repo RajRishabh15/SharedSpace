@@ -35,6 +35,39 @@ const DASHBOARD_QUOTES = [
   'Want a new color vibe or icon? Visit your Account page!',
 ]
 
+function useTypewriter(text, speed = 42, delay = 0) {
+  const [shown, setShown] = useState('')
+  const [done, setDone] = useState(false)
+
+  useEffect(() => {
+    setShown('')
+    setDone(false)
+    if (!text) {
+      setDone(true)
+      return
+    }
+    let idx = 0
+    let intervalId = null
+    const startTimer = setTimeout(() => {
+      intervalId = setInterval(() => {
+        idx += 1
+        setShown(text.slice(0, idx))
+        if (idx >= text.length) {
+          clearInterval(intervalId)
+          setDone(true)
+        }
+      }, speed)
+    }, delay)
+
+    return () => {
+      clearTimeout(startTimer)
+      if (intervalId) clearInterval(intervalId)
+    }
+  }, [text, speed, delay])
+
+  return { shown, done }
+}
+
 export default function Dashboard({ user, prefs }) {
   const navigate = useNavigate()
   const [rooms, setRooms] = useState([])
@@ -79,6 +112,10 @@ export default function Dashboard({ user, prefs }) {
   })
 
   const firstName = (user.displayName || user.email || 'Friend').split(' ')[0]
+  const greetingText = `Hey, ${firstName}!`
+  const bioText = prefs?.bio || 'Open an existing space or start a new Memory Room below.'
+  const typedGreeting = useTypewriter(greetingText, 55, 100)
+  const typedBio = useTypewriter(bioText, 24, 100 + greetingText.length * 55 + 180)
 
   return (
     <div className="space-y-6 pb-8">
@@ -97,11 +134,17 @@ export default function Dashboard({ user, prefs }) {
                 {rooms.length} {rooms.length === 1 ? 'Room' : 'Rooms'}
               </span>
             </div>
-            <h1 className="mt-1.5 font-cartoon text-3xl font-bold tracking-tight text-slate-950">
-              Hey, {firstName}!
+            <h1 className="font-typewriter mt-2 min-h-[2.25rem] text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+              {typedGreeting.shown}
+              {!typedGreeting.done && (
+                <span className="ml-0.5 inline-block h-6 w-2 animate-pulse bg-slate-900 align-middle" />
+              )}
             </h1>
-            <p className="text-sm font-semibold text-slate-600">
-              {prefs?.bio || 'Open an existing space or start a new Memory Room below.'}
+            <p className="font-typewriter mt-0.5 min-h-[1.25rem] text-xs font-medium text-slate-600 sm:text-sm">
+              {typedBio.shown}
+              {typedGreeting.done && (
+                <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-violet-500 align-middle" />
+              )}
             </p>
           </div>
         </div>
