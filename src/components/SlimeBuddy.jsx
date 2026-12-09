@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
 
 const DEFAULT_QUOTES = [
-  "Hi, I'm Memo! Your Goa photos missed you.",
+  "Hi, I'm Memo! Pull or boop me!",
+  'Welcome back! Your Goa photos missed you.',
   'Psst… someone pinned a new doodle on the board!',
   'Good memories belong in a room, not buried in chat.',
-  'Boop! Ready to open your shared soundtrack?',
-  'Your Time Capsule is still keeping secrets safe!',
+  'Wheee! That slime stretch felt nice!',
 ]
 
 const SLIME_THEMES = [
@@ -16,16 +16,37 @@ const SLIME_THEMES = [
   { fill: '#fbcfe8', shine: '#fdf2f8', cheek: '#7dd3fc', name: 'Bubblegum' },
 ]
 
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
 export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, coverEyes = false }) {
   const faceRef = useRef(null)
+  const dragStartRef = useRef(null)
+  const maxPullRef = useRef(0)
+
   const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 })
   const [blinking, setBlinking] = useState(false)
   const [quoteIdx, setQuoteIdx] = useState(0)
   const [thinking, setThinking] = useState(false)
   const [themeIdx, setThemeIdx] = useState(initialTheme % SLIME_THEMES.length)
-  const [boops, setBoops] = useState(0)
+  const [pull, setPull] = useState({ x: 0, y: 0 })
+  const [isDragging, setIsDragging] = useState(false)
+
+  // Spring physics for snapping back like bouncy slime
+  const rawX = useMotionValue(0)
+  const rawY = useMotionValue(0)
+  const springX = useSpring(rawX, { stiffness: 360, damping: 12, mass: 0.85 })
+  const springY = useSpring(rawY, { stiffness: 360, damping: 12, mass: 0.85 })
 
   const theme = SLIME_THEMES[themeIdx]
+
+  useEffect(() => {
+    const unsubX = springX.on('change', v => setPull(prev => ({ ...prev, x: v })))
+    const unsubY = springY.on('change', v => setPull(prev => ({ ...prev, y: v })))
+    return () => {
+      unsubX()
+      unsubY()
+    }
+  }, [springX, springY])
 
   // Track pointer for moving cartoon eyes
   useEffect(() => {
@@ -38,7 +59,7 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
       const dx = e.clientX - cx
       const dy = e.clientY - cy
       const angle = Math.atan2(dy, dx)
-      const dist = Math.min(3.4, Math.hypot(dx, dy) / 36)
+      const dist = Math.min(3.8, Math.hypot(dx, dy) / 34)
       setEyeOffset({
         x: Math.cos(angle) * dist,
         y: Math.sin(angle) * dist,
@@ -77,9 +98,8 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
     }
   }, [quotes.length])
 
-  const handleBoop = () => {
-    setBoops(b => b + 1)
-    setThemeIdx(t => (t + 1) % SLIME_THEMES.length)
+  const triggerNextQuote = (cycleColor = true) => {
+    if (cycleColor) setThemeIdx(t => (t + 1) % SLIME_THEMES.length)
     setThinking(true)
     setTimeout(() => {
       setQuoteIdx(i => (i + 1) % quotes.length)
@@ -87,10 +107,79 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
     }, 420)
   }
 
+  // Pullable slime pointer handlers
+  useEffect(() => {
+    if (!isDragging) return
+    const onPointerMove = e => {
+      if (!dragStartRef.current) return
+      const dx = e.clientX - dragStartRef.current.x
+      const dy = e.clientY - dragStartRef.current.y
+      maxPullRef.current = Math.max(maxPullRef.current, Math.hypot(dx, dy))
+      // Elastic resistance as you pull further
+      const px = clamp(dx * 0.52, -38, 38)
+      const py = clamp(dy * 0.52, -28, 22)
+      rawX.set(px)
+      rawY.set(py)
+    }
+    const onPointerUp = () => {
+      setIsDragging(false)
+      rawX.set(0)
+      rawY.set(0)
+      if (maxPullRef.current < 8) {
+        triggerNextQuote(true)
+      } else if (maxPullRef.current > 26) {
+        triggerNextQuote(false)
+      }
+      dragStartRef.current = null
+      maxPullRef.current = 0
+    }
+    window.addEventListener('pointermove', onPointerMove)
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerUp)
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerUp)
+    }
+  }, [isDragging, rawX, rawY])
+
+  const handlePointerDown = e => {
+    e.preventDefault()
+    dragStartRef.current = { x: e.clientX, y: e.clientY }
+    maxPullRef.current = 0
+    setIsDragging(true)
+  }
+
+  // Compute deformed gooey SVG path from pull.x and pull.y
+  const px = pull.x
+  const py = pull.y
+  // Bottom stays sticky, top stretches toward pointer!
+  const baseShift = px * 0.14
+  const midX = px * 0.65
+  const midY = py * 0.65
+  const topX = px * 1.05
+  const topY = py * 1.05
+  // Volume conservation: pulling up narrows sides slightly, squishing down widens them
+  const pinch = clamp(-py * 0.25, -8, 10)
+
+  const slimePath = [
+    `M ${26 + baseShift} 94`,
+    `C ${14 + baseShift - pinch} 94, ${14 + midX - pinch} ${70 + midY * 0.4}, ${24 + midX - pinch * 0.5} ${55 + midY}`,
+    `C ${31 + topX * 0.7} ${43 + midY}, ${36 + topX} ${23 + topY}, ${59 + topX} ${16 + topY}`,
+    `C ${76 + topX} ${11 + topY}, ${96 + topX} ${13 + topY}, ${109 + topX} ${25 + topY}`,
+    `C ${122 + topX * 0.8} ${36 + midY}, ${125 + midX + pinch * 0.5} ${48 + midY}, ${132 + midX + pinch} ${60 + midY}`,
+    `C ${141 + baseShift + pinch} ${74 + midY * 0.4}, ${136 + baseShift} 94, ${122 + baseShift} 94`,
+    `C ${105 + baseShift * 0.5} 95, ${92 + baseShift * 0.3} 97, ${75 + baseShift * 0.4} 97`,
+    `C ${58 + baseShift * 0.3} 97, ${43 + baseShift * 0.5} 95, ${26 + baseShift} 94 Z`,
+  ].join(' ')
+
+  const faceShiftX = px * 0.62
+  const faceShiftY = py * 0.62
+
   return (
-    <div className="flex w-full flex-col items-center gap-3">
+    <div className="flex w-full select-none flex-col items-center gap-3">
       {/* Interactive Speech Bubble with ChatGPT-style typing dots */}
-      <div className="relative w-full max-w-[290px]">
+      <div className="relative w-full max-w-[300px]">
         <div className="min-h-[54px] rounded-2xl border-2 border-slate-900 bg-white px-4 py-2.5 text-center shadow-[0_3px_0_#0f172a]">
           <AnimatePresence mode="wait">
             {thinking ? (
@@ -100,7 +189,7 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 className="flex h-7 items-center justify-center gap-1.5"
-                aria-label="Buddy is thinking"
+                aria-label="Memo is thinking"
               >
                 {[0, 1, 2].map(dot => (
                   <motion.span
@@ -125,131 +214,143 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
             )}
           </AnimatePresence>
         </div>
-        {/* Speech Bubble Tail */}
         <span
           aria-hidden="true"
           className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-slate-900 bg-white"
         />
       </div>
 
-      {/* Slimy Squishy Interactive Bot */}
-      <motion.button
+      {/* Larger Pullable Squishy Slimy Buddy */}
+      <div
         ref={faceRef}
-        type="button"
-        onClick={handleBoop}
-        whileHover={{ scale: 1.07, y: -2 }}
-        whileTap={{ scaleX: 1.18, scaleY: 0.84 }}
-        animate={{ y: [0, -4, 0] }}
-        transition={{ repeat: Infinity, duration: 2.8, ease: 'easeInOut' }}
-        className="group relative cursor-pointer focus:outline-none"
-        aria-label="Boop Memo the slime buddy for a new quote"
-        title="Click to boop Memo!"
+        role="button"
+        tabIndex={0}
+        onPointerDown={handlePointerDown}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            triggerNextQuote(true)
+          }
+        }}
+        className={`group relative flex flex-col items-center touch-none focus:outline-none ${
+          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+        }`}
+        aria-label="Grab and pull Memo the slime buddy or tap for a new quote"
+        title="Grab & pull Memo like slime, or click to boop!"
       >
-        <svg viewBox="0 0 130 96" className="h-24 w-32 drop-shadow-[0_4px_0_rgba(15,23,42,0.18)]" fill="none">
-          {/* Little slime droplets */}
-          <circle cx="16" cy="70" r="4.5" fill={theme.fill} stroke="#0f172a" strokeWidth="2.5" />
-          <circle cx="115" cy="64" r="3.5" fill={theme.fill} stroke="#0f172a" strokeWidth="2.5" />
+        <svg viewBox="-16 -18 182 132" className="h-36 w-48 overflow-visible drop-shadow-[0_5px_0_rgba(15,23,42,0.18)]" fill="none">
+          {/* Little slime puddle droplets */}
+          <circle cx={14 + baseShift * 0.5} cy="88" r="5" fill={theme.fill} stroke="#0f172a" strokeWidth="2.8" />
+          <circle cx={136 + baseShift * 0.5} cy="82" r="4" fill={theme.fill} stroke="#0f172a" strokeWidth="2.8" />
 
-          {/* Main squishy slime blob */}
+          {/* Main stretchable squishy slime blob */}
           <path
-            d="M22 76 C12 76 11 58 20 46 C26 37 29 20 48 14 C62 9 78 11 90 21 C102 31 104 42 110 51 C118 62 114 76 102 76 C88 76 80 79 65 79 C50 79 36 76 22 76 Z"
+            d={slimePath}
             fill={theme.fill}
             stroke="#0f172a"
-            strokeWidth="3.2"
+            strokeWidth="3.5"
             strokeLinejoin="round"
           />
 
-          {/* Glossy slime highlight */}
-          <path
-            d="M39 24 Q49 18 60 20"
-            stroke={theme.shine}
-            strokeWidth="4.5"
-            strokeLinecap="round"
-          />
-          <circle cx="33" cy="30" r="2.5" fill={theme.shine} />
+          {/* Face & glossy highlight follow the stretch */}
+          <g transform={`translate(${faceShiftX}, ${faceShiftY})`}>
+            <path
+              d="M46 28 Q58 21 71 23"
+              stroke={theme.shine}
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <circle cx="39" cy="35" r="3" fill={theme.shine} />
 
-          {/* Cute rosy cheeks */}
-          <ellipse cx="40" cy="54" rx="5.5" ry="3.5" fill={theme.cheek} opacity="0.85" />
-          <ellipse cx="89" cy="54" rx="5.5" ry="3.5" fill={theme.cheek} opacity="0.85" />
+            {/* Cute rosy cheeks */}
+            <ellipse cx="47" cy="64" rx="6.5" ry="4" fill={theme.cheek} opacity="0.88" />
+            <ellipse cx="103" cy="64" rx="6.5" ry="4" fill={theme.cheek} opacity="0.88" />
 
-          {/* Left Moving Eye */}
-          {blinking ? (
-            <path d="M43 44 Q49 48 55 44" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" />
-          ) : (
-            <g>
-              <circle cx="49" cy="43" r="7.5" fill="#ffffff" stroke="#0f172a" strokeWidth="2.6" />
-              <circle cx={49 + eyeOffset.x} cy={43 + eyeOffset.y} r="3.6" fill="#0f172a" />
-              <circle cx={47.6 + eyeOffset.x * 0.8} cy={41.4 + eyeOffset.y * 0.8} r="1.3" fill="#ffffff" />
-            </g>
-          )}
+            {/* Left Moving Eye */}
+            {blinking ? (
+              <path d="M51 52 Q58 57 65 52" stroke="#0f172a" strokeWidth="3.2" strokeLinecap="round" />
+            ) : (
+              <g>
+                <circle cx="58" cy="51" r="8.5" fill="#ffffff" stroke="#0f172a" strokeWidth="2.8" />
+                <circle cx={58 + eyeOffset.x} cy={51 + eyeOffset.y} r="4.1" fill="#0f172a" />
+                <circle cx={56.4 + eyeOffset.x * 0.8} cy={49.2 + eyeOffset.y * 0.8} r="1.5" fill="#ffffff" />
+              </g>
+            )}
 
-          {/* Right Moving Eye */}
-          {blinking ? (
-            <path d="M74 44 Q80 48 86 44" stroke="#0f172a" strokeWidth="3" strokeLinecap="round" />
-          ) : (
-            <g>
-              <circle cx="80" cy="43" r="7.5" fill="#ffffff" stroke="#0f172a" strokeWidth="2.6" />
-              <circle cx={80 + eyeOffset.x} cy={43 + eyeOffset.y} r="3.6" fill="#0f172a" />
-              <circle cx={78.6 + eyeOffset.x * 0.8} cy={41.4 + eyeOffset.y * 0.8} r="1.3" fill="#ffffff" />
-            </g>
-          )}
+            {/* Right Moving Eye */}
+            {blinking ? (
+              <path d="M85 52 Q92 57 99 52" stroke="#0f172a" strokeWidth="3.2" strokeLinecap="round" />
+            ) : (
+              <g>
+                <circle cx="92" cy="51" r="8.5" fill="#ffffff" stroke="#0f172a" strokeWidth="2.8" />
+                <circle cx={92 + eyeOffset.x} cy={51 + eyeOffset.y} r="4.1" fill="#0f172a" />
+                <circle cx={90.4 + eyeOffset.x * 0.8} cy={49.2 + eyeOffset.y * 0.8} r="1.5" fill="#ffffff" />
+              </g>
+            )}
 
-          {/* Cute smile */}
-          <path
-            d={
-              coverEyes
-                ? 'M59 56 Q64.5 59 70 56'
-                : thinking
-                  ? 'M60 55 Q65 52 69 55'
-                  : 'M58 54 Q64.5 60 71 54'
-            }
-            stroke="#0f172a"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-
-          {/* Little slime hands covering eyes when typing password */}
-          <motion.g
-            initial={false}
-            animate={coverEyes ? { y: 0, opacity: 1 } : { y: 26, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-          >
-            {/* Left little hand */}
-            <g transform="rotate(-10 49 43)">
-              <rect
-                x="35"
-                y="33"
-                width="26"
-                height="20"
-                rx="10"
-                fill={theme.fill}
+            {/* Cute smile (surprised 'o' when stretched hard!) */}
+            {isDragging && Math.hypot(px, py) > 16 ? (
+              <ellipse cx="75" cy="66" rx="4.5" ry="5.5" fill="#0f172a" />
+            ) : (
+              <path
+                d={
+                  coverEyes
+                    ? 'M68 65 Q75 68 82 65'
+                    : thinking
+                      ? 'M70 64 Q75 61 80 64'
+                      : 'M67 63 Q75 71 83 63'
+                }
                 stroke="#0f172a"
                 strokeWidth="3"
+                strokeLinecap="round"
               />
-              <path d="M43 34 V40 M49 33 V39 M55 34 V40" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
-            </g>
+            )}
 
-            {/* Right little hand */}
-            <g transform="rotate(10 80 43)">
-              <rect
-                x="69"
-                y="33"
-                width="26"
-                height="20"
-                rx="10"
-                fill={theme.fill}
-                stroke="#0f172a"
-                strokeWidth="3"
-              />
-              <path d="M75 34 V40 M81 33 V39 M87 34 V40" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
-            </g>
-          </motion.g>
+            {/* Little slime hands covering eyes when typing password */}
+            <motion.g
+              initial={false}
+              animate={coverEyes ? { y: 0, opacity: 1 } : { y: 30, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+            >
+              <g transform="rotate(-10 58 51)">
+                <rect
+                  x="42"
+                  y="39"
+                  width="30"
+                  height="23"
+                  rx="11.5"
+                  fill={theme.fill}
+                  stroke="#0f172a"
+                  strokeWidth="3.2"
+                />
+                <path d="M51 40 V47 M58 39 V46 M65 40 V47" stroke="#0f172a" strokeWidth="2.4" strokeLinecap="round" />
+              </g>
+
+              <g transform="rotate(10 92 51)">
+                <rect
+                  x="78"
+                  y="39"
+                  width="30"
+                  height="23"
+                  rx="11.5"
+                  fill={theme.fill}
+                  stroke="#0f172a"
+                  strokeWidth="3.2"
+                />
+                <path d="M85 40 V47 M92 39 V46 M99 40 V47" stroke="#0f172a" strokeWidth="2.4" strokeLinecap="round" />
+              </g>
+            </motion.g>
+          </g>
         </svg>
 
         <span className="mt-0.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 transition group-hover:text-violet-700">
-          {coverEyes ? "Memo · Not peeking!" : `Memo · ${theme.name} Slime`}
+          {coverEyes
+            ? 'Memo · Not peeking!'
+            : isDragging
+              ? 'Stretchhh!!'
+              : `Pull or tap Memo · ${theme.name} Slime`}
         </span>
-      </motion.button>
+      </div>
     </div>
   )
 }

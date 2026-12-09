@@ -110,13 +110,13 @@ export default function Login() {
     <div className="mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center py-6">
       <div className="glass-panel grid w-full overflow-hidden p-0 md:grid-cols-2">
         {/* Left Scrapbook Doodle Showcase */}
-        <div className="hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-sky-100/85 via-violet-100/75 to-pink-100/85 p-8 md:flex">
+        <div className="hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-sky-100/85 via-violet-100/75 to-pink-100/85 p-6 sm:p-7 md:flex">
           <div className="flex items-center justify-between">
             <span className="glass-pill bg-white text-slate-900">Your Rooms Missed You</span>
             <DoodleCloud className="h-9 w-14" />
           </div>
 
-          <div className="relative my-4 flex flex-col items-center gap-4">
+          <div className="relative my-2 flex flex-col items-center gap-3">
             <div className="flex items-center gap-3">
               <StickerCassette className="h-10 w-10 -rotate-6" />
               <motion.div

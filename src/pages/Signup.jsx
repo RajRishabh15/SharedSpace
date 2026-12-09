@@ -104,13 +104,13 @@ export default function Signup() {
     <div className="mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center py-6">
       <div className="glass-panel grid w-full overflow-hidden p-0 md:grid-cols-2">
         {/* Left Scrapbook Doodle Showcase */}
-        <div className="hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-emerald-100/75 via-sky-100/80 to-pink-100/80 p-8 md:flex">
+        <div className="hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-emerald-100/75 via-sky-100/80 to-pink-100/80 p-6 sm:p-7 md:flex">
           <div className="flex items-center justify-between">
             <span className="glass-pill bg-white text-slate-900">Start Your First Room</span>
             <DoodleCoffee className="h-10 w-10" />
           </div>
 
-          <div className="relative my-4 flex flex-col items-center gap-4">
+          <div className="relative my-2 flex flex-col items-center gap-3">
             <SlimeBuddy quotes={SIGNUP_QUOTES} initialTheme={2} coverEyes={hidingEyes} />
 
             <div className="grid w-full grid-cols-2 gap-2">
