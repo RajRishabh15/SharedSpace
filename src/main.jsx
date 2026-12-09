@@ -19,8 +19,8 @@ function FloatingNav({ user, isColorful, onActivateColor, onSignOut }) {
   const isRoom = location.pathname.startsWith('/room/')
 
   return (
-    <header className="sticky top-4 z-30 mx-auto w-full max-w-4xl px-4">
-      <nav className="glass-nav flex items-center justify-between gap-3 px-2.5 py-2">
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-40 mx-auto w-full max-w-4xl px-4">
+      <nav className="glass-nav pointer-events-auto flex items-center justify-between gap-3 px-2.5 py-2">
         <div className="flex items-center gap-2.5">
           <Link
             to="/"
@@ -100,7 +100,7 @@ function AppShell() {
   return (
     <div
       data-theme={isColorful ? 'color' : 'bw'}
-      className={`relative min-h-screen overflow-x-hidden transition-colors duration-700 ${
+      className={`relative min-h-screen overflow-x-clip transition-colors duration-700 ${
         isColorful
           ? 'bg-gradient-to-br from-rose-50 via-amber-50/70 to-sky-50 text-slate-900'
           : 'bg-[#f6f6f7] text-neutral-900'
@@ -146,7 +146,7 @@ function AppShell() {
           onSignOut={handleSignOut}
         />
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-8 sm:px-6">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-24 sm:px-6">
           {user === undefined ? (
             <div className="flex min-h-[60vh] items-center justify-center">
               <div className="glass-pill px-5 py-2.5 text-sm text-neutral-700">Initializing workspace…</div>
