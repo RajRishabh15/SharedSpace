@@ -3,11 +3,10 @@
 @tailwind utilities;
 
 @layer base {
-
   html,
   body {
     font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
-    @apply min-h-screen bg-[#f8fbff] text-slate-900 antialiased selection:bg-pink-200 selection:text-slate-950 dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-violet-500/40 dark:selection:text-white;
+    @apply min-h-screen bg-[#f8fbff] text-slate-900 antialiased selection:bg-pink-200 selection:text-slate-950;
   }
 
   h1,
@@ -25,71 +24,41 @@
     background-color: #ffffff;
     color: #0f172a;
   }
-
-  html.dark select option {
-    background-color: #0f172a;
-    color: #f1f5f9;
-  }
 }
 
 @layer components {
   .glass-panel {
-    @apply rounded-[2rem] border-2 border-slate-900 bg-white/85 p-6 backdrop-blur-md transition-all duration-200 dark:border-violet-300/45 dark:bg-slate-900/80;
+    @apply rounded-[2rem] border-2 border-slate-900 bg-white/85 p-6 backdrop-blur-md transition-all duration-200;
     box-shadow:
       inset 0 2px 0 0 rgba(255, 255, 255, 0.98),
       0 7px 0 0 #0f172a,
       0 18px 36px -12px rgba(139, 92, 246, 0.18);
   }
 
-  html.dark .glass-panel {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-      0 7px 0 0 #020617,
-      0 18px 40px -12px rgba(139, 92, 246, 0.25);
-  }
-
   .glass-surface {
-    @apply rounded-3xl border-2 border-slate-900 bg-white/90 p-5 backdrop-blur-sm transition-all duration-200 dark:border-violet-300/40 dark:bg-slate-900/85;
+    @apply rounded-3xl border-2 border-slate-900 bg-white/90 p-5 backdrop-blur-sm transition-all duration-200;
     box-shadow:
       inset 0 2px 0 0 rgba(255, 255, 255, 0.96),
       0 5px 0 0 #0f172a,
       0 12px 24px -10px rgba(56, 189, 248, 0.16);
   }
 
-  html.dark .glass-surface {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
-      0 5px 0 0 #020617,
-      0 12px 28px -10px rgba(56, 189, 248, 0.18);
-  }
-
   .glass-nav {
-    @apply rounded-full border-2 border-slate-900 backdrop-blur-xl transition-all duration-200 dark:border-violet-300/50;
-    background: linear-gradient(180deg,
-        rgba(255, 255, 255, 0.95) 0%,
-        rgba(245, 243, 255, 0.88) 55%,
-        rgba(240, 249, 255, 0.92) 100%);
+    @apply rounded-full border-2 border-slate-900 backdrop-blur-xl transition-all duration-200;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(245, 243, 255, 0.88) 55%,
+      rgba(240, 249, 255, 0.92) 100%
+    );
     box-shadow:
       inset 0 2px 0 0 rgba(255, 255, 255, 1),
       0 5px 0 0 #0f172a,
       0 14px 28px -10px rgba(139, 92, 246, 0.22);
   }
 
-  html.dark .glass-nav {
-    background: linear-gradient(
-      180deg,
-      rgba(15, 23, 42, 0.92) 0%,
-      rgba(23, 21, 46, 0.88) 55%,
-      rgba(15, 23, 42, 0.92) 100%
-    );
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-      0 5px 0 0 #020617,
-      0 14px 28px -10px rgba(139, 92, 246, 0.32);
-  }
-
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-slate-900 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 px-5 py-2.5 text-sm font-bold text-slate-950 backdrop-blur-md transition-all duration-150 hover:-translate-y-0.5 hover:from-sky-400 hover:via-violet-400 hover:to-pink-400 hover:text-white active:translate-y-[3px] disabled:pointer-events-none disabled:opacity-45 dark:border-violet-200/70;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-slate-900 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 px-5 py-2.5 text-sm font-bold text-slate-950 backdrop-blur-md transition-all duration-150 hover:-translate-y-0.5 hover:from-sky-400 hover:via-violet-400 hover:to-pink-400 hover:text-white active:translate-y-[3px] disabled:pointer-events-none disabled:opacity-45;
     box-shadow:
       inset 0 2px 0 0 rgba(255, 255, 255, 0.7),
       0 4px 0 0 #0f172a;
@@ -107,26 +76,8 @@
       0 1px 0 0 #0f172a;
   }
 
-  html.dark .btn {
-    box-shadow:
-      inset 0 2px 0 0 rgba(255, 255, 255, 0.55),
-      0 4px 0 0 #020617;
-  }
-
-  html.dark .btn:hover {
-    box-shadow:
-      inset 0 2px 0 0 rgba(255, 255, 255, 0.55),
-      0 6px 0 0 #020617;
-  }
-
-  html.dark .btn:active {
-    box-shadow:
-      inset 0 2px 0 0 rgba(255, 255, 255, 0.4),
-      0 1px 0 0 #020617;
-  }
-
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-slate-900 bg-white/95 px-5 py-2.5 text-sm font-bold text-slate-900 backdrop-blur-md transition-all duration-150 hover:-translate-y-0.5 hover:bg-sky-100 active:translate-y-[3px] disabled:pointer-events-none disabled:opacity-45 dark:border-violet-300/50 dark:bg-slate-800/95 dark:text-slate-100 dark:hover:bg-slate-700;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-slate-900 bg-white/95 px-5 py-2.5 text-sm font-bold text-slate-900 backdrop-blur-md transition-all duration-150 hover:-translate-y-0.5 hover:bg-sky-100 active:translate-y-[3px] disabled:pointer-events-none disabled:opacity-45;
     box-shadow:
       inset 0 2px 0 0 rgba(255, 255, 255, 1),
       0 4px 0 0 #0f172a;
@@ -144,44 +95,16 @@
       0 1px 0 0 #0f172a;
   }
 
-  html.dark .btn-secondary {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-      0 4px 0 0 #020617;
-  }
-
-  html.dark .btn-secondary:hover {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-      0 6px 0 0 #020617;
-  }
-
-  html.dark .btn-secondary:active {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-      0 1px 0 0 #020617;
-  }
-
   .btn-icon {
-    @apply inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-slate-900 bg-emerald-200/90 text-slate-900 backdrop-blur-md transition-all duration-150 hover:-translate-y-0.5 hover:bg-pink-200 active:translate-y-[2px] dark:border-violet-300/60 dark:bg-emerald-400/25 dark:text-emerald-200 dark:hover:bg-pink-400/30;
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-slate-900 bg-emerald-200/90 text-slate-900 backdrop-blur-md transition-all duration-150 hover:-translate-y-0.5 hover:bg-pink-200 active:translate-y-[2px];
     box-shadow:
       inset 0 2px 0 0 rgba(255, 255, 255, 0.8),
       0 3px 0 0 #0f172a;
   }
 
-  html.dark .btn-icon {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
-      0 3px 0 0 #020617;
-  }
-
   .input {
-    @apply w-full rounded-2xl border-2 border-slate-900/85 bg-white/95 px-4 py-2.5 text-sm font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-400 outline-none transition focus:border-slate-950 focus:bg-white focus:ring-4 focus:ring-sky-200/80 dark:border-violet-300/40 dark:bg-slate-950/85 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-300 dark:focus:bg-slate-950 dark:focus:ring-violet-500/35;
+    @apply w-full rounded-2xl border-2 border-slate-900/85 bg-white/95 px-4 py-2.5 text-sm font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-400 outline-none transition focus:border-slate-950 focus:bg-white focus:ring-4 focus:ring-sky-200/80;
     box-shadow: 0 3px 0 0 rgba(15, 23, 42, 0.14);
-  }
-
-  html.dark .input {
-    box-shadow: 0 3px 0 0 rgba(2, 6, 23, 0.6);
   }
 
   .card {
@@ -189,11 +112,551 @@
   }
 
   .glass-pill {
-    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900/85 bg-violet-100/80 px-3 py-1 text-xs font-bold text-slate-900 transition-transform duration-150 dark:border-violet-300/50 dark:bg-slate-800/90 dark:text-slate-100;
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900/85 bg-violet-100/80 px-3 py-1 text-xs font-bold text-slate-900 transition-transform duration-150;
     box-shadow: 0 2px 0 0 #0f172a;
   }
+}
 
-  html.dark .glass-pill {
-    box-shadow: 0 2px 0 0 #020617;
-  }
+/* Separate Midnight Dark theme — ONLY active when Midnight Dark is selected */
+html.theme-dark,
+html.theme-dark body {
+  background-color: #020617;
+  color: #f1f5f9;
+}
+
+html.theme-dark select option {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+html.theme-dark .glass-panel {
+  border-color: rgba(167, 139, 250, 0.45);
+  background-color: rgba(15, 23, 42, 0.84);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 7px 0 0 #020617,
+    0 18px 40px -12px rgba(139, 92, 246, 0.25);
+}
+
+html.theme-dark .glass-surface {
+  border-color: rgba(167, 139, 250, 0.4);
+  background-color: rgba(15, 23, 42, 0.88);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 5px 0 0 #020617,
+    0 12px 28px -10px rgba(56, 189, 248, 0.18);
+}
+
+html.theme-dark .glass-nav {
+  border-color: rgba(167, 139, 250, 0.5);
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.92) 0%,
+    rgba(23, 21, 46, 0.88) 55%,
+    rgba(15, 23, 42, 0.92) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+    0 5px 0 0 #020617,
+    0 14px 28px -10px rgba(139, 92, 246, 0.32);
+}
+
+html.theme-dark .btn {
+  border-color: rgba(196, 181, 253, 0.7);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.55),
+    0 4px 0 0 #020617;
+}
+
+html.theme-dark .btn:hover {
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.55),
+    0 6px 0 0 #020617;
+}
+
+html.theme-dark .btn:active {
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 0 #020617;
+}
+
+html.theme-dark .btn-secondary {
+  border-color: rgba(167, 139, 250, 0.5);
+  background-color: rgba(30, 41, 59, 0.94);
+  color: #f8fafc;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+    0 4px 0 0 #020617;
+}
+
+html.theme-dark .btn-secondary:hover {
+  background-color: rgba(51, 65, 85, 0.96);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 6px 0 0 #020617;
+}
+
+html.theme-dark .btn-secondary:active {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 1px 0 0 #020617;
+}
+
+html.theme-dark .btn-icon {
+  border-color: rgba(167, 139, 250, 0.55);
+  background-color: rgba(52, 211, 153, 0.22);
+  color: #a7f3d0;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 3px 0 0 #020617;
+}
+
+html.theme-dark .btn-icon:hover {
+  background-color: rgba(244, 114, 182, 0.28);
+}
+
+html.theme-dark .input {
+  border-color: rgba(167, 139, 250, 0.4);
+  background-color: rgba(2, 6, 23, 0.88);
+  color: #f8fafc;
+  box-shadow: 0 3px 0 0 rgba(2, 6, 23, 0.6);
+}
+
+html.theme-dark .input::placeholder {
+  color: #64748b;
+}
+
+html.theme-dark .input:focus {
+  border-color: #c4b5fd;
+  background-color: #020617;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.3);
+}
+
+html.theme-dark .glass-pill {
+  border-color: rgba(167, 139, 250, 0.5);
+  background-color: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-heading {
+  color: #ffffff;
+}
+
+html.theme-dark .dm-body {
+  color: #cbd5e1;
+}
+
+html.theme-dark .dm-muted {
+  color: #94a3b8;
+}
+
+html.theme-dark .dm-accent {
+  color: #c4b5fd;
+}
+
+html.theme-dark .dm-divider {
+  border-color: rgba(167, 139, 250, 0.25);
+}
+
+html.theme-dark .dm-line {
+  background-color: rgba(167, 139, 250, 0.25);
+}
+
+html.theme-dark .dm-card {
+  background-color: rgba(30, 41, 59, 0.86);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #f1f5f9;
+  box-shadow: 0 3px 0 0 #020617;
+}
+
+html.theme-dark .dm-card:hover {
+  background-color: rgba(51, 65, 85, 0.9);
+}
+
+html.theme-dark .dm-card-active {
+  background-color: rgba(139, 92, 246, 0.28);
+  border-color: rgba(196, 181, 253, 0.72);
+  color: #ffffff;
+  box-shadow: 0 4px 0 0 #020617;
+}
+
+html.theme-dark .dm-panel-grad {
+  background-image: linear-gradient(135deg, #0f172a 0%, #1a1635 52%, #18142b 100%);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+html.theme-dark .dm-album-spread {
+  background-image: linear-gradient(135deg, #0f172a 0%, #16152e 52%, #1d1530 100%);
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+html.theme-dark .dm-album-right {
+  background-color: rgba(2, 6, 23, 0.35);
+}
+
+html.theme-dark .dm-chip {
+  background-color: rgba(30, 41, 59, 0.92);
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #e2e8f0;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-chip:hover {
+  background-color: rgba(51, 65, 85, 0.96);
+}
+
+html.theme-dark .dm-chip-active {
+  background-color: rgba(139, 92, 246, 0.36);
+  border-color: rgba(196, 181, 253, 0.75);
+  color: #ffffff;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-chip-mint {
+  background-color: rgba(52, 211, 153, 0.26);
+  border-color: rgba(110, 231, 183, 0.65);
+  color: #d1fae5;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-chip-pink {
+  background-color: rgba(244, 114, 182, 0.28);
+  border-color: rgba(249, 168, 212, 0.65);
+  color: #fce7f3;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-chip-sky {
+  background-color: rgba(56, 189, 248, 0.26);
+  border-color: rgba(125, 211, 252, 0.65);
+  color: #e0f2fe;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-theme-toggle {
+  background-color: #1e293b;
+  border-color: rgba(167, 139, 250, 0.6);
+  color: #fcd34d;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-nav-brand:hover {
+  background-color: rgba(30, 41, 59, 0.8);
+}
+
+html.theme-dark .dm-bubble {
+  background-color: #1e293b;
+  border-color: rgba(167, 139, 250, 0.6);
+}
+
+html.theme-dark .dm-border-soft {
+  border-color: rgba(167, 139, 250, 0.55);
+}
+
+html.theme-dark .dm-file {
+  color: #cbd5e1;
+}
+
+html.theme-dark .dm-file::file-selector-button {
+  border-color: rgba(167, 139, 250, 0.5);
+  background-color: rgba(139, 92, 246, 0.28);
+  color: #ede9fe;
+}
+
+html.theme-dark .dm-capsule-locked {
+  background-color: rgba(76, 29, 149, 0.38);
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #ede9fe;
+}
+
+html.theme-dark .dm-capsule-open {
+  background-color: rgba(6, 78, 59, 0.38);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #d1fae5;
+}
+
+html.theme-dark .dm-cursor {
+  background-color: #c4b5fd;
+}
+
+html.theme-dark .dm-delete-btn {
+  border-color: rgba(167, 139, 250, 0.35);
+  background-color: #1e293b;
+  color: #cbd5e1;
+}
+
+html.theme-dark .dm-delete-btn:hover {
+  border-color: rgba(244, 114, 182, 0.6);
+  background-color: rgba(131, 24, 67, 0.4);
+  color: #fbcfe8;
+}
+
+
+html.theme-dark select option {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+html.theme-dark .glass-panel {
+  border-color: rgba(167, 139, 250, 0.45);
+  background-color: rgba(15, 23, 42, 0.84);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 7px 0 0 #020617,
+    0 18px 40px -12px rgba(139, 92, 246, 0.25);
+}
+
+html.theme-dark .glass-surface {
+  border-color: rgba(167, 139, 250, 0.4);
+  background-color: rgba(15, 23, 42, 0.88);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 5px 0 0 #020617,
+    0 12px 28px -10px rgba(56, 189, 248, 0.18);
+}
+
+html.theme-dark .glass-nav {
+  border-color: rgba(167, 139, 250, 0.5);
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.92) 0%,
+    rgba(23, 21, 46, 0.88) 55%,
+    rgba(15, 23, 42, 0.92) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+    0 5px 0 0 #020617,
+    0 14px 28px -10px rgba(139, 92, 246, 0.32);
+}
+
+html.theme-dark .btn {
+  border-color: rgba(196, 181, 253, 0.7);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.55),
+    0 4px 0 0 #020617;
+}
+
+html.theme-dark .btn:hover {
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.55),
+    0 6px 0 0 #020617;
+}
+
+html.theme-dark .btn:active {
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 0 #020617;
+}
+
+html.theme-dark .btn-secondary {
+  border-color: rgba(167, 139, 250, 0.5);
+  background-color: rgba(30, 41, 59, 0.94);
+  color: #f8fafc;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+    0 4px 0 0 #020617;
+}
+
+html.theme-dark .btn-secondary:hover {
+  background-color: rgba(51, 65, 85, 0.96);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 6px 0 0 #020617;
+}
+
+html.theme-dark .btn-secondary:active {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 1px 0 0 #020617;
+}
+
+html.theme-dark .btn-icon {
+  border-color: rgba(167, 139, 250, 0.55);
+  background-color: rgba(52, 211, 153, 0.22);
+  color: #a7f3d0;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 3px 0 0 #020617;
+}
+
+html.theme-dark .btn-icon:hover {
+  background-color: rgba(244, 114, 182, 0.28);
+}
+
+html.theme-dark .input {
+  border-color: rgba(167, 139, 250, 0.4);
+  background-color: rgba(2, 6, 23, 0.88);
+  color: #f8fafc;
+  box-shadow: 0 3px 0 0 rgba(2, 6, 23, 0.6);
+}
+
+html.theme-dark .input::placeholder {
+  color: #64748b;
+}
+
+html.theme-dark .input:focus {
+  border-color: #c4b5fd;
+  background-color: #020617;
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.3);
+}
+
+html.theme-dark .glass-pill {
+  border-color: rgba(167, 139, 250, 0.5);
+  background-color: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-heading {
+  color: #ffffff;
+}
+
+html.theme-dark .dm-body {
+  color: #cbd5e1;
+}
+
+html.theme-dark .dm-muted {
+  color: #94a3b8;
+}
+
+html.theme-dark .dm-accent {
+  color: #c4b5fd;
+}
+
+html.theme-dark .dm-divider {
+  border-color: rgba(167, 139, 250, 0.25);
+}
+
+html.theme-dark .dm-line {
+  background-color: rgba(167, 139, 250, 0.25);
+}
+
+html.theme-dark .dm-card {
+  background-color: rgba(30, 41, 59, 0.86);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #f1f5f9;
+  box-shadow: 0 3px 0 0 #020617;
+}
+
+html.theme-dark .dm-card:hover {
+  background-color: rgba(51, 65, 85, 0.9);
+}
+
+html.theme-dark .dm-card-active {
+  background-color: rgba(139, 92, 246, 0.28);
+  border-color: rgba(196, 181, 253, 0.72);
+  color: #ffffff;
+  box-shadow: 0 4px 0 0 #020617;
+}
+
+html.theme-dark .dm-panel-grad {
+  background-image: linear-gradient(135deg, #0f172a 0%, #1a1635 52%, #18142b 100%);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+html.theme-dark .dm-album-spread {
+  background-image: linear-gradient(135deg, #0f172a 0%, #16152e 52%, #1d1530 100%);
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+html.theme-dark .dm-album-right {
+  background-color: rgba(2, 6, 23, 0.35);
+}
+
+html.theme-dark .dm-chip {
+  background-color: rgba(30, 41, 59, 0.92);
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #e2e8f0;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-chip:hover {
+  background-color: rgba(51, 65, 85, 0.96);
+}
+
+html.theme-dark .dm-chip-active {
+  background-color: rgba(139, 92, 246, 0.36);
+  border-color: rgba(196, 181, 253, 0.75);
+  color: #ffffff;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-chip-mint {
+  background-color: rgba(52, 211, 153, 0.26);
+  border-color: rgba(110, 231, 183, 0.65);
+  color: #d1fae5;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-chip-pink {
+  background-color: rgba(244, 114, 182, 0.28);
+  border-color: rgba(249, 168, 212, 0.65);
+  color: #fce7f3;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-chip-sky {
+  background-color: rgba(56, 189, 248, 0.26);
+  border-color: rgba(125, 211, 252, 0.65);
+  color: #e0f2fe;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-theme-toggle {
+  background-color: #1e293b;
+  border-color: rgba(167, 139, 250, 0.6);
+  color: #fcd34d;
+  box-shadow: 0 2px 0 0 #020617;
+}
+
+html.theme-dark .dm-nav-brand:hover {
+  background-color: rgba(30, 41, 59, 0.8);
+}
+
+html.theme-dark .dm-bubble {
+  background-color: #1e293b;
+  border-color: rgba(167, 139, 250, 0.6);
+}
+
+html.theme-dark .dm-border-soft {
+  border-color: rgba(167, 139, 250, 0.55);
+}
+
+html.theme-dark .dm-file {
+  color: #cbd5e1;
+}
+
+html.theme-dark .dm-file::file-selector-button {
+  border-color: rgba(167, 139, 250, 0.5);
+  background-color: rgba(139, 92, 246, 0.28);
+  color: #ede9fe;
+}
+
+html.theme-dark .dm-capsule-locked {
+  background-color: rgba(76, 29, 149, 0.38);
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #ede9fe;
+}
+
+html.theme-dark .dm-capsule-open {
+  background-color: rgba(6, 78, 59, 0.38);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #d1fae5;
+}
+
+html.theme-dark .dm-cursor {
+  background-color: #c4b5fd;
+}
+
+html.theme-dark .dm-delete-btn {
+  border-color: rgba(167, 139, 250, 0.35);
+  background-color: #1e293b;
+  color: #cbd5e1;
+}
+
+html.theme-dark .dm-delete-btn:hover {
+  border-color: rgba(244, 114, 182, 0.6);
+  background-color: rgba(131, 24, 67, 0.4);
+  color: #fbcfe8;
 }

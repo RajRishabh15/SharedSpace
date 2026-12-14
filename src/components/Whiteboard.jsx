@@ -152,7 +152,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
               <button type="button" onClick={undoStroke} className="btn-secondary px-4 py-1.5 text-xs">
                 Undo
               </button>
-              <button type="button" onClick={clearBoard} className="btn-secondary px-4 py-1.5 text-xs text-pink-600 dark:text-pink-300">
+              <button type="button" onClick={clearBoard} className="btn-secondary px-4 py-1.5 text-xs text-pink-600">
                 Clear
               </button>
             </div>
@@ -163,7 +163,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           ref={canvasRef}
           width="800"
           height="460"
-          className={`w-full touch-none rounded-2xl border-2 border-slate-900 bg-white shadow-[0_4px_0_#0f172a] dark:border-violet-300/60 dark:shadow-[0_4px_0_#020617] ${canEdit ? 'cursor-crosshair' : 'cursor-default'
+          className={`dm-border-soft w-full touch-none rounded-2xl border-2 border-slate-900 bg-white shadow-[0_4px_0_#0f172a] ${canEdit ? 'cursor-crosshair' : 'cursor-default'
             }`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -177,11 +177,11 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           <div className="flex items-center gap-2">
             <DoodleCloud className="h-7 w-10" />
             <div>
-              <h3 className="text-sm font-bold text-neutral-900 dark:text-white">Sticky Notes</h3>
+              <h3 className="dm-heading text-sm font-bold text-neutral-900">Sticky Notes</h3>
               <DoodleSquiggle className="h-2.5 w-20" />
             </div>
           </div>
-          <span className="font-mono text-xs text-neutral-400 dark:text-slate-400">{notes.length} note(s)</span>
+          <span className="dm-muted font-mono text-xs text-neutral-400">{notes.length} note(s)</span>
         </div>
 
         {canEdit && (
@@ -209,7 +209,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
         )}
 
         {notes.length === 0 ? (
-          <p className="text-sm text-neutral-500 dark:text-slate-400">No sticky notes yet.</p>
+          <p className="dm-muted text-sm text-neutral-500">No sticky notes yet.</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {notes.map(n => (

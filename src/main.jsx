@@ -4,7 +4,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react
 import { AnimatePresence, motion } from 'framer-motion'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from './firebase'
-import { APP_THEMES, DEFAULT_PREFS, subscribeUserPrefs } from './store'
+import { APP_THEMES, DEFAULT_PREFS, saveUserPrefs, subscribeUserPrefs } from './store'
 import LoadingScreen from './components/LoadingScreen'
 import { AvatarBadge, FloatingStickers } from './components/CartoonDoodles'
 import Landing from './pages/Landing'
@@ -15,7 +15,17 @@ import Room from './pages/Room'
 import Account from './pages/Account'
 import './index.css'
 
-function FloatingNav({ user, prefs, onSignOut }) {
+const GUEST_THEME_KEY = 'memory_rooms_guest_theme'
+
+function readGuestTheme() {
+  try {
+    return localStorage.getItem(GUEST_THEME_KEY) || DEFAULT_PREFS.theme
+  } catch {
+    return DEFAULT_PREFS.theme
+  }
+}
+
+function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
   const location = useLocation()
   const isRoom = location.pathname.startsWith('/room/')
   const isAccount = location.pathname === '/account'
@@ -26,12 +36,12 @@ function FloatingNav({ user, prefs, onSignOut }) {
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
           <Link
             to="/"
-            className="flex min-w-0 items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition hover:bg-violet-50/70 sm:gap-2.5 sm:py-1 sm:pl-1 sm:pr-3"
+            className="dm-nav-brand flex min-w-0 items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 transition hover:bg-violet-50/70 sm:gap-2.5 sm:py-1 sm:pl-1 sm:pr-3"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-gradient-to-br from-sky-300 via-violet-300 to-pink-300 shadow-[0_2px_0_#0f172a] sm:h-8 sm:w-8">
+            <span className="dm-border-soft flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-gradient-to-br from-sky-300 via-violet-300 to-pink-300 shadow-[0_2px_0_#0f172a] sm:h-8 sm:w-8">
               <span className="h-2 w-2 rounded-full border border-slate-900 bg-white sm:h-2.5 sm:w-2.5" />
             </span>
-            <span className="truncate text-xs font-bold tracking-tight text-slate-900 sm:text-sm">
+            <span className="dm-heading truncate text-xs font-bold tracking-tight text-slate-900 sm:text-sm">
               Memory Rooms
             </span>
           </Link>
@@ -39,7 +49,7 @@ function FloatingNav({ user, prefs, onSignOut }) {
           {user && (isRoom || isAccount) && (
             <Link
               to="/"
-              className="inline-flex shrink-0 rounded-full border-2 border-slate-900 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:bg-sky-50 sm:px-3 sm:py-1 sm:text-xs"
+              className="dm-chip inline-flex shrink-0 rounded-full border-2 border-slate-900 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:bg-sky-50 sm:px-3 sm:py-1 sm:text-xs"
             >
               Rooms
             </Link>
@@ -47,11 +57,30 @@ function FloatingNav({ user, prefs, onSignOut }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={onToggleDark}
+            title={isDark ? 'Switch back to light theme' : 'Switch to Midnight Dark theme'}
+            aria-label={isDark ? 'Switch back to light theme' : 'Switch to Midnight Dark theme'}
+            className="dm-theme-toggle flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-white text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:-translate-y-0.5 hover:bg-violet-100 sm:h-9 sm:w-9"
+          >
+            {isDark ? (
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+          </button>
+
           {user ? (
             <>
               <Link
                 to="/account"
-                className={`flex items-center gap-1.5 rounded-full border-2 border-slate-900 py-0.5 pl-0.5 pr-1 sm:gap-2 sm:pl-1 sm:pr-3 text-xs font-bold transition hover:-translate-y-0.5 ${isAccount ? 'bg-violet-200 text-slate-950' : 'bg-white text-slate-800 hover:bg-sky-50'
+                className={`flex items-center gap-1.5 rounded-full border-2 border-slate-900 py-0.5 pl-0.5 pr-1 sm:gap-2 sm:pl-1 sm:pr-3 text-xs font-bold transition hover:-translate-y-0.5 ${isAccount ? 'dm-chip-active bg-violet-200 text-slate-950' : 'dm-chip bg-white text-slate-800 hover:bg-sky-50'
                   } shadow-[0_2px_0_#0f172a]`}
                 title="Account, Profile & Themes"
               >
@@ -82,7 +111,12 @@ function FloatingNav({ user, prefs, onSignOut }) {
 
 function AppShell() {
   const [user, setUser] = useState(isFirebaseConfigured ? undefined : null)
-  const [prefs, setPrefs] = useState(DEFAULT_PREFS)
+  const [prefs, setPrefs] = useState(() => ({ ...DEFAULT_PREFS, theme: readGuestTheme() }))
+  const [lastLightTheme, setLastLightTheme] = useState(() => {
+    const saved = readGuestTheme()
+    const found = APP_THEMES.find(t => t.id === saved)
+    return found && !found.isDark ? saved : DEFAULT_PREFS.theme
+  })
   const [introReady, setIntroReady] = useState(false)
   const [, setRefreshTick] = useState(0)
 
@@ -98,18 +132,44 @@ function AppShell() {
 
   useEffect(() => {
     if (!user?.uid) {
-      setPrefs(DEFAULT_PREFS)
+      setPrefs({ ...DEFAULT_PREFS, theme: readGuestTheme() })
       return
     }
     return subscribeUserPrefs(user.uid, setPrefs)
   }, [user?.uid])
+
+  const activeTheme = APP_THEMES.find(t => t.id === prefs.theme) || APP_THEMES[0]
+  const isDark = Boolean(activeTheme.isDark)
+
+  useEffect(() => {
+    if (!activeTheme.isDark) {
+      setLastLightTheme(activeTheme.id)
+    }
+  }, [activeTheme.id, activeTheme.isDark])
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-dark', isDark)
+  }, [isDark])
+
+  const handleToggleDark = async () => {
+    const nextTheme = isDark ? lastLightTheme || DEFAULT_PREFS.theme : 'midnight-dark'
+    try {
+      localStorage.setItem(GUEST_THEME_KEY, nextTheme)
+    } catch {
+      // ignore storage errors
+    }
+    if (user?.uid) {
+      await saveUserPrefs(user.uid, { theme: nextTheme })
+    } else {
+      setPrefs(prev => ({ ...prev, theme: nextTheme }))
+    }
+  }
 
   const handleSignOut = async () => {
     if (auth) await signOut(auth)
   }
 
   const isLoading = user === undefined || !introReady
-  const activeTheme = APP_THEMES.find(t => t.id === prefs.theme) || APP_THEMES[0]
 
   return (
     <div className={`relative min-h-screen overflow-x-clip transition-colors duration-500 ${activeTheme.pageBg} text-slate-900`}>
@@ -122,7 +182,7 @@ function AppShell() {
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="fixed inset-0 z-50"
           >
-            <LoadingScreen fullScreen label="Loading Memory Rooms…" />
+            <LoadingScreen fullScreen isDark={isDark} label="Loading Memory Rooms…" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -137,7 +197,13 @@ function AppShell() {
       {prefs.showFloatingDoodles !== false && <FloatingStickers />}
 
       <div className="relative z-10 flex min-h-screen flex-col">
-        <FloatingNav user={user === undefined ? null : user} prefs={prefs} onSignOut={handleSignOut} />
+        <FloatingNav
+          user={user === undefined ? null : user}
+          prefs={prefs}
+          isDark={isDark}
+          onToggleDark={handleToggleDark}
+          onSignOut={handleSignOut}
+        />
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-24 pt-20 sm:px-6 sm:pb-16 sm:pt-24">
           {user !== undefined && (
@@ -145,7 +211,7 @@ function AppShell() {
               <Route path="/" element={user ? <Dashboard user={user} prefs={prefs} /> : <Landing />} />
               <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
               <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
-              <Route path="/room/:id" element={user ? <Room user={user} /> : <Navigate to="/login" replace />} />
+              <Route path="/room/:id" element={user ? <Room user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
               <Route
                 path="/account"
                 element={

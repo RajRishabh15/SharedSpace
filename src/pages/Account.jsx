@@ -126,16 +126,16 @@ export default function Account({ user, prefs, onUserUpdated }) {
         <div className="flex items-center gap-4">
           <AvatarBadge avatarId={avatarId} customPhotoUrl={customPhotoUrl} size="xl" />
           <div>
-            <Link to="/" className="text-xs font-bold text-violet-700 hover:underline">
+            <Link to="/" className="dm-accent text-xs font-bold text-violet-700 hover:underline">
               ← Back to Rooms
             </Link>
             <div className="mt-1 flex items-center gap-2">
-              <h1 className="font-cartoon text-3xl font-bold tracking-tight text-slate-950">
+              <h1 className="dm-heading font-cartoon text-3xl font-bold tracking-tight text-slate-950">
                 {displayName || user.displayName || 'Your Account'}
               </h1>
               <DoodleSparkles className="h-7 w-7" />
             </div>
-            <p className="text-xs font-bold text-slate-500">{user.email}</p>
+            <p className="dm-muted text-xs font-bold text-slate-500">{user.email}</p>
             <DoodleSquiggle className="mt-1.5 h-3 w-32" />
           </div>
         </div>
@@ -164,12 +164,12 @@ export default function Account({ user, prefs, onUserUpdated }) {
         {/* Left: Profile Name, Bio, Mood & Avatar Picker */}
         <form onSubmit={handleSaveProfile} className="glass-panel space-y-5">
           <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">Identity</p>
-            <h2 className="font-cartoon text-2xl font-bold text-slate-950">Profile &amp; Picture</h2>
+            <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">Identity</p>
+            <h2 className="dm-heading font-cartoon text-2xl font-bold text-slate-950">Profile &amp; Picture</h2>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-slate-700">Choose a Cartoon Buddy Icon</label>
+            <label className="dm-body block text-xs font-bold text-slate-700">Choose a Cartoon Buddy Icon</label>
             <div className="flex flex-wrap gap-2">
               {AVATAR_OPTIONS.map(opt => {
                 const active = !customPhotoUrl && avatarId === opt.id
@@ -191,14 +191,14 @@ export default function Account({ user, prefs, onUserUpdated }) {
             </div>
           </div>
 
-          <div className="space-y-2 rounded-2xl border-2 border-dashed border-slate-900/25 bg-sky-50/60 p-4">
-            <label className="block text-xs font-bold text-slate-700">Or Upload / Link a Profile Picture</label>
+          <div className="dm-card space-y-2 rounded-2xl border-2 border-dashed border-slate-900/25 bg-sky-50/60 p-4">
+            <label className="dm-body block text-xs font-bold text-slate-700">Or Upload / Link a Profile Picture</label>
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <input
                 type="file"
                 accept="image/*"
                 onChange={handlePhotoUpload}
-                className="text-xs font-semibold text-slate-600 file:mr-3 file:cursor-pointer file:rounded-full file:border-2 file:border-slate-900 file:bg-pink-200 file:px-3.5 file:py-1 file:text-xs file:font-bold file:text-slate-900 hover:file:bg-pink-300"
+                className="dm-file text-xs font-semibold text-slate-600 file:mr-3 file:cursor-pointer file:rounded-full file:border-2 file:border-slate-900 file:bg-pink-200 file:px-3.5 file:py-1 file:text-xs file:font-bold file:text-slate-900 hover:file:bg-pink-300"
               />
               {customPhotoUrl && (
                 <button
@@ -220,7 +220,7 @@ export default function Account({ user, prefs, onUserUpdated }) {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="acc-name" className="block text-xs font-bold text-slate-700">
+            <label htmlFor="acc-name" className="dm-body block text-xs font-bold text-slate-700">
               Display Name
             </label>
             <input
@@ -235,7 +235,7 @@ export default function Account({ user, prefs, onUserUpdated }) {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="acc-bio" className="block text-xs font-bold text-slate-700">
+            <label htmlFor="acc-bio" className="dm-body block text-xs font-bold text-slate-700">
               Scrapbook Bio
             </label>
             <textarea
@@ -248,7 +248,7 @@ export default function Account({ user, prefs, onUserUpdated }) {
           </div>
 
           <div className="space-y-2">
-            <span className="block text-xs font-bold text-slate-700">Current Mood</span>
+            <span className="dm-body block text-xs font-bold text-slate-700">Current Mood</span>
             <div className="flex flex-wrap gap-1.5">
               {MOOD_PRESETS.map(m => (
                 <button
@@ -256,8 +256,8 @@ export default function Account({ user, prefs, onUserUpdated }) {
                   type="button"
                   onClick={() => setMood(m)}
                   className={`rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold transition ${mood === m
-                    ? 'bg-emerald-200 text-slate-950 shadow-[0_2px_0_#0f172a]'
-                    : 'bg-white text-slate-600 hover:bg-sky-50'
+                    ? 'dm-chip-mint bg-emerald-200 text-slate-950 shadow-[0_2px_0_#0f172a]'
+                    : 'dm-chip bg-white text-slate-600 hover:bg-sky-50'
                     }`}
                 >
                   {m}
@@ -275,12 +275,12 @@ export default function Account({ user, prefs, onUserUpdated }) {
         <div className="space-y-6">
           <div className="glass-panel space-y-4">
             <div>
-              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">
+              <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">
                 Appearance
               </p>
-              <h2 className="font-cartoon text-2xl font-bold text-slate-950">Website Themes</h2>
-              <p className="text-xs font-semibold text-slate-600">
-                Switch your pastel background palette across the entire site.
+              <h2 className="dm-heading font-cartoon text-2xl font-bold text-slate-950">Website Themes</h2>
+              <p className="dm-body text-xs font-semibold text-slate-600">
+                Keep your favorite light pastel palette or pick the separate Midnight Dark theme.
               </p>
             </div>
 
@@ -295,8 +295,12 @@ export default function Account({ user, prefs, onUserUpdated }) {
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleThemeSelect(t.id)}
                     className={`rounded-2xl border-2 border-slate-900 p-4 text-left transition ${selected
-                      ? 'bg-violet-100 shadow-[0_4px_0_#0f172a] ring-2 ring-violet-400'
-                      : 'bg-white hover:bg-sky-50/70 shadow-[0_3px_0_#0f172a]'
+                      ? t.isDark
+                        ? 'bg-slate-900 text-white shadow-[0_4px_0_#020617] ring-2 ring-violet-400'
+                        : 'dm-card-active bg-violet-100 shadow-[0_4px_0_#0f172a] ring-2 ring-violet-400'
+                      : t.isDark
+                        ? 'bg-slate-900 text-slate-100 hover:bg-slate-800 shadow-[0_3px_0_#0f172a]'
+                        : 'dm-card bg-white hover:bg-sky-50/70 shadow-[0_3px_0_#0f172a]'
                       }`}
                   >
                     <div className="mb-2.5 flex items-center justify-between">
@@ -304,18 +308,36 @@ export default function Account({ user, prefs, onUserUpdated }) {
                         {t.swatch.map((sw, idx) => (
                           <span
                             key={idx}
-                            className={`h-4 w-4 rounded-full border border-slate-900 ${sw}`}
+                            className={`h-4 w-4 rounded-full border ${
+                              t.isDark ? 'border-violet-200/70' : 'border-slate-900'
+                            } ${sw}`}
                           />
                         ))}
                       </div>
-                      {selected && (
+                      {selected ? (
                         <span className="rounded-full border border-slate-900 bg-emerald-200 px-2 py-0.5 text-[10px] font-bold text-slate-900">
                           Active
                         </span>
-                      )}
+                      ) : t.isDark ? (
+                        <span className="rounded-full border border-violet-300/60 bg-violet-500/30 px-2 py-0.5 text-[10px] font-bold text-violet-200">
+                          Dark Theme
+                        </span>
+                      ) : null}
                     </div>
-                    <p className="font-cartoon text-base font-bold text-slate-950">{t.name}</p>
-                    <p className="text-[11px] font-semibold text-slate-600">{t.desc}</p>
+                    <p
+                      className={`font-cartoon text-base font-bold ${
+                        t.isDark ? 'text-white' : 'dm-heading text-slate-950'
+                      }`}
+                    >
+                      {t.name}
+                    </p>
+                    <p
+                      className={`text-[11px] font-semibold ${
+                        t.isDark ? 'text-slate-300' : 'dm-body text-slate-600'
+                      }`}
+                    >
+                      {t.desc}
+                    </p>
                   </motion.button>
                 )
               })}
@@ -324,33 +346,35 @@ export default function Account({ user, prefs, onUserUpdated }) {
 
           <div className="glass-panel space-y-4">
             <div>
-              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">
+              <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">
                 Preferences &amp; Security
               </p>
-              <h2 className="font-cartoon text-xl font-bold text-slate-950">Extras</h2>
+              <h2 className="dm-heading font-cartoon text-xl font-bold text-slate-950">Extras</h2>
             </div>
 
-            <div className="flex items-center justify-between rounded-2xl border-2 border-slate-900 bg-white px-4 py-3 shadow-[0_3px_0_#0f172a]">
+            <div className="dm-card flex items-center justify-between rounded-2xl border-2 border-slate-900 bg-white px-4 py-3 shadow-[0_3px_0_#0f172a]">
               <div>
-                <p className="text-sm font-bold text-slate-900">Floating Margin Doodles</p>
-                <p className="text-xs font-semibold text-slate-500">
+                <p className="dm-heading text-sm font-bold text-slate-900">Floating Margin Doodles</p>
+                <p className="dm-muted text-xs font-semibold text-slate-500">
                   Show cute animated stickers floating around the page
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleToggleDoodles}
-                className={`rounded-full border-2 border-slate-900 px-4 py-1.5 text-xs font-bold transition ${prefs.showFloatingDoodles ? 'bg-emerald-200 text-slate-950' : 'bg-slate-100 text-slate-600'
+                className={`rounded-full border-2 border-slate-900 px-4 py-1.5 text-xs font-bold transition ${prefs.showFloatingDoodles
+                  ? 'dm-chip-mint bg-emerald-200 text-slate-950'
+                  : 'dm-chip bg-slate-100 text-slate-600'
                   }`}
               >
                 {prefs.showFloatingDoodles ? 'On' : 'Off'}
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-slate-900 bg-sky-50/80 px-4 py-3 shadow-[0_3px_0_#0f172a]">
+            <div className="dm-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-slate-900 bg-sky-50/80 px-4 py-3 shadow-[0_3px_0_#0f172a]">
               <div>
-                <p className="text-sm font-bold text-slate-900">Password &amp; Sign-in</p>
-                <p className="text-xs font-semibold text-slate-600">Signed in as {user.email}</p>
+                <p className="dm-heading text-sm font-bold text-slate-900">Password &amp; Sign-in</p>
+                <p className="dm-body text-xs font-semibold text-slate-600">Signed in as {user.email}</p>
               </div>
               <button
                 type="button"

@@ -110,9 +110,9 @@ export default function Login() {
     <div className="mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center py-6">
       <div className="glass-panel grid w-full overflow-hidden p-0 md:grid-cols-2">
         {/* Left Scrapbook Doodle Showcase */}
-        <div className="hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-sky-100/85 via-violet-100/75 to-pink-100/85 p-6 dark:border-violet-300/40 dark:from-slate-900 dark:via-[#1a1635] dark:to-[#18142b] sm:p-7 md:flex">
+        <div className="dm-panel-grad hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-sky-100/85 via-violet-100/75 to-pink-100/85 p-6 sm:p-7 md:flex">
           <div className="flex items-center justify-between">
-            <span className="glass-pill bg-white text-slate-900 dark:bg-slate-800 dark:text-slate-100">Your Rooms Missed You</span>
+            <span className="glass-pill dm-chip bg-white text-slate-900">Your Rooms Missed You</span>
             <DoodleCloud className="h-9 w-14" />
           </div>
 
@@ -121,14 +121,14 @@ export default function Login() {
               <StickerCassette className="h-10 w-10 -rotate-6" />
               <motion.div
                 whileHover={{ rotate: 0, scale: 1.03 }}
-                className="relative w-48 -rotate-2 rounded-2xl border-2 border-slate-900 bg-white p-2 shadow-[0_5px_0_#0f172a] dark:border-violet-300/60 dark:bg-slate-800 dark:shadow-[0_5px_0_#020617]"
+                className="dm-card relative w-48 -rotate-2 rounded-2xl border-2 border-slate-900 bg-white p-2 shadow-[0_5px_0_#0f172a]"
               >
-                <span className="absolute -top-2.5 left-1/2 h-4 w-12 -translate-x-1/2 rounded border-2 border-slate-900 bg-pink-200 dark:border-violet-300/70 dark:bg-pink-400/80" />
-                <div className="h-24 overflow-hidden rounded-xl border-2 border-slate-900 dark:border-violet-300/50">
+                <span className="dm-border-soft absolute -top-2.5 left-1/2 h-4 w-12 -translate-x-1/2 rounded border-2 border-slate-900 bg-pink-200" />
+                <div className="dm-border-soft h-24 overflow-hidden rounded-xl border-2 border-slate-900">
                   <CartoonBeachScene />
                 </div>
-                <p className="mt-1.5 font-cartoon text-sm font-bold text-slate-900 dark:text-white">Goa Trip &apos;24</p>
-                <p className="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400">14 photos · 2 doodles</p>
+                <p className="dm-heading mt-1.5 font-cartoon text-sm font-bold text-slate-900">Goa Trip &apos;24</p>
+                <p className="dm-muted font-mono text-[10px] font-bold text-slate-500">14 photos · 2 doodles</p>
               </motion.div>
               <DoodleHeart className="h-9 w-9 rotate-6" />
             </div>
@@ -136,10 +136,10 @@ export default function Login() {
             <SlimeBuddy initialTheme={0} coverEyes={hidingEyes} />
           </div>
 
-          <div className="flex items-center justify-between border-t-2 border-dashed border-slate-900/15 pt-4 dark:border-violet-300/20">
+          <div className="dm-divider flex items-center justify-between border-t-2 border-dashed border-slate-900/15 pt-4">
             <div className="flex items-center gap-2">
               <StickerCapsule locked={false} className="h-8 w-8" />
-              <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Jump back into your timeline</span>
+              <span className="dm-body text-xs font-bold text-slate-700">Jump back into your timeline</span>
             </div>
             <DoodleMusicNote className="h-7 w-7" />
           </div>
@@ -155,14 +155,14 @@ export default function Login() {
               <StickerCamera className="h-11 w-11" />
               <DoodleSparkles className="h-7 w-7" />
             </div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-300">
+            <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">
               Welcome Back
             </p>
-            <h1 className="font-cartoon text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
+            <h1 className="dm-heading font-cartoon text-3xl font-bold tracking-tight text-slate-950">
               Log in to Memory Rooms
             </h1>
             <DoodleSquiggle className="mx-auto h-3 w-32" />
-            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">Access your shared timelines, boards, and capsules.</p>
+            <p className="dm-body text-sm font-semibold text-slate-600">Access your shared timelines, boards, and capsules.</p>
           </div>
 
           {!isFirebaseConfigured && (
@@ -185,7 +185,7 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="login-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+              <label htmlFor="login-email" className="dm-body block text-xs font-bold text-slate-700">
                 Email
               </label>
               <input
@@ -202,13 +202,13 @@ export default function Login() {
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="login-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                <label htmlFor="login-password" className="dm-body block text-xs font-bold text-slate-700">
                   Password
                 </label>
                 <button
                   type="button"
                   onClick={handleResetPassword}
-                  className="text-xs font-bold text-violet-600 transition hover:text-violet-800 dark:text-violet-300 dark:hover:text-violet-200"
+                  className="dm-accent text-xs font-bold text-violet-600 transition hover:text-violet-800"
                 >
                   Forgot password?
                 </button>
@@ -233,9 +233,9 @@ export default function Login() {
           </form>
 
           <div className="flex items-center gap-3">
-            <div className="h-0.5 flex-1 bg-slate-900/10 dark:bg-violet-300/20" />
+            <div className="dm-line h-0.5 flex-1 bg-slate-900/10" />
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">or</span>
-            <div className="h-0.5 flex-1 bg-slate-900/10 dark:bg-violet-300/20" />
+            <div className="dm-line h-0.5 flex-1 bg-slate-900/10" />
           </div>
 
           <button
@@ -247,9 +247,9 @@ export default function Login() {
             Continue with Google
           </button>
 
-          <p className="text-center text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <p className="dm-body text-center text-xs font-semibold text-slate-600">
             Don&apos;t have an account?{' '}
-            <Link to="/signup" className="font-bold text-violet-700 hover:underline dark:text-violet-300">
+            <Link to="/signup" className="dm-accent font-bold text-violet-700 hover:underline">
               Start a Memory
             </Link>
           </p>

@@ -61,9 +61,9 @@ export default function VideoMemories({ roomId, user, canEdit }) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <DoodleFilmStrip className="h-7 w-7" />
-              <h2 className="text-sm font-bold text-neutral-900 dark:text-white">Add a YouTube Memory</h2>
+              <h2 className="dm-heading text-sm font-bold text-neutral-900">Add a YouTube Memory</h2>
             </div>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400 dark:text-slate-400">Video Collection</span>
+            <span className="dm-muted font-mono text-[11px] uppercase tracking-wider text-neutral-400">Video Collection</span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <input
@@ -96,7 +96,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
       )}
 
       {videos.length === 0 ? (
-        <div className="glass-surface py-14 text-center text-sm text-neutral-500 dark:text-slate-400">
+        <div className="glass-surface dm-muted py-14 text-center text-sm text-neutral-500">
           No video memories saved yet.
         </div>
       ) : (
@@ -107,8 +107,8 @@ export default function VideoMemories({ roomId, user, canEdit }) {
               <div key={v.id} className="glass-surface space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-serif text-lg font-medium text-neutral-950 dark:text-white">{v.title}</h3>
-                    <p className="mt-0.5 font-mono text-xs text-neutral-400 dark:text-slate-400">
+                    <h3 className="dm-heading font-serif text-lg font-medium text-neutral-950">{v.title}</h3>
+                    <p className="dm-muted mt-0.5 font-mono text-xs text-neutral-400">
                       {v.date} · {v.author}
                     </p>
                   </div>
@@ -116,7 +116,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'videos', v.id, user)}
-                      className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600 dark:border-violet-300/35 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-pink-400/60 dark:hover:bg-pink-950/40 dark:hover:text-pink-300"
+                      className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                     >
                       Delete
                     </button>
@@ -143,7 +143,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                     Open Video Link ↗
                   </a>
                 ) : null}
-                {v.note && <p className="text-sm leading-relaxed text-neutral-600 dark:text-slate-300">{v.note}</p>}
+                {v.note && <p className="dm-body text-sm leading-relaxed text-neutral-600">{v.note}</p>}
               </div>
             )
           })}

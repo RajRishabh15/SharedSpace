@@ -34,7 +34,7 @@ export default function LoadingScreen({ label = 'Opening Memory Rooms…', fullS
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 via-violet-400 to-pink-400 shadow-sm">
             <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
           </span>
-          <span className="text-sm font-medium tracking-tight text-slate-800 dark:text-slate-100">{label}</span>
+          <span className="dm-heading text-sm font-medium tracking-tight text-slate-800">{label}</span>
         </div>
       </div>
     )
@@ -59,7 +59,7 @@ export default function LoadingScreen({ label = 'Opening Memory Rooms…', fullS
           dpr={1}
         />
       </div>
-      <div className="glass-pill relative z-10 border-violet-200 bg-white/85 px-5 py-2 text-sm font-medium text-slate-800 backdrop-blur-md dark:border-violet-300/50 dark:bg-slate-900/90 dark:text-slate-100">
+      <div className="glass-pill dm-chip relative z-10 border-violet-200 bg-white/85 px-5 py-2 text-sm font-medium text-slate-800 backdrop-blur-md">
         {label}
       </div>
     </div>

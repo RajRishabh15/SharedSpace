@@ -44,13 +44,13 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
   return (
     <div className="space-y-6">
       {canEdit && (
-        <form onSubmit={sealCapsule} className="glass-surface space-y-3 border-violet-200/80 dark:border-violet-300/40">
+        <form onSubmit={sealCapsule} className="glass-surface dm-border-soft space-y-3 border-violet-200/80">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-medium text-neutral-900 dark:text-white">Seal a Time Capsule</h2>
-              <p className="text-xs text-neutral-500 dark:text-slate-400">Locked to every member until the unlock date arrives.</p>
+              <h2 className="dm-heading text-sm font-medium text-neutral-900">Seal a Time Capsule</h2>
+              <p className="dm-muted text-xs text-neutral-500">Locked to every member until the unlock date arrives.</p>
             </div>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-violet-700 dark:text-violet-300">Sealed by Date</span>
+            <span className="dm-accent font-mono text-[11px] uppercase tracking-wider text-violet-700">Sealed by Date</span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <input
@@ -60,7 +60,7 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
               onChange={e => setTitle(e.target.value)}
             />
             <div className="flex items-center gap-2.5">
-              <label className="whitespace-nowrap font-mono text-xs text-neutral-600 dark:text-slate-300" htmlFor="unlock-date">
+              <label className="dm-body whitespace-nowrap font-mono text-xs text-neutral-600" htmlFor="unlock-date">
                 Unlock
               </label>
               <input
@@ -88,7 +88,7 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
       )}
 
       {capsules.length === 0 ? (
-        <div className="glass-surface py-14 text-center text-sm text-neutral-500 dark:text-slate-400">
+        <div className="glass-surface dm-muted py-14 text-center text-sm text-neutral-500">
           No time capsules sealed yet.
         </div>
       ) : (
@@ -108,20 +108,20 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
                     <div>
                       <span
                         className={`glass-pill ${isLocked
-                          ? 'bg-violet-200 text-slate-900 dark:bg-violet-500/35 dark:text-violet-100'
-                          : 'bg-emerald-200 text-slate-900 dark:bg-emerald-500/30 dark:text-emerald-100'
+                          ? 'dm-chip-active bg-violet-200 text-slate-900'
+                          : 'dm-chip-mint bg-emerald-200 text-slate-900'
                           }`}
                       >
                         {isLocked ? `Locked · ${daysLeft}d left` : 'Unlocked'}
                       </span>
-                      <h3 className="mt-2 font-cartoon text-lg font-bold text-slate-950 dark:text-white">{cap.title}</h3>
+                      <h3 className="dm-heading mt-2 font-cartoon text-lg font-bold text-slate-950">{cap.title}</h3>
                     </div>
                   </div>
                   {canEdit && (
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'capsules', cap.id, user)}
-                      className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600 dark:border-violet-300/35 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-pink-400/60 dark:hover:bg-pink-950/40 dark:hover:text-pink-300"
+                      className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                     >
                       Delete
                     </button>
@@ -129,18 +129,18 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
                 </div>
 
                 {isLocked ? (
-                  <div className="rounded-2xl border border-dashed border-violet-300 bg-violet-50/70 p-5 text-center text-xs text-violet-950 dark:border-violet-400/50 dark:bg-violet-950/40 dark:text-violet-100">
+                  <div className="dm-capsule-locked rounded-2xl border border-dashed border-violet-300 bg-violet-50/70 p-5 text-center text-xs text-violet-950">
                     Sealed by <strong>{cap.author}</strong> on {cap.createdAt}.
-                    <div className="mt-1.5 font-mono text-[11px] uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                    <div className="dm-accent mt-1.5 font-mono text-[11px] uppercase tracking-wider text-violet-700">
                       Unlocks {cap.unlockDate}
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <p className="whitespace-pre-wrap rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 text-sm leading-relaxed text-neutral-800 dark:border-emerald-400/40 dark:bg-emerald-950/35 dark:text-emerald-100">
+                    <p className="dm-capsule-open whitespace-pre-wrap rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 text-sm leading-relaxed text-neutral-800">
                       {cap.content}
                     </p>
-                    <p className="font-mono text-[11px] text-neutral-500 dark:text-slate-400">
+                    <p className="dm-muted font-mono text-[11px] text-neutral-500">
                       Sealed by {cap.author} · Unlocked {cap.unlockDate}
                     </p>
                   </div>
