@@ -143,11 +143,11 @@ export default function MusicMemories({ roomId, user, canEdit }) {
                       height="152"
                       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                       loading="lazy"
-                      className="rounded-2xl border border-neutral-200"
+                      className="rounded-2xl border border-neutral-200 dark:border-violet-300/35"
                     />
                   )}
                 </div>
-                <div className="flex items-center justify-between text-xs text-neutral-500">
+                <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-slate-400">
                   <span>{song.author}</span>
                   {isSafeHttpUrl(song.url) && (
                     <a

@@ -183,11 +183,10 @@ export default function Room({ user, isDark = false }) {
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-150 sm:px-4 sm:text-sm ${
-                tab === t
-                  ? 'border-2 border-slate-900 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_2px_0_#0f172a] dark:border-violet-200/70 dark:shadow-[0_2px_0_#020617]'
-                  : 'border-2 border-transparent text-slate-600 hover:bg-sky-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white'
-              }`}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-150 sm:px-4 sm:text-sm ${tab === t
+                ? 'border-2 border-slate-900 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_2px_0_#0f172a] dark:border-violet-200/70 dark:shadow-[0_2px_0_#020617]'
+                : 'border-2 border-transparent text-slate-600 hover:bg-sky-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white'
+                }`}
             >
               {t}
             </button>

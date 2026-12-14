@@ -274,9 +274,8 @@ function MiniDoodlePad() {
                 key={c}
                 type="button"
                 onClick={() => setInkColor(c)}
-                className={`h-4 w-4 rounded-full border-2 transition ${
-                  inkColor === c ? 'scale-125 border-slate-900' : 'border-white'
-                }`}
+                className={`h-4 w-4 rounded-full border-2 transition ${inkColor === c ? 'scale-125 border-slate-900' : 'border-white'
+                  }`}
                 style={{ backgroundColor: c }}
                 aria-label="Pick doodle ink color"
               />
@@ -309,9 +308,8 @@ function MiniDoodlePad() {
             key={s.id}
             type="button"
             onClick={() => toggleStamp(s.id)}
-            className={`rounded-full border-2 border-slate-900 px-2.5 py-0.5 text-[11px] font-bold transition active:translate-y-0.5 ${
-              stamps.includes(s.id) ? 'bg-emerald-200 text-slate-900' : 'bg-white text-slate-500 hover:bg-sky-50'
-            }`}
+            className={`rounded-full border-2 border-slate-900 px-2.5 py-0.5 text-[11px] font-bold transition active:translate-y-0.5 ${stamps.includes(s.id) ? 'bg-emerald-200 text-slate-900' : 'bg-white text-slate-500 hover:bg-sky-50'
+              }`}
           >
             {stamps.includes(s.id) ? `✓ ${s.label}` : `+ ${s.label}`}
           </button>
@@ -624,11 +622,11 @@ export default function Landing() {
                                 transition={
                                   playingTrack
                                     ? {
-                                        repeat: Infinity,
-                                        repeatType: 'reverse',
-                                        duration: 0.7 + (idx % 4) * 0.2,
-                                        ease: 'easeInOut',
-                                      }
+                                      repeat: Infinity,
+                                      repeatType: 'reverse',
+                                      duration: 0.7 + (idx % 4) * 0.2,
+                                      ease: 'easeInOut',
+                                    }
                                     : { duration: 0.25 }
                                 }
                                 className="flex-1 rounded-full border border-slate-900 bg-gradient-to-t from-sky-300 via-violet-300 to-pink-300"
@@ -699,11 +697,10 @@ export default function Landing() {
                     key={c.id}
                     type="button"
                     onClick={() => goChapter(idx)}
-                    className={`rounded-full border-2 border-slate-900 px-2.5 py-1 text-[11px] font-bold transition-all duration-150 active:translate-y-0.5 dark:border-violet-300/50 sm:px-3.5 sm:py-1.5 sm:text-xs ${
-                      chapterState.index === idx
-                        ? 'bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_3px_0_#0f172a] dark:border-violet-200/70 dark:shadow-[0_3px_0_#020617]'
-                        : 'bg-white text-slate-700 hover:bg-sky-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                    }`}
+                    className={`rounded-full border-2 border-slate-900 px-2.5 py-1 text-[11px] font-bold transition-all duration-150 active:translate-y-0.5 dark:border-violet-300/50 sm:px-3.5 sm:py-1.5 sm:text-xs ${chapterState.index === idx
+                      ? 'bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_3px_0_#0f172a] dark:border-violet-200/70 dark:shadow-[0_3px_0_#020617]'
+                      : 'bg-white text-slate-700 hover:bg-sky-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                      }`}
                   >
                     {c.label}
                   </button>

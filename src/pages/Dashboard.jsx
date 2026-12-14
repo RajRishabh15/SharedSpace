@@ -125,23 +125,23 @@ export default function Dashboard({ user, prefs }) {
           </Link>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="glass-pill bg-emerald-100 text-[11px] text-slate-900 dark:bg-emerald-500/25 dark:text-emerald-100">
+              <span className="glass-pill bg-emerald-100 text-[11px] text-slate-900">
                 {prefs?.mood || 'Ready for a trip'}
               </span>
-              <span className="glass-pill bg-sky-100 text-[11px] text-slate-900 dark:bg-sky-500/25 dark:text-sky-100">
+              <span className="glass-pill bg-sky-100 text-[11px] text-slate-900">
                 {rooms.length} {rooms.length === 1 ? 'Room' : 'Rooms'}
               </span>
             </div>
-            <h1 className="font-typewriter mt-2 min-h-[2.25rem] text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
+            <h1 className="font-typewriter mt-2 min-h-[2.25rem] text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
               {typedGreeting.shown}
               {!typedGreeting.done && (
-                <span className="ml-0.5 inline-block h-6 w-2 animate-pulse bg-slate-900 align-middle dark:bg-violet-300" />
+                <span className="ml-0.5 inline-block h-6 w-2 animate-pulse bg-slate-900 align-middle" />
               )}
             </h1>
-            <p className="font-typewriter mt-0.5 min-h-[1.25rem] text-xs font-medium text-slate-600 dark:text-slate-300 sm:text-sm">
+            <p className="font-typewriter mt-0.5 min-h-[1.25rem] text-xs font-medium text-slate-600 sm:text-sm">
               {typedBio.shown}
               {typedGreeting.done && (
-                <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-violet-500 align-middle dark:bg-violet-300" />
+                <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-violet-500 align-middle" />
               )}
             </p>
           </div>
@@ -155,7 +155,7 @@ export default function Dashboard({ user, prefs }) {
       {/* Create Room Studio */}
       <form onSubmit={handleCreate} className="glass-surface space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-cartoon text-lg font-bold text-slate-950 dark:text-white">Start a New Memory Room</h2>
+          <h2 className="font-cartoon text-lg font-bold text-slate-950">Start a New Memory Room</h2>
           <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">
             Pick a shelf &amp; name it
           </span>
@@ -185,11 +185,10 @@ export default function Dashboard({ user, prefs }) {
                   key={c.id}
                   type="button"
                   onClick={() => setCategory(c.id)}
-                  className={`shrink-0 whitespace-nowrap rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold transition dark:border-violet-300/50 ${
-                    active
-                      ? `${c.cardBg} text-slate-950 shadow-[0_2px_0_#0f172a] ring-2 ring-violet-300 dark:shadow-[0_2px_0_#020617]`
-                      : 'bg-white text-slate-600 hover:bg-sky-50 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
-                  }`}
+                  className={`shrink-0 whitespace-nowrap rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold transition ${active
+                    ? `${c.cardBg} text-slate-950 shadow-[0_2px_0_#0f172a] ring-2 ring-violet-300`
+                    : 'bg-white text-slate-600 hover:bg-sky-50'
+                    }`}
                 >
                   <span className={`mr-1.5 inline-block h-2 w-2 rounded-full border border-slate-900 ${c.dot}`} />
                   {c.label}
@@ -211,11 +210,8 @@ export default function Dashboard({ user, prefs }) {
             <button
               type="button"
               onClick={() => setFilterCat('all')}
-              className={`shrink-0 whitespace-nowrap rounded-full border-2 border-slate-900 px-3.5 py-1 text-xs font-bold transition dark:border-violet-300/50 ${
-                filterCat === 'all'
-                  ? 'bg-violet-200 text-slate-950 shadow-[0_2px_0_#0f172a] dark:bg-violet-400/35 dark:text-white dark:shadow-[0_2px_0_#020617]'
-                  : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-              }`}
+              className={`shrink-0 whitespace-nowrap rounded-full border-2 border-slate-900 px-3.5 py-1 text-xs font-bold transition ${filterCat === 'all' ? 'bg-violet-200 text-slate-950 shadow-[0_2px_0_#0f172a]' : 'bg-white text-slate-600'
+                }`}
             >
               All ({rooms.length})
             </button>
@@ -224,11 +220,8 @@ export default function Dashboard({ user, prefs }) {
                 key={c.id}
                 type="button"
                 onClick={() => setFilterCat(c.id)}
-                className={`shrink-0 whitespace-nowrap rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold transition dark:border-violet-300/50 ${
-                  filterCat === c.id
-                    ? `${c.cardBg} text-slate-950 shadow-[0_2px_0_#0f172a] dark:shadow-[0_2px_0_#020617]`
-                    : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                }`}
+                className={`shrink-0 whitespace-nowrap rounded-full border-2 border-slate-900 px-3 py-1 text-xs font-bold transition ${filterCat === c.id ? `${c.cardBg} text-slate-950 shadow-[0_2px_0_#0f172a]` : 'bg-white text-slate-600'
+                  }`}
               >
                 {c.label}
               </button>
@@ -253,11 +246,11 @@ export default function Dashboard({ user, prefs }) {
 
           <div className="space-y-3 lg:col-span-3">
             <div>
-              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600 dark:text-violet-300">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-600">
                 Quick Ideas
               </p>
-              <h2 className="font-cartoon text-2xl font-bold text-slate-950 dark:text-white">Start with a template</h2>
-              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <h2 className="font-cartoon text-2xl font-bold text-slate-950">Start with a template</h2>
+              <p className="text-xs font-semibold text-slate-600">
                 Click any idea to fill the form above, then hit + Create Room.
               </p>
             </div>
@@ -273,16 +266,16 @@ export default function Dashboard({ user, prefs }) {
                     whileHover={{ y: -3, rotate: -0.5 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleUseIdea(idea)}
-                    className={`rounded-2xl border-2 border-slate-900 ${cat.cardBg} p-3.5 text-left shadow-[0_3px_0_#0f172a] transition dark:border-violet-300/45 dark:bg-slate-800/90 dark:shadow-[0_3px_0_#020617]`}
+                    className={`rounded-2xl border-2 border-slate-900 ${cat.cardBg} p-3.5 text-left shadow-[0_3px_0_#0f172a] transition`}
                   >
                     <div className="mb-1.5 flex items-center justify-between">
-                      <span className="rounded-full border border-slate-900 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-800 dark:border-violet-300/45 dark:bg-slate-900 dark:text-slate-200">
+                      <span className="rounded-full border border-slate-900 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-800">
                         {cat.label}
                       </span>
                       <Icon className="h-8 w-8" />
                     </div>
-                    <p className="font-cartoon text-base font-bold text-slate-950 dark:text-white">{idea.title}</p>
-                    <p className="mt-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">{idea.description}</p>
+                    <p className="font-cartoon text-base font-bold text-slate-950">{idea.title}</p>
+                    <p className="mt-0.5 text-[11px] font-semibold text-slate-600">{idea.description}</p>
                   </motion.button>
                 )
               })}
@@ -290,7 +283,7 @@ export default function Dashboard({ user, prefs }) {
           </div>
         </div>
       ) : filteredRooms.length === 0 ? (
-        <div className="glass-surface py-10 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">
+        <div className="glass-surface py-10 text-center text-sm font-semibold text-slate-500">
           No rooms match that filter.
         </div>
       ) : (
@@ -307,7 +300,7 @@ export default function Dashboard({ user, prefs }) {
               >
                 <Link
                   to={`/room/${r.id}`}
-                  className={`glass-surface group flex h-full flex-col justify-between ${cat.cardBg} hover:brightness-[0.99] dark:bg-slate-800/85 dark:hover:brightness-110`}
+                  className={`glass-surface group flex h-full flex-col justify-between ${cat.cardBg} hover:brightness-[0.99]`}
                 >
                   <div>
                     <div className="mb-3 flex items-center justify-between gap-2">
@@ -315,23 +308,23 @@ export default function Dashboard({ user, prefs }) {
                         <span className={`h-2 w-2 rounded-full border border-slate-900 ${cat.dot}`} />
                         {cat.label}
                       </span>
-                      <span className="glass-pill bg-white capitalize text-slate-700 dark:bg-slate-900 dark:text-slate-200">{role}</span>
+                      <span className="glass-pill bg-white capitalize text-slate-700">{role}</span>
                     </div>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h2 className="font-cartoon text-2xl font-bold tracking-tight text-slate-950 transition group-hover:text-violet-700 dark:text-white dark:group-hover:text-violet-300">
+                        <h2 className="font-cartoon text-2xl font-bold tracking-tight text-slate-950 transition group-hover:text-violet-700">
                           {r.title}
                         </h2>
                         {r.description && (
-                          <p className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">{r.description}</p>
+                          <p className="mt-1 text-xs font-semibold text-slate-600">{r.description}</p>
                         )}
                       </div>
                       <Icon className="h-11 w-11 shrink-0 transition group-hover:rotate-6" />
                     </div>
                   </div>
-                  <div className="mt-5 flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
+                  <div className="mt-5 flex items-center justify-between text-xs font-bold text-slate-600">
                     <span>{r.members?.length || 1} member(s)</span>
-                    <span className="text-violet-700 transition group-hover:translate-x-0.5 dark:text-violet-300">Open →</span>
+                    <span className="text-violet-700 transition group-hover:translate-x-0.5">Open →</span>
                   </div>
                 </Link>
               </motion.div>
