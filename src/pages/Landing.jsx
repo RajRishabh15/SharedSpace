@@ -379,26 +379,26 @@ export default function Landing() {
 
           <div
             style={{ transformStyle: 'preserve-3d' }}
-            className="relative grid overflow-hidden rounded-[1.5rem] border-2 border-slate-900 bg-gradient-to-br from-white via-sky-50/70 to-pink-50/75 lg:grid-cols-2"
+            className="relative grid overflow-hidden rounded-[1.5rem] border-2 border-slate-900 bg-gradient-to-br from-white via-sky-50/70 to-pink-50/75 dark:border-violet-300/50 dark:from-slate-900 dark:via-[#16152e] dark:to-[#1d1530] lg:grid-cols-2"
           >
             {/* Center Book Spine / Binding Seam */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-8 -translate-x-1/2 lg:flex lg:flex-col lg:items-center lg:justify-evenly"
             >
-              <div className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-slate-900/25" />
+              <div className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-slate-900/25 dark:bg-violet-300/35" />
               <div className="absolute inset-y-0 w-full bg-gradient-to-r from-transparent via-violet-300/25 to-transparent" />
               {[0, 1, 2, 3, 4].map(stitch => (
                 <span
                   key={stitch}
-                  className="relative h-4 w-2 rounded-full border-2 border-slate-900 bg-emerald-200 shadow-sm"
+                  className="relative h-4 w-2 rounded-full border-2 border-slate-900 bg-emerald-200 shadow-sm dark:border-violet-300/60"
                 />
               ))}
             </div>
 
             {/* Left Album Page */}
-            <div className="relative z-10 flex flex-col justify-between gap-6 border-b-2 border-slate-900 p-5 sm:gap-8 sm:p-8 lg:border-b-0 lg:border-r-2 lg:border-slate-900 lg:p-9">
-              <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-widest text-slate-500">
+            <div className="relative z-10 flex flex-col justify-between gap-6 border-b-2 border-slate-900 p-5 dark:border-violet-300/40 sm:gap-8 sm:p-8 lg:border-b-0 lg:border-r-2 lg:border-slate-900 dark:lg:border-violet-300/40 lg:p-9">
+              <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 <span>Private By Invite</span>
                 <span>Shared Archive</span>
               </div>
@@ -421,13 +421,13 @@ export default function Landing() {
                 </div>
 
                 <div>
-                  <h1 className="font-cartoon text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
+                  <h1 className="font-cartoon text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 dark:text-white sm:text-4xl lg:text-5xl">
                     One place for the memories you don&apos;t want lost in group chats.
                   </h1>
                   <DoodleSquiggle className="mt-2 h-4 w-40" />
                 </div>
 
-                <p className="max-w-md text-sm font-semibold leading-relaxed text-slate-600 sm:text-base">
+                <p className="max-w-md text-sm font-semibold leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
                   Open a private room for a trip, your college years, or family photos. Add pictures to a timeline,
                   doodle on a shared board, save the songs you played on repeat, and lock letters for later.
                 </p>
@@ -442,8 +442,8 @@ export default function Landing() {
                 </div>
               </div>
 
-              <div className="space-y-3 border-t-2 border-dashed border-slate-900/15 pt-5">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+              <div className="space-y-3 border-t-2 border-dashed border-slate-900/15 pt-5 dark:border-violet-300/20">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                   Album Shelves
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -460,15 +460,15 @@ export default function Landing() {
             {/* Right Album Page: 3D Page-Turning Interactive Scrapbook */}
             <div
               style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
-              className="relative z-10 flex flex-col justify-between gap-5 bg-white/45 p-5 sm:gap-6 sm:p-8 lg:p-9"
+              className="relative z-10 flex flex-col justify-between gap-5 bg-white/45 p-5 dark:bg-slate-950/35 sm:gap-6 sm:p-8 lg:p-9"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <div>
-                    <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300">
                       {chapter.folio}
                     </p>
-                    <h2 className="mt-0.5 font-cartoon text-2xl font-bold text-slate-950">Goa Trip &apos;24</h2>
+                    <h2 className="mt-0.5 font-cartoon text-2xl font-bold text-slate-950 dark:text-white">Goa Trip &apos;24</h2>
                   </div>
                   <DoodleCloud className="h-8 w-12" />
                 </div>
@@ -531,10 +531,10 @@ export default function Landing() {
                           />
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-slate-900 bg-white px-4 py-2.5 text-xs shadow-[0_3px_0_#0f172a]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-slate-900 bg-white px-4 py-2.5 text-xs shadow-[0_3px_0_#0f172a] dark:border-violet-300/45 dark:bg-slate-800/90 dark:shadow-[0_3px_0_#020617]">
                           <div className="flex items-center gap-2">
                             <DoodleArrow className="h-5 w-8 -rotate-12" />
-                            <span className="font-bold italic text-slate-700">
+                            <span className="font-bold italic text-slate-700 dark:text-slate-200">
                               &ldquo;Click a photo to flip it!&rdquo;
                             </span>
                           </div>
@@ -543,7 +543,7 @@ export default function Landing() {
                               type="button"
                               whileTap={{ scale: 1.25 }}
                               onClick={() => setLikes(l => ({ ...l, heart: l.heart + 1 }))}
-                              className="glass-pill cursor-pointer bg-pink-200 py-0.5 hover:bg-pink-300"
+                              className="glass-pill cursor-pointer bg-pink-200 py-0.5 hover:bg-pink-300 dark:bg-pink-500/30 dark:text-pink-100 dark:hover:bg-pink-500/45"
                             >
                               ❤️ {likes.heart}
                             </motion.button>
@@ -551,7 +551,7 @@ export default function Landing() {
                               type="button"
                               whileTap={{ scale: 1.25 }}
                               onClick={() => setLikes(l => ({ ...l, star: l.star + 1 }))}
-                              className="glass-pill cursor-pointer bg-sky-200 py-0.5 hover:bg-sky-300"
+                              className="glass-pill cursor-pointer bg-sky-200 py-0.5 hover:bg-sky-300 dark:bg-sky-500/30 dark:text-sky-100 dark:hover:bg-sky-500/45"
                             >
                               🥹 {likes.star}
                             </motion.button>
@@ -584,7 +584,7 @@ export default function Landing() {
 
                     {chapter.id === 'Soundtrack' && (
                       <div className="space-y-4">
-                        <div className="glass-surface space-y-3 bg-white">
+                        <div className="glass-surface space-y-3 bg-white dark:bg-slate-800/90">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <motion.div
@@ -594,7 +594,7 @@ export default function Landing() {
                                 <StickerCassette className="h-10 w-10" />
                               </motion.div>
                               <DoodleMusicNote className="h-7 w-7" />
-                              <span className="glass-pill bg-emerald-200 text-slate-900">Spotify Track</span>
+                              <span className="glass-pill bg-emerald-200 text-slate-900 dark:bg-emerald-500/30 dark:text-emerald-100">Spotify Track</span>
                             </div>
                             <button
                               type="button"
@@ -605,10 +605,10 @@ export default function Landing() {
                             </button>
                           </div>
                           <div>
-                            <h3 className="font-cartoon text-lg font-bold text-slate-950">
+                            <h3 className="font-cartoon text-lg font-bold text-slate-950 dark:text-white">
                               Ilahi — Yeh Jawaani Hai Deewani
                             </h3>
-                            <p className="mt-1 text-xs font-semibold italic text-slate-600">
+                            <p className="mt-1 text-xs font-semibold italic text-slate-600 dark:text-slate-300">
                               &ldquo;Played on repeat as soon as we crossed the state border at 5 AM.&rdquo;
                             </p>
                           </div>
@@ -636,7 +636,7 @@ export default function Landing() {
                             ))}
                           </div>
                         </div>
-                        <div className="rounded-2xl border-2 border-slate-900 bg-sky-100/90 px-4 py-3 text-xs font-bold text-slate-800 shadow-[0_3px_0_#0f172a]">
+                        <div className="rounded-2xl border-2 border-slate-900 bg-sky-100/90 px-4 py-3 text-xs font-bold text-slate-800 shadow-[0_3px_0_#0f172a] dark:border-sky-300/45 dark:bg-sky-500/20 dark:text-sky-100 dark:shadow-[0_3px_0_#020617]">
                           Save YouTube vlogs, hostel recordings, and Spotify songs directly inside any album chapter.
                         </div>
                       </div>
@@ -649,22 +649,22 @@ export default function Landing() {
                           animate={sealShake > 0 ? { x: [0, -7, 7, -4, 4, 0] } : {}}
                           transition={{ duration: 0.35 }}
                           onClick={() => setSealShake(s => s + 1)}
-                          className="glass-surface cursor-pointer space-y-3 bg-violet-50/90"
+                          className="glass-surface cursor-pointer space-y-3 bg-violet-50/90 dark:bg-slate-800/90"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <StickerCapsule locked={true} className="h-10 w-10" />
-                              <span className="glass-pill bg-violet-200 text-slate-900">
+                              <span className="glass-pill bg-violet-200 text-slate-900 dark:bg-violet-500/35 dark:text-violet-100">
                                 Sealed · Unlocks Jan 1, 2028
                               </span>
                             </div>
-                            <span className="font-mono text-[10px] font-bold text-slate-500">Tap to test lock</span>
+                            <span className="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400">Tap to test lock</span>
                           </div>
-                          <h3 className="font-cartoon text-lg font-bold text-slate-950">Letter for Future Us</h3>
-                          <div className="space-y-2 rounded-2xl border-2 border-dashed border-slate-900/40 bg-white/90 p-3.5">
-                            <div className="h-2.5 w-4/5 rounded-full bg-violet-200 blur-[1.5px]" />
-                            <div className="h-2.5 w-3/5 rounded-full bg-pink-200 blur-[1.5px]" />
-                            <p className="pt-1 font-mono text-[11px] font-bold text-violet-700">
+                          <h3 className="font-cartoon text-lg font-bold text-slate-950 dark:text-white">Letter for Future Us</h3>
+                          <div className="space-y-2 rounded-2xl border-2 border-dashed border-slate-900/40 bg-white/90 p-3.5 dark:border-violet-300/35 dark:bg-slate-900/85">
+                            <div className="h-2.5 w-4/5 rounded-full bg-violet-200 blur-[1.5px] dark:bg-violet-400/35" />
+                            <div className="h-2.5 w-3/5 rounded-full bg-pink-200 blur-[1.5px] dark:bg-pink-400/35" />
+                            <p className="pt-1 font-mono text-[11px] font-bold text-violet-700 dark:text-violet-300">
                               {sealShake > 0
                                 ? 'Locked tight — unreadable until Jan 1, 2028!'
                                 : 'Tucked into the back cover · Hidden until unlock date'}
@@ -672,16 +672,16 @@ export default function Landing() {
                           </div>
                         </motion.div>
 
-                        <div className="flex items-start gap-3 rounded-2xl border-2 border-slate-900 bg-emerald-100/90 p-4 text-xs shadow-[0_3px_0_#0f172a]">
+                        <div className="flex items-start gap-3 rounded-2xl border-2 border-slate-900 bg-emerald-100/90 p-4 text-xs shadow-[0_3px_0_#0f172a] dark:border-emerald-300/45 dark:bg-emerald-500/15 dark:shadow-[0_3px_0_#020617]">
                           <StickerCapsule locked={false} className="h-10 w-10 shrink-0" />
                           <div className="flex-1">
                             <div className="flex items-center justify-between">
-                              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                                 Opened Feb 14, 2025
                               </span>
                               <DoodleHeart className="h-5 w-5" />
                             </div>
-                            <p className="mt-1 font-semibold leading-relaxed text-slate-800">
+                            <p className="mt-1 font-semibold leading-relaxed text-slate-800 dark:text-slate-100">
                               &ldquo;If you&apos;re reading this, it&apos;s been a full year since Anjuna Beach. Call everyone tonight.&rdquo;
                             </p>
                           </div>
@@ -693,16 +693,16 @@ export default function Landing() {
               </div>
 
               {/* Chapter Selector Strip */}
-              <div className="flex flex-wrap items-center gap-1.5 border-t-2 border-dashed border-slate-900/15 pt-4">
+              <div className="flex flex-wrap items-center gap-1.5 border-t-2 border-dashed border-slate-900/15 pt-4 dark:border-violet-300/20">
                 {CHAPTERS.map((c, idx) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => goChapter(idx)}
-                    className={`rounded-full border-2 border-slate-900 px-2.5 py-1 text-[11px] font-bold transition-all duration-150 active:translate-y-0.5 sm:px-3.5 sm:py-1.5 sm:text-xs ${
+                    className={`rounded-full border-2 border-slate-900 px-2.5 py-1 text-[11px] font-bold transition-all duration-150 active:translate-y-0.5 dark:border-violet-300/50 sm:px-3.5 sm:py-1.5 sm:text-xs ${
                       chapterState.index === idx
-                        ? 'bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_3px_0_#0f172a]'
-                        : 'bg-white text-slate-700 hover:bg-sky-50'
+                        ? 'bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_3px_0_#0f172a] dark:border-violet-200/70 dark:shadow-[0_3px_0_#020617]'
+                        : 'bg-white text-slate-700 hover:bg-sky-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     {c.label}
@@ -723,11 +723,11 @@ export default function Landing() {
               key={ed.title}
               whileHover={{ y: -6, rotate: -1, scale: 1.02 }}
               transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-              className={`glass-surface space-y-2.5 ${ed.bg}`}
+              className={`glass-surface space-y-2.5 ${ed.bg} dark:bg-slate-900/85`}
             >
               <Icon className="h-11 w-11" />
-              <h3 className="font-cartoon text-lg font-bold text-slate-950">{ed.title}</h3>
-              <p className="text-xs font-semibold leading-relaxed text-slate-700">{ed.desc}</p>
+              <h3 className="font-cartoon text-lg font-bold text-slate-950 dark:text-white">{ed.title}</h3>
+              <p className="text-xs font-semibold leading-relaxed text-slate-700 dark:text-slate-300">{ed.desc}</p>
             </motion.div>
           )
         })}

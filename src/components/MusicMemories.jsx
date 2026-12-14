@@ -67,9 +67,9 @@ export default function MusicMemories({ roomId, user, canEdit }) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <DoodleMusicNote className="h-6 w-6" />
-              <h2 className="text-sm font-bold text-neutral-900">Save a Song Memory</h2>
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-white">Save a Song Memory</h2>
             </div>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">Spotify · Apple · YT Music</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400 dark:text-slate-400">Spotify · Apple · YT Music</span>
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <input
@@ -102,7 +102,7 @@ export default function MusicMemories({ roomId, user, canEdit }) {
       )}
 
       {songs.length === 0 ? (
-        <div className="glass-surface py-14 text-center text-sm text-neutral-500">
+        <div className="glass-surface py-14 text-center text-sm text-neutral-500 dark:text-slate-400">
           No music memories yet.
         </div>
       ) : (
@@ -116,22 +116,22 @@ export default function MusicMemories({ roomId, user, canEdit }) {
                     <div className="flex items-start gap-3">
                       <StickerCassette className="h-10 w-10 shrink-0" />
                       <div>
-                        <span className="glass-pill bg-pink-200 text-slate-900">{song.platform}</span>
-                        <h3 className="mt-2 font-cartoon text-lg font-bold text-slate-950">{song.title}</h3>
+                        <span className="glass-pill bg-pink-200 text-slate-900 dark:bg-pink-500/35 dark:text-pink-100">{song.platform}</span>
+                        <h3 className="mt-2 font-cartoon text-lg font-bold text-slate-950 dark:text-white">{song.title}</h3>
                       </div>
                     </div>
                     {canEdit && (
                       <button
                         type="button"
                         onClick={() => deleteSubItem(roomId, 'music', song.id, user)}
-                        className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
+                        className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600 dark:border-violet-300/35 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-pink-400/60 dark:hover:bg-pink-950/40 dark:hover:text-pink-300"
                       >
                         Delete
                       </button>
                     )}
                   </div>
                   {song.note && (
-                    <p className="rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 text-sm italic text-neutral-700">
+                    <p className="rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 text-sm italic text-neutral-700 dark:border-sky-300/30 dark:bg-slate-800/80 dark:text-slate-200">
                       &ldquo;{song.note}&rdquo;
                     </p>
                   )}

@@ -186,16 +186,14 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
 
   return (
     <div
-      className={`flex select-none items-center ${
-        compact ? 'flex-col gap-2 sm:flex-row sm:gap-3' : 'w-full flex-col gap-3'
-      }`}
+      className={`flex select-none items-center ${compact ? 'flex-col gap-2 sm:flex-row sm:gap-3' : 'w-full flex-col gap-3'
+        }`}
     >
       {/* Interactive Speech Bubble with ChatGPT-style typing dots */}
       <div className={`relative w-full ${compact ? 'max-w-[210px]' : 'max-w-[300px]'}`}>
         <div
-          className={`rounded-2xl border-2 border-slate-900 bg-white text-center shadow-[0_3px_0_#0f172a] ${
-            compact ? 'min-h-[44px] px-3 py-2' : 'min-h-[54px] px-4 py-2.5'
-          }`}
+          className={`rounded-2xl border-2 border-slate-900 bg-white text-center shadow-[0_3px_0_#0f172a] dark:border-violet-300/60 dark:bg-slate-800 dark:shadow-[0_3px_0_#020617] ${compact ? 'min-h-[44px] px-3 py-2' : 'min-h-[54px] px-4 py-2.5'
+            }`}
         >
           <AnimatePresence mode="wait">
             {thinking ? (
@@ -223,7 +221,7 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.2 }}
-                className={`font-bold leading-snug text-slate-800 ${compact ? 'text-[11px]' : 'text-xs leading-relaxed'}`}
+                className={`font-bold leading-snug text-slate-800 dark:text-slate-100 ${compact ? 'text-[11px]' : 'text-xs leading-relaxed'}`}
               >
                 &ldquo;{quotes[quoteIdx]}&rdquo;
               </motion.p>
@@ -232,11 +230,10 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
         </div>
         <span
           aria-hidden="true"
-          className={`absolute h-3 w-3 rotate-45 border-slate-900 bg-white ${
-            compact
-              ? '-bottom-1.5 left-1/2 -translate-x-1/2 border-b-2 border-r-2 sm:-right-1.5 sm:bottom-auto sm:left-auto sm:top-1/2 sm:-translate-y-1/2 sm:translate-x-0 sm:border-b-0 sm:border-r-2 sm:border-t-2'
-              : '-bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 border-b-2 border-r-2'
-          }`}
+          className={`absolute h-3 w-3 rotate-45 border-slate-900 bg-white dark:border-violet-300/60 dark:bg-slate-800 ${compact
+            ? '-bottom-1.5 left-1/2 -translate-x-1/2 border-b-2 border-r-2 sm:-right-1.5 sm:bottom-auto sm:left-auto sm:top-1/2 sm:-translate-y-1/2 sm:translate-x-0 sm:border-b-0 sm:border-r-2 sm:border-t-2'
+            : '-bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 border-b-2 border-r-2'
+            }`}
         />
       </div>
 
@@ -252,9 +249,8 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
             triggerNextQuote(true)
           }
         }}
-        className={`group relative flex shrink-0 flex-col items-center touch-none focus:outline-none ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
-        }`}
+        className={`group relative flex shrink-0 flex-col items-center touch-none focus:outline-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
         aria-label="Grab and pull Memo the slime buddy or tap for a new quote"
         title="Grab & pull Memo like slime, or click to boop!"
       >
@@ -367,7 +363,7 @@ export default function SlimeBuddy({ quotes = DEFAULT_QUOTES, initialTheme = 0, 
           </g>
         </svg>
 
-        <span className="mt-0.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 transition group-hover:text-violet-700">
+        <span className="mt-0.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 transition group-hover:text-violet-700 dark:text-slate-400 dark:group-hover:text-violet-300">
           {coverEyes
             ? 'Memo · Not peeking!'
             : isDragging

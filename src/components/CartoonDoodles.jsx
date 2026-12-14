@@ -467,11 +467,11 @@ export function FloatingStickers() {
           animate={
             activeAnim.plane
               ? {
-                  x: [0, -240, -520, -340, -80, -260, 0],
-                  y: [0, -70, 90, 260, 140, -40, 0],
-                  rotate: [0, -35, 12, 48, -25, 15, 0],
-                  scale: [1, 1.2, 1.1, 1.25, 1.1, 1.05, 1],
-                }
+                x: [0, -240, -520, -340, -80, -260, 0],
+                y: [0, -70, 90, 260, 140, -40, 0],
+                rotate: [0, -35, 12, 48, -25, 15, 0],
+                scale: [1, 1.2, 1.1, 1.25, 1.1, 1.05, 1],
+              }
               : { y: [0, 12, 0], rotate: [10, 4, 10] }
           }
           transition={
@@ -669,7 +669,7 @@ export function FloatingStickers() {
         </motion.button>
 
         {/* Mobile & Tablet compact bottom doodle dock (<1024px) */}
-        <div className="pointer-events-auto fixed bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-slate-900 bg-white/90 px-3 py-1.5 shadow-[0_4px_0_#0f172a] backdrop-blur-md lg:hidden">
+        <div className="pointer-events-auto fixed bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-slate-900 bg-white/90 px-3 py-1.5 shadow-[0_4px_0_#0f172a] backdrop-blur-md dark:border-violet-300/45 dark:bg-slate-900/90 dark:shadow-[0_4px_0_#020617] lg:hidden">
           <button
             type="button"
             onClick={() => {

@@ -130,9 +130,8 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                 key={c}
                 type="button"
                 onClick={() => setColor(c)}
-                className={`h-7 w-7 rounded-full border-2 transition ${
-                  color === c ? 'scale-110 border-neutral-900 shadow-sm' : 'border-white shadow'
-                }`}
+                className={`h-7 w-7 rounded-full border-2 transition ${color === c ? 'scale-110 border-neutral-900 shadow-sm' : 'border-white shadow'
+                  }`}
                 style={{ backgroundColor: c }}
                 aria-label={`Select color ${c}`}
               />
@@ -153,7 +152,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
               <button type="button" onClick={undoStroke} className="btn-secondary px-4 py-1.5 text-xs">
                 Undo
               </button>
-              <button type="button" onClick={clearBoard} className="btn-secondary px-4 py-1.5 text-xs text-pink-600">
+              <button type="button" onClick={clearBoard} className="btn-secondary px-4 py-1.5 text-xs text-pink-600 dark:text-pink-300">
                 Clear
               </button>
             </div>
@@ -164,9 +163,8 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           ref={canvasRef}
           width="800"
           height="460"
-          className={`w-full touch-none rounded-2xl border-2 border-slate-900 bg-white shadow-[0_4px_0_#0f172a] ${
-            canEdit ? 'cursor-crosshair' : 'cursor-default'
-          }`}
+          className={`w-full touch-none rounded-2xl border-2 border-slate-900 bg-white shadow-[0_4px_0_#0f172a] dark:border-violet-300/60 dark:shadow-[0_4px_0_#020617] ${canEdit ? 'cursor-crosshair' : 'cursor-default'
+            }`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -179,11 +177,11 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           <div className="flex items-center gap-2">
             <DoodleCloud className="h-7 w-10" />
             <div>
-              <h3 className="text-sm font-bold text-neutral-900">Sticky Notes</h3>
+              <h3 className="text-sm font-bold text-neutral-900 dark:text-white">Sticky Notes</h3>
               <DoodleSquiggle className="h-2.5 w-20" />
             </div>
           </div>
-          <span className="font-mono text-xs text-neutral-400">{notes.length} note(s)</span>
+          <span className="font-mono text-xs text-neutral-400 dark:text-slate-400">{notes.length} note(s)</span>
         </div>
 
         {canEdit && (
@@ -200,9 +198,8 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                   key={nc}
                   type="button"
                   onClick={() => setNoteColor(nc)}
-                  className={`h-7 w-7 rounded-full border transition ${nc} ${
-                    noteColor === nc ? 'ring-2 ring-violet-500' : 'opacity-80 hover:opacity-100'
-                  }`}
+                  className={`h-7 w-7 rounded-full border transition ${nc} ${noteColor === nc ? 'ring-2 ring-violet-500' : 'opacity-80 hover:opacity-100'
+                    }`}
                   aria-label="Choose sticky note color"
                 />
               ))}
@@ -212,15 +209,14 @@ export default function Whiteboard({ roomId, user, canEdit }) {
         )}
 
         {notes.length === 0 ? (
-          <p className="text-sm text-neutral-500">No sticky notes yet.</p>
+          <p className="text-sm text-neutral-500 dark:text-slate-400">No sticky notes yet.</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {notes.map(n => (
               <div
                 key={n.id}
-                className={`rounded-2xl border p-4 shadow-sm ${
-                  n.color && n.color.includes('bg-') ? n.color : NOTE_COLORS[0]
-                }`}
+                className={`rounded-2xl border p-4 shadow-sm ${n.color && n.color.includes('bg-') ? n.color : NOTE_COLORS[0]
+                  }`}
               >
                 <p className="whitespace-pre-wrap text-sm leading-relaxed">{n.text}</p>
                 <div className="mt-3 flex items-center justify-between text-xs opacity-70">

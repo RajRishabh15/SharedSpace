@@ -58,6 +58,15 @@ export const APP_THEMES = [
     blobs: ['bg-violet-300/45', 'bg-pink-200/50', 'bg-sky-200/45', 'bg-violet-200/55'],
     swatch: ['bg-violet-300', 'bg-violet-200', 'bg-pink-200', 'bg-sky-200'],
   },
+  {
+    id: 'midnight-dark',
+    name: 'Midnight Dark',
+    desc: 'Separate dark theme with glowing pastel accents',
+    isDark: true,
+    pageBg: 'bg-gradient-to-br from-slate-950 via-[#121024] to-[#0b1324]',
+    blobs: ['bg-sky-500/20', 'bg-pink-500/20', 'bg-emerald-500/15', 'bg-violet-500/25'],
+    swatch: ['bg-slate-900', 'bg-violet-400', 'bg-sky-400', 'bg-pink-400'],
+  },
 ]
 
 export const AVATAR_OPTIONS = [
