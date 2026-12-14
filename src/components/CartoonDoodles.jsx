@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { animate, AnimatePresence, motion, useMotionValue } from 'framer-motion'
 
 export function StickerCamera({ className = 'h-12 w-12' }) {
   return (
@@ -284,6 +284,229 @@ function makeParticles(kind, count = 18) {
   }))
 }
 
+function ThrowableDoodle({
+  className,
+  title,
+  ariaLabel,
+  idleAnimate,
+  idleTransition,
+  active,
+  activeAnimate,
+  activeTransition,
+  onTrigger,
+  children,
+}) {
+  const btnRef = useRef(null)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  const rot = useMotionValue(0)
+  const scaleX = useMotionValue(1)
+  const scaleY = useMotionValue(1)
+  const [dragging, setDragging] = useState(false)
+  const animControlsRef = useRef([])
+  const rafRef = useRef(0)
+
+  const stopMotion = () => {
+    cancelAnimationFrame(rafRef.current)
+    rafRef.current = 0
+    animControlsRef.current.forEach(c => c?.stop?.())
+    animControlsRef.current = []
+  }
+
+  useEffect(() => stopMotion, [])
+
+  const springHome = () => {
+    stopMotion()
+    animControlsRef.current = [
+      animate(x, 0, { type: 'spring', stiffness: 210, damping: 12, mass: 0.9 }),
+      animate(y, 0, { type: 'spring', stiffness: 210, damping: 12, mass: 0.9 }),
+      animate(rot, 0, { type: 'spring', stiffness: 220, damping: 14 }),
+      animate(scaleX, 1, { type: 'spring', stiffness: 280, damping: 16 }),
+      animate(scaleY, 1, { type: 'spring', stiffness: 280, damping: 16 }),
+    ]
+  }
+
+  const pulseSquash = (horizontal = true) => {
+    animate(scaleX, horizontal ? [0.78, 1.16, 1] : [1.2, 0.9, 1], { duration: 0.28, ease: 'easeOut' })
+    animate(scaleY, horizontal ? [1.2, 0.9, 1] : [0.78, 1.16, 1], { duration: 0.28, ease: 'easeOut' })
+  }
+
+  const getBounds = () => {
+    const el = btnRef.current
+    if (!el) return { minX: -200, maxX: 200, minY: -200, maxY: 200 }
+    const rect = el.getBoundingClientRect()
+    const curX = x.get()
+    const curY = y.get()
+    const homeLeft = rect.left - curX
+    const homeTop = rect.top - curY
+    const pad = 10
+    return {
+      minX: pad - homeLeft,
+      maxX: window.innerWidth - pad - rect.width - homeLeft,
+      minY: pad - homeTop,
+      maxY: window.innerHeight - pad - rect.height - homeTop,
+    }
+  }
+
+  const launchBounce = (initVx, initVy) => {
+    stopMotion()
+    let vx = Math.max(-2400, Math.min(2400, initVx))
+    let vy = Math.max(-2400, Math.min(2400, initVy))
+    let vRot = (vx * 0.28) + (Math.random() - 0.5) * 260
+    const bounds = getBounds()
+    const startTime = performance.now()
+    let prevTime = startTime
+
+    const step = now => {
+      const dt = Math.min(0.032, Math.max(0.004, (now - prevTime) / 1000))
+      prevTime = now
+      const elapsed = (now - startTime) / 1000
+
+      let nx = x.get() + vx * dt
+      let ny = y.get() + vy * dt
+      let nRot = rot.get() + vRot * dt
+
+      const damp = Math.pow(0.986, dt * 60)
+      vx *= damp
+      vy *= damp
+      vRot *= Math.pow(0.975, dt * 60)
+
+      if (nx <= bounds.minX) {
+        nx = bounds.minX
+        vx = Math.abs(vx) * 0.86
+        vRot = (Math.random() - 0.5) * 440
+        pulseSquash(true)
+      } else if (nx >= bounds.maxX) {
+        nx = bounds.maxX
+        vx = -Math.abs(vx) * 0.86
+        vRot = (Math.random() - 0.5) * 440
+        pulseSquash(true)
+      }
+
+      if (ny <= bounds.minY) {
+        ny = bounds.minY
+        vy = Math.abs(vy) * 0.86
+        vRot = (Math.random() - 0.5) * 440
+        pulseSquash(false)
+      } else if (ny >= bounds.maxY) {
+        ny = bounds.maxY
+        vy = -Math.abs(vy) * 0.86
+        vRot = (Math.random() - 0.5) * 440
+        pulseSquash(false)
+      }
+
+      x.set(nx)
+      y.set(ny)
+      rot.set(nRot)
+
+      const speed = Math.hypot(vx, vy)
+      if (elapsed > 2.4 || (elapsed > 0.7 && speed < 55)) {
+        springHome()
+        return
+      }
+      rafRef.current = requestAnimationFrame(step)
+    }
+
+    rafRef.current = requestAnimationFrame(step)
+  }
+
+  const handlePointerDown = e => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    stopMotion()
+    setDragging(true)
+
+    const startX = e.clientX
+    const startY = e.clientY
+    const baseX = x.get()
+    const baseY = y.get()
+    const bounds = getBounds()
+    let moved = false
+    const samples = [{ t: performance.now(), cx: startX, cy: startY }]
+
+    const onMove = ev => {
+      const dx = ev.clientX - startX
+      const dy = ev.clientY - startY
+      if (!moved && Math.hypot(dx, dy) > 6) moved = true
+
+      const nx = Math.max(bounds.minX, Math.min(bounds.maxX, baseX + dx))
+      const ny = Math.max(bounds.minY, Math.min(bounds.maxY, baseY + dy))
+      x.set(nx)
+      y.set(ny)
+
+      const now = performance.now()
+      samples.push({ t: now, cx: ev.clientX, cy: ev.clientY })
+      while (samples.length > 5 || (samples.length > 1 && now - samples[0].t > 90)) {
+        samples.shift()
+      }
+      const first = samples[0]
+      const dt = Math.max(8, now - first.t) / 1000
+      const vx = (ev.clientX - first.cx) / dt
+      rot.set(Math.max(-28, Math.min(28, vx * 0.015)))
+    }
+
+    const onEnd = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onEnd)
+      window.removeEventListener('pointercancel', onEnd)
+      setDragging(false)
+
+      if (!moved) {
+        // Click: fire doodle effect, give a bouncy pop, and return to original place
+        animate(scaleX, [1, 1.28, 0.9, 1.06, 1], { duration: 0.42 })
+        animate(scaleY, [1, 0.82, 1.18, 0.95, 1], { duration: 0.42 })
+        onTrigger?.()
+        springHome()
+        return
+      }
+
+      const now = performance.now()
+      const recent = samples.find(s => now - s.t <= 110) || samples[0]
+      const last = samples[samples.length - 1]
+      const dt = Math.max(0.012, (last.t - recent.t) / 1000)
+      const vx = (last.cx - recent.cx) / dt
+      const vy = (last.cy - recent.cy) / dt
+
+      if (Math.hypot(vx, vy) > 130) {
+        launchBounce(vx, vy)
+      } else {
+        springHome()
+      }
+    }
+
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onEnd)
+    window.addEventListener('pointercancel', onEnd)
+  }
+
+  return (
+    <motion.button
+      ref={btnRef}
+      type="button"
+      onPointerDown={handlePointerDown}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onTrigger?.()
+          springHome()
+        }
+      }}
+      style={{ x, y, rotate: rot, scaleX, scaleY }}
+      whileHover={dragging ? undefined : { scale: 1.15 }}
+      title={`${title} (Drag & throw or click!)`}
+      aria-label={ariaLabel}
+      className={`${className} touch-none select-none ${dragging ? 'z-30 cursor-grabbing scale-110' : 'cursor-grab'}`}
+    >
+      <motion.div
+        animate={active ? activeAnimate : idleAnimate}
+        transition={active ? activeTransition : idleTransition}
+      >
+        {children}
+      </motion.div>
+    </motion.button>
+  )
+}
+
 export function FloatingStickers() {
   const [particles, setParticles] = useState([])
   const [activeAnim, setActiveAnim] = useState({})
@@ -406,267 +629,187 @@ export function FloatingStickers() {
       {/* Interactive margin doodles */}
       <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden">
         {/* Camera: Flash + mini star burst */}
-        <motion.button
-          type="button"
-          onClick={() => {
+        <ThrowableDoodle
+          onTrigger={() => {
             setFlashActive(true)
             triggerAnim('camera', 3500)
             spawnShower('stars', 12, 3600)
           }}
-          whileHover={{ scale: 1.15, rotate: -10 }}
-          whileTap={{ scale: 0.9 }}
-          animate={
-            activeAnim.camera
-              ? { scale: [1, 1.25, 0.95, 1.12, 1], rotate: [-8, 12, -12, 4, -8] }
-              : { y: [0, -10, 0], rotate: [-8, -2, -8] }
-          }
-          transition={
-            activeAnim.camera
-              ? { duration: 1.2, repeat: 2 }
-              : { repeat: Infinity, duration: 5.2, ease: 'easeInOut' }
-          }
+          active={Boolean(activeAnim.camera)}
+          activeAnimate={{ scale: [1, 1.25, 0.95, 1.12, 1], rotate: [-8, 12, -12, 4, -8] }}
+          activeTransition={{ duration: 1.2, repeat: 2 }}
+          idleAnimate={{ y: [0, -10, 0], rotate: [-8, -2, -8] }}
+          idleTransition={{ repeat: Infinity, duration: 5.2, ease: 'easeInOut' }}
           title="Click Camera to snap a flash!"
-          aria-label="Snap camera doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-85 focus:outline-none lg:block lg:absolute lg:left-6 lg:top-28"
+          ariaLabel="Snap camera doodle"
+          className="pointer-events-auto hidden opacity-85 focus:outline-none lg:block lg:absolute lg:left-6 lg:top-28"
         >
           <StickerCamera className="h-14 w-14 drop-shadow-[0_4px_0_rgba(15,23,42,0.18)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Cloud: Pastel rain shower */}
-        <motion.button
-          type="button"
-          onClick={() => {
+        <ThrowableDoodle
+          onTrigger={() => {
             triggerAnim('cloud', 3800)
             spawnShower('rain', 20, 4000)
           }}
-          whileHover={{ scale: 1.15 }}
-          whileTap={{ scale: 0.92 }}
-          animate={
-            activeAnim.cloud
-              ? { scale: [1, 1.25, 1.12, 1.2, 1], y: [0, -8, 4, -6, 0] }
-              : { y: [0, 8, 0], rotate: [5, -3, 5] }
-          }
-          transition={
-            activeAnim.cloud
-              ? { duration: 1.2, repeat: 2 }
-              : { repeat: Infinity, duration: 6.4, ease: 'easeInOut' }
-          }
+          active={Boolean(activeAnim.cloud)}
+          activeAnimate={{ scale: [1, 1.25, 1.12, 1.2, 1], y: [0, -8, 4, -6, 0] }}
+          activeTransition={{ duration: 1.2, repeat: 2 }}
+          idleAnimate={{ y: [0, 8, 0], rotate: [5, -3, 5] }}
+          idleTransition={{ repeat: Infinity, duration: 6.4, ease: 'easeInOut' }}
           title="Click Cloud for pastel rain!"
-          aria-label="Rain cloud doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-80 focus:outline-none lg:block lg:absolute lg:left-8 lg:top-1/2"
+          ariaLabel="Rain cloud doodle"
+          className="pointer-events-auto hidden opacity-80 focus:outline-none lg:block lg:absolute lg:left-8 lg:top-1/2"
         >
           <DoodleCloud className="h-11 w-16 drop-shadow-[0_4px_0_rgba(15,23,42,0.15)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Paper Plane: Flies around the screen for 5.5s then returns */}
-        <motion.button
-          type="button"
-          onClick={() => triggerAnim('plane', 5600)}
-          whileHover={{ scale: 1.15 }}
-          whileTap={{ scale: 0.9 }}
-          animate={
-            activeAnim.plane
-              ? {
-                x: [0, -240, -520, -340, -80, -260, 0],
-                y: [0, -70, 90, 260, 140, -40, 0],
-                rotate: [0, -35, 12, 48, -25, 15, 0],
-                scale: [1, 1.2, 1.1, 1.25, 1.1, 1.05, 1],
-              }
-              : { y: [0, 12, 0], rotate: [10, 4, 10] }
-          }
-          transition={
-            activeAnim.plane
-              ? { duration: 5.5, ease: 'easeInOut' }
-              : { repeat: Infinity, duration: 6, ease: 'easeInOut' }
-          }
+        <ThrowableDoodle
+          onTrigger={() => triggerAnim('plane', 5600)}
+          active={Boolean(activeAnim.plane)}
+          activeAnimate={{
+            x: [0, -240, -520, -340, -80, -260, 0],
+            y: [0, -70, 90, 260, 140, -40, 0],
+            rotate: [0, -35, 12, 48, -25, 15, 0],
+            scale: [1, 1.2, 1.1, 1.25, 1.1, 1.05, 1],
+          }}
+          activeTransition={{ duration: 5.5, ease: 'easeInOut' }}
+          idleAnimate={{ y: [0, 12, 0], rotate: [10, 4, 10] }}
+          idleTransition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
           title="Click Paper Plane to fly around!"
-          aria-label="Fly paper airplane doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-85 focus:outline-none lg:block lg:absolute lg:right-8 lg:top-32"
+          ariaLabel="Fly paper airplane doodle"
+          className="pointer-events-auto hidden opacity-85 focus:outline-none lg:block lg:absolute lg:right-8 lg:top-32"
         >
           <StickerPlane className="h-14 w-14 drop-shadow-[0_4px_0_rgba(15,23,42,0.18)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Heart: Triggers 4-second Heart Rain */}
-        <motion.button
-          type="button"
-          onClick={() => {
+        <ThrowableDoodle
+          onTrigger={() => {
             triggerAnim('heart', 3800)
             spawnShower('hearts', 22, 4000)
           }}
-          whileHover={{ scale: 1.18 }}
-          whileTap={{ scale: 0.9 }}
-          animate={
-            activeAnim.heart
-              ? { scale: [1, 1.3, 1.05, 1.25, 1], rotate: [-12, 12, -10, 10, 0] }
-              : { y: [0, -9, 0], rotate: [-6, 6, -6] }
-          }
-          transition={
-            activeAnim.heart
-              ? { duration: 1, repeat: 3 }
-              : { repeat: Infinity, duration: 5.5, ease: 'easeInOut' }
-          }
+          active={Boolean(activeAnim.heart)}
+          activeAnimate={{ scale: [1, 1.3, 1.05, 1.25, 1], rotate: [-12, 12, -10, 10, 0] }}
+          activeTransition={{ duration: 1, repeat: 3 }}
+          idleAnimate={{ y: [0, -9, 0], rotate: [-6, 6, -6] }}
+          idleTransition={{ repeat: Infinity, duration: 5.5, ease: 'easeInOut' }}
           title="Click Heart for heart rain!"
-          aria-label="Heart rain doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-85 focus:outline-none lg:block lg:absolute lg:right-10 lg:top-1/2"
+          ariaLabel="Heart rain doodle"
+          className="pointer-events-auto hidden opacity-85 focus:outline-none lg:block lg:absolute lg:right-10 lg:top-1/2"
         >
           <DoodleHeart className="h-12 w-12 drop-shadow-[0_4px_0_rgba(15,23,42,0.15)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Cassette: Rising music notes */}
-        <motion.button
-          type="button"
-          onClick={() => {
+        <ThrowableDoodle
+          onTrigger={() => {
             triggerAnim('cassette', 3800)
             spawnShower('notes', 16, 4000)
           }}
-          whileHover={{ scale: 1.15 }}
-          whileTap={{ scale: 0.9 }}
-          animate={
-            activeAnim.cassette
-              ? { rotate: [-12, 12, -12, 12, 0], y: [0, -14, 0, -14, 0] }
-              : { y: [0, -8, 0], rotate: [6, 14, 6] }
-          }
-          transition={
-            activeAnim.cassette
-              ? { duration: 0.9, repeat: 3 }
-              : { repeat: Infinity, duration: 5.8, ease: 'easeInOut' }
-          }
+          active={Boolean(activeAnim.cassette)}
+          activeAnimate={{ rotate: [-12, 12, -12, 12, 0], y: [0, -14, 0, -14, 0] }}
+          activeTransition={{ duration: 0.9, repeat: 3 }}
+          idleAnimate={{ y: [0, -8, 0], rotate: [6, 14, 6] }}
+          idleTransition={{ repeat: Infinity, duration: 5.8, ease: 'easeInOut' }}
           title="Click Cassette for floating music notes!"
-          aria-label="Play music cassette doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-85 focus:outline-none lg:block lg:absolute lg:bottom-12 lg:left-8"
+          ariaLabel="Play music cassette doodle"
+          className="pointer-events-auto hidden opacity-85 focus:outline-none lg:block lg:absolute lg:bottom-12 lg:left-8"
         >
           <StickerCassette className="h-14 w-14 drop-shadow-[0_4px_0_rgba(15,23,42,0.18)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Coffee Mug: Cozy steam bubbles */}
-        <motion.button
-          type="button"
-          onClick={() => {
+        <ThrowableDoodle
+          onTrigger={() => {
             triggerAnim('coffee', 3500)
             spawnShower('steam', 14, 3800)
           }}
-          whileHover={{ scale: 1.15 }}
-          whileTap={{ scale: 0.9 }}
-          animate={
-            activeAnim.coffee
-              ? { rotate: [-15, 15, -10, 10, 0], scale: [1, 1.2, 1] }
-              : { y: [0, 7, 0], rotate: [-12, -4, -12] }
-          }
-          transition={
-            activeAnim.coffee
-              ? { duration: 1, repeat: 2 }
-              : { repeat: Infinity, duration: 5.1, ease: 'easeInOut' }
-          }
+          active={Boolean(activeAnim.coffee)}
+          activeAnimate={{ rotate: [-15, 15, -10, 10, 0], scale: [1, 1.2, 1] }}
+          activeTransition={{ duration: 1, repeat: 2 }}
+          idleAnimate={{ y: [0, 7, 0], rotate: [-12, -4, -12] }}
+          idleTransition={{ repeat: Infinity, duration: 5.1, ease: 'easeInOut' }}
           title="Click Mug for cozy bubbles!"
-          aria-label="Coffee mug doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-80 focus:outline-none 2xl:block 2xl:absolute 2xl:bottom-24 2xl:left-28"
+          ariaLabel="Coffee mug doodle"
+          className="pointer-events-auto hidden opacity-80 focus:outline-none 2xl:block 2xl:absolute 2xl:bottom-24 2xl:left-28"
         >
           <DoodleCoffee className="h-11 w-11 drop-shadow-[0_4px_0_rgba(15,23,42,0.15)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Star: Spin + Starlight shower */}
-        <motion.button
-          type="button"
-          onClick={() => {
+        <ThrowableDoodle
+          onTrigger={() => {
             triggerAnim('star', 3800)
             spawnShower('stars', 22, 4000)
           }}
-          whileHover={{ scale: 1.18, rotate: 20 }}
-          whileTap={{ scale: 0.9 }}
-          animate={
-            activeAnim.star
-              ? { rotate: [0, 360, 720], scale: [1, 1.35, 1] }
-              : { y: [0, 9, 0], rotate: [-10, -4, -10] }
-          }
-          transition={
-            activeAnim.star
-              ? { duration: 3.4, ease: 'easeInOut' }
-              : { repeat: Infinity, duration: 4.8, ease: 'easeInOut' }
-          }
+          active={Boolean(activeAnim.star)}
+          activeAnimate={{ rotate: [0, 360, 720], scale: [1, 1.35, 1] }}
+          activeTransition={{ duration: 3.4, ease: 'easeInOut' }}
+          idleAnimate={{ y: [0, 9, 0], rotate: [-10, -4, -10] }}
+          idleTransition={{ repeat: Infinity, duration: 4.8, ease: 'easeInOut' }}
           title="Click Star for a star shower!"
-          aria-label="Star shower doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-85 focus:outline-none lg:block lg:absolute lg:bottom-12 lg:right-10"
+          ariaLabel="Star shower doodle"
+          className="pointer-events-auto hidden opacity-85 focus:outline-none lg:block lg:absolute lg:bottom-12 lg:right-10"
         >
           <StickerStar className="h-12 w-12 drop-shadow-[0_4px_0_rgba(15,23,42,0.18)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Music Note: Dance & notes */}
-        <motion.button
-          type="button"
-          onClick={() => {
+        <ThrowableDoodle
+          onTrigger={() => {
             triggerAnim('note', 3800)
             spawnShower('notes', 16, 4000)
           }}
-          whileHover={{ scale: 1.18 }}
-          whileTap={{ scale: 0.9 }}
-          animate={
-            activeAnim.note
-              ? { y: [0, -18, 0, -18, 0], rotate: [-15, 15, -15, 15, 0] }
-              : { y: [0, -7, 0], rotate: [8, 16, 8] }
-          }
-          transition={
-            activeAnim.note
-              ? { duration: 1.2, repeat: 2 }
-              : { repeat: Infinity, duration: 4.4, ease: 'easeInOut' }
-          }
+          active={Boolean(activeAnim.note)}
+          activeAnimate={{ y: [0, -18, 0, -18, 0], rotate: [-15, 15, -15, 15, 0] }}
+          activeTransition={{ duration: 1.2, repeat: 2 }}
+          idleAnimate={{ y: [0, -7, 0], rotate: [8, 16, 8] }}
+          idleTransition={{ repeat: Infinity, duration: 4.4, ease: 'easeInOut' }}
           title="Click Note for dancing music notes!"
-          aria-label="Music note doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-80 focus:outline-none 2xl:block 2xl:absolute 2xl:bottom-24 2xl:right-28"
+          ariaLabel="Music note doodle"
+          className="pointer-events-auto hidden opacity-80 focus:outline-none 2xl:block 2xl:absolute 2xl:bottom-24 2xl:right-28"
         >
           <DoodleMusicNote className="h-10 w-10 drop-shadow-[0_4px_0_rgba(15,23,42,0.15)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Film Strip: 3D flip + stars */}
-        <motion.button
-          type="button"
-          onClick={() => {
+        <ThrowableDoodle
+          onTrigger={() => {
             triggerAnim('film', 3500)
             spawnShower('stars', 14, 3600)
           }}
-          whileHover={{ scale: 1.15 }}
-          whileTap={{ scale: 0.9 }}
-          animate={
-            activeAnim.film
-              ? { rotateY: [0, 360, 720], scale: [1, 1.25, 1] }
-              : { y: [0, -8, 0], rotate: [6, -6, 6] }
-          }
-          transition={
-            activeAnim.film
-              ? { duration: 3, ease: 'easeInOut' }
-              : { repeat: Infinity, duration: 5.9, ease: 'easeInOut' }
-          }
+          active={Boolean(activeAnim.film)}
+          activeAnimate={{ rotateY: [0, 360, 720], scale: [1, 1.25, 1] }}
+          activeTransition={{ duration: 3, ease: 'easeInOut' }}
+          idleAnimate={{ y: [0, -8, 0], rotate: [6, -6, 6] }}
+          idleTransition={{ repeat: Infinity, duration: 5.9, ease: 'easeInOut' }}
           title="Click Film Strip to roll!"
-          aria-label="Film strip doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-80 focus:outline-none 2xl:block 2xl:absolute 2xl:left-24 2xl:top-36"
+          ariaLabel="Film strip doodle"
+          className="pointer-events-auto hidden opacity-80 focus:outline-none 2xl:block 2xl:absolute 2xl:left-24 2xl:top-36"
         >
           <DoodleFilmStrip className="h-10 w-10 drop-shadow-[0_4px_0_rgba(15,23,42,0.12)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Capsule: Shake & confetti */}
-        <motion.button
-          type="button"
-          onClick={() => {
+        <ThrowableDoodle
+          onTrigger={() => {
             triggerAnim('capsule', 3500)
             spawnShower('hearts', 12, 3600)
           }}
-          whileHover={{ scale: 1.15 }}
-          whileTap={{ scale: 0.9 }}
-          animate={
-            activeAnim.capsule
-              ? { x: [0, -10, 10, -8, 8, 0], rotate: [-12, 12, -10, 10, 0] }
-              : { y: [0, 10, 0], rotate: [-10, 0, -10] }
-          }
-          transition={
-            activeAnim.capsule
-              ? { duration: 0.9, repeat: 3 }
-              : { repeat: Infinity, duration: 6.2, ease: 'easeInOut' }
-          }
+          active={Boolean(activeAnim.capsule)}
+          activeAnimate={{ x: [0, -10, 10, -8, 8, 0], rotate: [-12, 12, -10, 10, 0] }}
+          activeTransition={{ duration: 0.9, repeat: 3 }}
+          idleAnimate={{ y: [0, 10, 0], rotate: [-10, 0, -10] }}
+          idleTransition={{ repeat: Infinity, duration: 6.2, ease: 'easeInOut' }}
           title="Click Capsule for a surprise!"
-          aria-label="Time capsule doodle"
-          className="pointer-events-auto hidden cursor-pointer opacity-80 focus:outline-none 2xl:block 2xl:absolute 2xl:right-24 2xl:top-36"
+          ariaLabel="Time capsule doodle"
+          className="pointer-events-auto hidden opacity-80 focus:outline-none 2xl:block 2xl:absolute 2xl:right-24 2xl:top-36"
         >
           <StickerCapsule locked={false} className="h-11 w-11 drop-shadow-[0_4px_0_rgba(15,23,42,0.14)]" />
-        </motion.button>
+        </ThrowableDoodle>
 
         {/* Mobile & Tablet compact bottom doodle dock (<1024px) */}
         <div className="dm-chip pointer-events-auto fixed bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-slate-900 bg-white/90 px-3 py-1.5 shadow-[0_4px_0_#0f172a] backdrop-blur-md lg:hidden">
