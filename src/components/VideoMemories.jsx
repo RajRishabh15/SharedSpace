@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { addSubItem, deleteSubItem, isSafeHttpUrl, subscribeSubcollection } from '../store'
+import { addSubItem, deleteSubItem, isSafeHttpUrl, normalizeHttpUrl, subscribeSubcollection } from '../store'
 import { DoodleFilmStrip } from './CartoonDoodles'
 
 function extractYouTubeId(rawUrl) {
@@ -25,21 +25,26 @@ export default function VideoMemories({ roomId, user, canEdit }) {
   const [url, setUrl] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+  const [error, setError] = useState('')
 
   useEffect(() => subscribeSubcollection(roomId, 'videos', user, setVideos, 'date'), [roomId, user])
 
   const saveVideo = async e => {
     e.preventDefault()
-    if (!canEdit || !url.trim() || busy) return
-    if (!isSafeHttpUrl(url)) {
-      alert('Please enter a valid http:// or https:// video link.')
+    if (!canEdit || busy) return
+    const normalizedUrl = normalizeHttpUrl(url)
+    if (!normalizedUrl || !isSafeHttpUrl(normalizedUrl)) {
+      setError('Please enter a valid http:// or https:// video link.')
       return
     }
     setBusy(true)
+    setStatus('')
+    setError('')
     try {
       await addSubItem(roomId, 'videos', user, {
         title: title.trim() || 'Saved Video Memory',
-        url: url.trim(),
+        url: normalizedUrl,
         note: note.trim(),
         author: user.displayName || user.email,
         date: new Date().toLocaleDateString('en-CA'),
@@ -47,8 +52,9 @@ export default function VideoMemories({ roomId, user, canEdit }) {
       setTitle('')
       setUrl('')
       setNote('')
+      setStatus('Video memory added!')
     } catch (err) {
-      alert(err?.message || 'Unable to save video.')
+      setError(err?.message || 'Unable to save video.')
     } finally {
       setBusy(false)
     }
@@ -57,14 +63,26 @@ export default function VideoMemories({ roomId, user, canEdit }) {
   return (
     <div className="space-y-6">
       {canEdit && (
-        <form onSubmit={saveVideo} className="glass-surface space-y-3">
+        <form onSubmit={saveVideo} className="glass-surface space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <DoodleFilmStrip className="h-7 w-7" />
-              <h2 className="dm-heading text-sm font-bold text-neutral-900">Add a YouTube Memory</h2>
+              <h2 className="dm-heading font-cartoon text-base font-bold text-neutral-900">Add a YouTube Memory</h2>
             </div>
-            <span className="dm-muted font-mono text-[11px] uppercase tracking-wider text-neutral-400">Video Collection</span>
+            <span className="glass-pill dm-chip bg-emerald-50 text-[11px] text-slate-700">Video Collection</span>
           </div>
+
+          {status && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-emerald-100 px-3.5 py-2 text-xs font-bold text-slate-900">
+              {status}
+            </div>
+          )}
+          {error && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-pink-100 px-3.5 py-2 text-xs font-bold text-slate-900">
+              {error}
+            </div>
+          )}
+
           <div className="grid gap-2.5 sm:grid-cols-2">
             <input
               className="input"
@@ -73,7 +91,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
               onChange={e => setTitle(e.target.value)}
             />
             <input
-              type="url"
+              type="text"
               required
               className="input"
               placeholder="https://www.youtube.com/watch?v=..."
@@ -88,7 +106,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
               value={note}
               onChange={e => setNote(e.target.value)}
             />
-            <button className="btn whitespace-nowrap px-6" disabled={busy}>
+            <button className="btn whitespace-nowrap px-6" disabled={busy || !url.trim()}>
               {busy ? 'Adding…' : 'Add Video'}
             </button>
           </div>
@@ -96,8 +114,8 @@ export default function VideoMemories({ roomId, user, canEdit }) {
       )}
 
       {videos.length === 0 ? (
-        <div className="glass-surface dm-muted py-14 text-center text-sm text-neutral-500">
-          No video memories saved yet.
+        <div className="glass-surface dm-muted py-14 text-center text-sm font-semibold text-neutral-500">
+          No video memories saved yet. Add a YouTube link above!
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -107,7 +125,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
               <div key={v.id} className="glass-surface space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="dm-heading font-serif text-lg font-medium text-neutral-950">{v.title}</h3>
+                    <h3 className="dm-heading font-cartoon text-lg font-bold text-neutral-950">{v.title}</h3>
                     <p className="dm-muted mt-0.5 font-mono text-xs text-neutral-400">
                       {v.date} · {v.author}
                     </p>
@@ -116,7 +134,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'videos', v.id, user)}
-                      className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
+                      className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                     >
                       Delete
                     </button>
@@ -143,7 +161,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                     Open Video Link ↗
                   </a>
                 ) : null}
-                {v.note && <p className="dm-body text-sm leading-relaxed text-neutral-600">{v.note}</p>}
+                {v.note && <p className="dm-body text-sm font-medium leading-relaxed text-neutral-600">{v.note}</p>}
               </div>
             )
           })}

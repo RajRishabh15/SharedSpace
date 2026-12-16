@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { addSubItem, deleteSubItem, isSafeHttpUrl, subscribeSubcollection } from '../store'
-import { StickerCassette, DoodleMusicNote } from './CartoonDoodles'
+import { addSubItem, deleteSubItem, isSafeHttpUrl, normalizeHttpUrl, subscribeSubcollection } from '../store'
+import { DoodleMusicNote, StickerCassette } from './CartoonDoodles'
 
 function getSpotifyEmbedUrl(rawUrl) {
   try {
@@ -30,22 +30,27 @@ export default function MusicMemories({ roomId, user, canEdit }) {
   const [url, setUrl] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+  const [error, setError] = useState('')
 
   useEffect(() => subscribeSubcollection(roomId, 'music', user, setSongs, 'date'), [roomId, user])
 
   const saveSong = async e => {
     e.preventDefault()
-    if (!canEdit || !url.trim() || busy) return
-    if (!isSafeHttpUrl(url)) {
-      alert('Please enter a valid http:// or https:// music link.')
+    if (!canEdit || busy) return
+    const normalizedUrl = normalizeHttpUrl(url)
+    if (!normalizedUrl || !isSafeHttpUrl(normalizedUrl)) {
+      setError('Please enter a valid http:// or https:// music link.')
       return
     }
     setBusy(true)
+    setStatus('')
+    setError('')
     try {
       await addSubItem(roomId, 'music', user, {
         title: title.trim() || 'Shared Track',
-        url: url.trim(),
-        platform: detectPlatform(url),
+        url: normalizedUrl,
+        platform: detectPlatform(normalizedUrl),
         note: note.trim(),
         author: user.displayName || user.email,
         date: new Date().toLocaleDateString('en-CA'),
@@ -53,8 +58,9 @@ export default function MusicMemories({ roomId, user, canEdit }) {
       setTitle('')
       setUrl('')
       setNote('')
+      setStatus('Song memory saved!')
     } catch (err) {
-      alert(err?.message || 'Unable to save song.')
+      setError(err?.message || 'Unable to save song.')
     } finally {
       setBusy(false)
     }
@@ -63,14 +69,26 @@ export default function MusicMemories({ roomId, user, canEdit }) {
   return (
     <div className="space-y-6">
       {canEdit && (
-        <form onSubmit={saveSong} className="glass-surface space-y-3">
+        <form onSubmit={saveSong} className="glass-surface space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <DoodleMusicNote className="h-6 w-6" />
-              <h2 className="dm-heading text-sm font-bold text-neutral-900">Save a Song Memory</h2>
+              <h2 className="dm-heading font-cartoon text-base font-bold text-neutral-900">Save a Song Memory</h2>
             </div>
-            <span className="dm-muted font-mono text-[11px] uppercase tracking-wider text-neutral-400">Spotify · Apple · YT Music</span>
+            <span className="glass-pill dm-chip bg-pink-50 text-[11px] text-slate-700">Spotify · Apple · YT Music</span>
           </div>
+
+          {status && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-emerald-100 px-3.5 py-2 text-xs font-bold text-slate-900">
+              {status}
+            </div>
+          )}
+          {error && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-pink-100 px-3.5 py-2 text-xs font-bold text-slate-900">
+              {error}
+            </div>
+          )}
+
           <div className="grid gap-2.5 sm:grid-cols-2">
             <input
               className="input"
@@ -79,7 +97,7 @@ export default function MusicMemories({ roomId, user, canEdit }) {
               onChange={e => setTitle(e.target.value)}
             />
             <input
-              type="url"
+              type="text"
               required
               className="input"
               placeholder="https://open.spotify.com/track/..."
@@ -94,7 +112,7 @@ export default function MusicMemories({ roomId, user, canEdit }) {
               value={note}
               onChange={e => setNote(e.target.value)}
             />
-            <button className="btn whitespace-nowrap px-6" disabled={busy}>
+            <button className="btn whitespace-nowrap px-6" disabled={busy || !url.trim()}>
               {busy ? 'Saving…' : 'Save Song'}
             </button>
           </div>
@@ -102,8 +120,8 @@ export default function MusicMemories({ roomId, user, canEdit }) {
       )}
 
       {songs.length === 0 ? (
-        <div className="glass-surface dm-muted py-14 text-center text-sm text-neutral-500">
-          No music memories yet.
+        <div className="glass-surface dm-muted py-14 text-center text-sm font-semibold text-neutral-500">
+          No music memories yet. Save your first soundtrack link above!
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -124,7 +142,7 @@ export default function MusicMemories({ roomId, user, canEdit }) {
                       <button
                         type="button"
                         onClick={() => deleteSubItem(roomId, 'music', song.id, user)}
-                        className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
+                        className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                       >
                         Delete
                       </button>

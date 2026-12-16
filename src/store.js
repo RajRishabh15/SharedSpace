@@ -95,6 +95,14 @@ export const DEFAULT_PREFS = {
 const PREFS_KEY_PREFIX = 'memory_rooms_prefs_'
 const PREFS_EVENT = 'memory-rooms-prefs-change'
 
+export function normalizeHttpUrl(raw) {
+  if (!raw || typeof raw !== 'string') return ''
+  const trimmed = raw.trim()
+  if (!trimmed) return ''
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  return `https://${trimmed}`
+}
+
 export function isSafeHttpUrl(raw) {
   if (!raw || typeof raw !== 'string') return false
   try {
@@ -310,6 +318,28 @@ export async function deleteSubItem(roomId, subName, docId, _user) {
   await deleteDoc(doc(db, 'rooms', roomId, subName, docId))
 }
 
+function compressImageToDataUrl(file, maxDim = 900, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const img = new Image()
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(img.width * scale))
+        canvas.height = Math.max(1, Math.round(img.height * scale))
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL('image/jpeg', quality))
+      }
+      img.onerror = () => reject(new Error('Could not process image file.'))
+      img.src = String(reader.result)
+    }
+    reader.onerror = () => reject(new Error('Failed to read image file.'))
+    reader.readAsDataURL(file)
+  })
+}
+
 export async function uploadRoomImage(roomId, _user, file) {
   if (!file) return ''
   if (!file.type?.startsWith('image/')) {
@@ -318,8 +348,17 @@ export async function uploadRoomImage(roomId, _user, file) {
   if (file.size >= 5 * 1024 * 1024) {
     throw new Error('Image must be smaller than 5 MB.')
   }
-  if (!storage) throw new Error('Firebase Storage is not configured.')
-  const r = ref(storage, `rooms/${roomId}/${crypto.randomUUID()}`)
-  await uploadBytes(r, file)
-  return getDownloadURL(r)
+  if (storage) {
+    try {
+      const r = ref(storage, `rooms/${roomId}/${crypto.randomUUID()}`)
+      const uploadPromise = uploadBytes(r, file).then(() => getDownloadURL(r))
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Storage upload timed out')), 7000)
+      )
+      return await Promise.race([uploadPromise, timeoutPromise])
+    } catch {
+      // Fall back to compressed data URL when Firebase Storage is disabled or blocked on Spark plan
+    }
+  }
+  return compressImageToDataUrl(file, 900, 0.76)
 }

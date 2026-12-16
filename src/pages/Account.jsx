@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { sendPasswordResetEmail, signOut, updateProfile } from 'firebase/auth'
 import { motion } from 'framer-motion'
 import { auth } from '../firebase'
-import { APP_THEMES, AVATAR_OPTIONS, isSafeAvatarSrc, saveUserPrefs } from '../store'
+import { APP_THEMES, AVATAR_OPTIONS, isSafeAvatarSrc, normalizeHttpUrl, saveUserPrefs } from '../store'
 import { AvatarBadge, DoodleSparkles, DoodleSquiggle } from '../components/CartoonDoodles'
 
 const MOOD_PRESETS = [
@@ -47,21 +47,33 @@ export default function Account({ user, prefs, onUserUpdated }) {
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    setBio(prefs.bio || '')
+    setMood(prefs.mood || MOOD_PRESETS[0])
+    setAvatarId(prefs.avatarId || 'slime-mint')
+    setCustomPhotoUrl(prefs.customPhotoUrl || '')
+  }, [prefs.bio, prefs.mood, prefs.avatarId, prefs.customPhotoUrl])
+
   const handleSaveProfile = async e => {
     e.preventDefault()
+    if (saving) return
     setSaving(true)
     setStatus('')
     setError('')
     try {
-      const trimmedPhoto = customPhotoUrl.trim()
+      const rawPhoto = customPhotoUrl.trim()
+      const trimmedPhoto = rawPhoto && !rawPhoto.startsWith('data:') ? normalizeHttpUrl(rawPhoto) : rawPhoto
       if (trimmedPhoto && !isSafeAvatarSrc(trimmedPhoto)) {
         setError('Please enter a valid http:// or https:// image URL.')
-        setSaving(false)
         return
       }
       if (auth?.currentUser && displayName.trim()) {
         await updateProfile(auth.currentUser, { displayName: displayName.trim() })
-        await auth.currentUser.reload()
+        try {
+          await auth.currentUser.reload()
+        } catch {
+          // ignore reload failure if profile already updated locally
+        }
         onUserUpdated?.()
       }
       await saveUserPrefs(user.uid, {
@@ -70,6 +82,7 @@ export default function Account({ user, prefs, onUserUpdated }) {
         avatarId,
         customPhotoUrl: trimmedPhoto,
       })
+      setCustomPhotoUrl(trimmedPhoto)
       setStatus('Profile saved!')
     } catch (err) {
       setError(err?.message || 'Unable to save profile.')
@@ -211,7 +224,7 @@ export default function Account({ user, prefs, onUserUpdated }) {
               )}
             </div>
             <input
-              type="url"
+              type="text"
               className="input text-xs"
               placeholder="Or paste an image URL (https://...)"
               value={customPhotoUrl.startsWith('data:') ? '' : customPhotoUrl}

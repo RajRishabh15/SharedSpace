@@ -3,6 +3,11 @@ import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
 import { DoodleCloud, DoodleSquiggle } from './CartoonDoodles'
 
 const PALETTE = ['#38bdf8', '#34d399', '#8b5cf6', '#f472b6', '#0284c7', '#1e293b']
+const BRUSH_SIZES = [
+  { label: 'Fine', value: 2 },
+  { label: 'Medium', value: 4 },
+  { label: 'Bold', value: 8 },
+]
 const NOTE_COLORS = [
   'border-2 border-slate-900 bg-sky-100 text-slate-900 shadow-[0_3px_0_#0f172a]',
   'border-2 border-slate-900 bg-emerald-100 text-slate-900 shadow-[0_3px_0_#0f172a]',
@@ -19,6 +24,9 @@ export default function Whiteboard({ roomId, user, canEdit }) {
   const [size, setSize] = useState(4)
   const [noteText, setNoteText] = useState('')
   const [noteColor, setNoteColor] = useState(NOTE_COLORS[0])
+  const [savingNote, setSavingNote] = useState(false)
+  const [boardStatus, setBoardStatus] = useState('')
+  const [boardError, setBoardError] = useState('')
 
   useEffect(() => {
     const unsubStrokes = subscribeSubcollection(roomId, 'strokes', user, setStrokes)
@@ -75,10 +83,14 @@ export default function Whiteboard({ roomId, user, canEdit }) {
     const pts = points.current
     points.current = null
     if (pts.length >= 2) {
+      setBoardError('')
+      setBoardStatus('Saving stroke…')
       try {
         await addSubItem(roomId, 'strokes', user, { color, size, points: pts })
+        setBoardStatus('Synced')
       } catch (err) {
-        alert(err?.message || 'Unable to save drawing stroke.')
+        setBoardStatus('')
+        setBoardError(err?.message || 'Unable to save drawing stroke.')
       }
     }
   }
@@ -87,26 +99,30 @@ export default function Whiteboard({ roomId, user, canEdit }) {
     if (!canEdit) return
     const last = strokes[strokes.length - 1]
     if (last) {
+      setBoardError('')
       try {
         await deleteSubItem(roomId, 'strokes', last.id, user)
       } catch (err) {
-        alert(err?.message || 'Unable to undo stroke.')
+        setBoardError(err?.message || 'Unable to undo stroke.')
       }
     }
   }
 
   const clearBoard = async () => {
-    if (!canEdit) return
+    if (!canEdit || strokes.length === 0) return
+    setBoardError('')
     try {
       await Promise.all(strokes.map(s => deleteSubItem(roomId, 'strokes', s.id, user)))
     } catch (err) {
-      alert(err?.message || 'Unable to clear board.')
+      setBoardError(err?.message || 'Unable to clear board.')
     }
   }
 
   const addNote = async e => {
     e.preventDefault()
-    if (!canEdit || !noteText.trim()) return
+    if (!canEdit || !noteText.trim() || savingNote) return
+    setSavingNote(true)
+    setBoardError('')
     try {
       await addSubItem(roomId, 'notes', user, {
         text: noteText.trim(),
@@ -116,7 +132,9 @@ export default function Whiteboard({ roomId, user, canEdit }) {
       })
       setNoteText('')
     } catch (err) {
-      alert(err?.message || 'Unable to pin note.')
+      setBoardError(err?.message || 'Unable to pin note.')
+    } finally {
+      setSavingNote(false)
     }
   }
 
@@ -130,41 +148,59 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                 key={c}
                 type="button"
                 onClick={() => setColor(c)}
-                className={`h-7 w-7 rounded-full border-2 transition ${color === c ? 'scale-110 border-neutral-900 shadow-sm' : 'border-white shadow'
-                  }`}
+                className={`h-7 w-7 rounded-full border-2 transition ${
+                  color === c ? 'scale-110 border-slate-900 ring-2 ring-violet-300' : 'border-white shadow'
+                }`}
                 style={{ backgroundColor: c }}
                 aria-label={`Select color ${c}`}
               />
             ))}
-            <select
-              className="input ml-1 w-32 py-1.5 text-xs"
-              value={size}
-              onChange={e => setSize(Number(e.target.value))}
-              aria-label="Brush size"
-            >
-              <option value={2}>Fine (2px)</option>
-              <option value={4}>Medium (4px)</option>
-              <option value={8}>Bold (8px)</option>
-            </select>
-          </div>
-          {canEdit && (
-            <div className="flex gap-2">
-              <button type="button" onClick={undoStroke} className="btn-secondary px-4 py-1.5 text-xs">
-                Undo
-              </button>
-              <button type="button" onClick={clearBoard} className="btn-secondary px-4 py-1.5 text-xs text-pink-600">
-                Clear
-              </button>
+            <div className="dm-chip ml-1 flex items-center gap-1 rounded-full border-2 border-slate-900 bg-white p-0.5">
+              {BRUSH_SIZES.map(b => (
+                <button
+                  key={b.value}
+                  type="button"
+                  onClick={() => setSize(b.value)}
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
+                    size === b.value ? 'dm-chip-active bg-violet-200 text-slate-950' : 'dm-body text-slate-600'
+                  }`}
+                >
+                  {b.label}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {boardStatus && (
+              <span className="dm-muted font-mono text-[11px] font-bold text-slate-500">{boardStatus}</span>
+            )}
+            {canEdit && (
+              <div className="flex gap-2">
+                <button type="button" onClick={undoStroke} className="btn-secondary px-4 py-1.5 text-xs">
+                  Undo
+                </button>
+                <button type="button" onClick={clearBoard} className="btn-secondary px-4 py-1.5 text-xs text-pink-600">
+                  Clear
+                </button>
+              </div>
+            )}
+          </div>
         </div>
+
+        {boardError && (
+          <div className="rounded-2xl border-2 border-slate-900 bg-pink-100 px-3.5 py-2 text-xs font-bold text-slate-900">
+            {boardError}
+          </div>
+        )}
 
         <canvas
           ref={canvasRef}
           width="800"
           height="460"
-          className={`dm-border-soft w-full touch-none rounded-2xl border-2 border-slate-900 bg-white shadow-[0_4px_0_#0f172a] ${canEdit ? 'cursor-crosshair' : 'cursor-default'
-            }`}
+          className={`dm-border-soft w-full touch-none rounded-2xl border-2 border-slate-900 bg-white shadow-[0_4px_0_#0f172a] ${
+            canEdit ? 'cursor-crosshair' : 'cursor-default'
+          }`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -177,11 +213,11 @@ export default function Whiteboard({ roomId, user, canEdit }) {
           <div className="flex items-center gap-2">
             <DoodleCloud className="h-7 w-10" />
             <div>
-              <h3 className="dm-heading text-sm font-bold text-neutral-900">Sticky Notes</h3>
+              <h3 className="dm-heading font-cartoon text-base font-bold text-neutral-900">Sticky Notes</h3>
               <DoodleSquiggle className="h-2.5 w-20" />
             </div>
           </div>
-          <span className="dm-muted font-mono text-xs text-neutral-400">{notes.length} note(s)</span>
+          <span className="glass-pill dm-chip bg-white text-xs text-neutral-600">{notes.length} note(s)</span>
         </div>
 
         {canEdit && (
@@ -198,34 +234,38 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                   key={nc}
                   type="button"
                   onClick={() => setNoteColor(nc)}
-                  className={`h-7 w-7 rounded-full border transition ${nc} ${noteColor === nc ? 'ring-2 ring-violet-500' : 'opacity-80 hover:opacity-100'
-                    }`}
+                  className={`h-7 w-7 rounded-full border transition ${nc} ${
+                    noteColor === nc ? 'ring-2 ring-violet-500' : 'opacity-80 hover:opacity-100'
+                  }`}
                   aria-label="Choose sticky note color"
                 />
               ))}
-              <button className="btn flex-1 whitespace-nowrap px-5 sm:flex-none">Pin Note</button>
+              <button className="btn flex-1 whitespace-nowrap px-5 sm:flex-none" disabled={savingNote || !noteText.trim()}>
+                {savingNote ? 'Pinning…' : 'Pin Note'}
+              </button>
             </div>
           </form>
         )}
 
         {notes.length === 0 ? (
-          <p className="dm-muted text-sm text-neutral-500">No sticky notes yet.</p>
+          <p className="dm-muted text-sm font-semibold text-neutral-500">No sticky notes yet.</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {notes.map(n => (
               <div
                 key={n.id}
-                className={`rounded-2xl border p-4 shadow-sm ${n.color && n.color.includes('bg-') ? n.color : NOTE_COLORS[0]
-                  }`}
+                className={`rounded-2xl border p-4 shadow-sm ${
+                  n.color && n.color.includes('bg-') ? n.color : NOTE_COLORS[0]
+                }`}
               >
-                <p className="whitespace-pre-wrap text-sm leading-relaxed">{n.text}</p>
-                <div className="mt-3 flex items-center justify-between text-xs opacity-70">
+                <p className="whitespace-pre-wrap text-sm font-semibold leading-relaxed">{n.text}</p>
+                <div className="mt-3 flex items-center justify-between text-xs opacity-75">
                   <span>{n.author}</span>
                   {canEdit && (
                     <button
                       type="button"
                       onClick={() => deleteSubItem(roomId, 'notes', n.id, user)}
-                      className="rounded-full border border-black/10 px-2.5 py-0.5 text-[11px] transition hover:border-pink-400 hover:text-pink-700"
+                      className="rounded-full border border-black/15 bg-white/70 px-2.5 py-0.5 text-[11px] font-bold transition hover:border-pink-400 hover:text-pink-700"
                     >
                       Remove
                     </button>
