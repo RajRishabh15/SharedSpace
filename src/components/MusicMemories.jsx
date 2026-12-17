@@ -124,60 +124,70 @@ export default function MusicMemories({ roomId, user, canEdit }) {
           No music memories yet. Save your first soundtrack link above!
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {songs.map(song => {
+        <div className="space-y-3.5">
+          {songs.map((song, idx) => {
             const embedUrl = getSpotifyEmbedUrl(song.url)
             return (
-              <div key={song.id} className="glass-surface flex flex-col justify-between gap-3.5">
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-3">
-                      <StickerCassette className="h-10 w-10 shrink-0" />
-                      <div>
-                        <span className="glass-pill dm-chip-pink bg-pink-200 text-slate-900">{song.platform}</span>
-                        <h3 className="dm-heading mt-2 font-cartoon text-lg font-bold text-slate-950">{song.title}</h3>
+              <div key={song.id} className="glass-surface flex flex-col gap-3.5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-center gap-3.5">
+                    <span className="dm-chip flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-gradient-to-br from-pink-200 to-violet-200 font-mono text-xs font-extrabold text-slate-900 shadow-[0_2px_0_#0f172a]">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <StickerCassette className="h-10 w-10 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="glass-pill dm-chip-pink bg-pink-200 py-0.5 text-[10px] text-slate-900">
+                          {song.platform}
+                        </span>
+                        <span className="dm-muted font-mono text-[11px] font-semibold text-slate-500">
+                          {song.date} · {song.author}
+                        </span>
                       </div>
+                      <h3 className="dm-heading mt-1 font-cartoon text-lg font-bold text-slate-950">{song.title}</h3>
                     </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {isSafeHttpUrl(song.url) && (
+                      <a
+                        href={song.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-secondary px-3.5 py-1 text-xs"
+                      >
+                        Play ↗
+                      </a>
+                    )}
                     {canEdit && (
                       <button
                         type="button"
                         onClick={() => deleteSubItem(roomId, 'music', song.id, user)}
-                        className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
+                        className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                       >
                         Delete
                       </button>
                     )}
                   </div>
-                  {song.note && (
-                    <p className="dm-card rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 text-sm italic text-neutral-700">
-                      &ldquo;{song.note}&rdquo;
-                    </p>
-                  )}
-                  {embedUrl && (
-                    <iframe
-                      title={song.title}
-                      src={embedUrl}
-                      width="100%"
-                      height="152"
-                      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                      loading="lazy"
-                      className="dm-border-soft rounded-2xl border border-neutral-200"
-                    />
-                  )}
                 </div>
-                <div className="dm-muted flex items-center justify-between text-xs text-neutral-500">
-                  <span>{song.author}</span>
-                  {isSafeHttpUrl(song.url) && (
-                    <a
-                      href={song.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn-secondary px-3.5 py-1 text-xs"
-                    >
-                      Open ↗
-                    </a>
-                  )}
-                </div>
+
+                {song.note && (
+                  <p className="dm-card rounded-2xl border border-sky-200/80 bg-sky-50/70 px-3.5 py-2.5 text-sm italic text-neutral-700">
+                    &ldquo;{song.note}&rdquo;
+                  </p>
+                )}
+
+                {embedUrl && (
+                  <iframe
+                    title={song.title}
+                    src={embedUrl}
+                    width="100%"
+                    height="152"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"
+                    className="dm-border-soft rounded-2xl border border-neutral-200"
+                  />
+                )}
               </div>
             )
           })}

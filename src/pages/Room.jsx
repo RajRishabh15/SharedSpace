@@ -20,6 +20,7 @@ import {
   StickerPlane,
   StickerStar,
 } from '../components/CartoonDoodles'
+import MemoriesWall from '../components/MemoriesWall'
 import Timeline from '../components/Timeline'
 import Whiteboard from '../components/Whiteboard'
 import MusicMemories from '../components/MusicMemories'
@@ -27,7 +28,8 @@ import VideoMemories from '../components/VideoMemories'
 import TimeCapsule from '../components/TimeCapsule'
 
 const TABS = [
-  { id: 'Timeline', label: 'Timeline', Icon: StickerCamera },
+  { id: 'Memories', label: 'Memories', Icon: StickerCamera },
+  { id: 'Timeline', label: 'Timeline', Icon: StickerStar },
   { id: 'Whiteboard', label: 'Whiteboard', Icon: StickerPlane },
   { id: 'Music', label: 'Music', Icon: DoodleMusicNote },
   { id: 'Videos', label: 'Videos', Icon: DoodleFilmStrip },
@@ -38,7 +40,7 @@ export default function Room({ user, isDark = false }) {
   const { id } = useParams()
   const navigate = useNavigate()
   const [room, setRoom] = useState(undefined)
-  const [tab, setTab] = useState('Timeline')
+  const [tab, setTab] = useState('Memories')
   const [showMembers, setShowMembers] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteRole, setInviteRole] = useState('member')
@@ -255,11 +257,10 @@ export default function Room({ user, isDark = false }) {
                 key={tabId}
                 type="button"
                 onClick={() => setTab(tabId)}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-all duration-150 sm:px-4 sm:text-sm ${
-                  active
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-all duration-150 sm:px-4 sm:text-sm ${active
                     ? 'dm-border-soft border-2 border-slate-900 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_2px_0_#0f172a]'
                     : 'dm-body border-2 border-transparent text-slate-600 hover:bg-sky-50 hover:text-slate-950'
-                }`}
+                  }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 <span>{label}</span>
@@ -275,6 +276,7 @@ export default function Room({ user, isDark = false }) {
         </div>
       )}
 
+      {tab === 'Memories' && <MemoriesWall roomId={id} user={user} canEdit={canEdit} />}
       {tab === 'Timeline' && <Timeline roomId={id} user={user} canEdit={canEdit} />}
       {tab === 'Whiteboard' && <Whiteboard roomId={id} user={user} canEdit={canEdit} />}
       {tab === 'Music' && <MusicMemories roomId={id} user={user} canEdit={canEdit} />}
