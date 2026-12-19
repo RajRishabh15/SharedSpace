@@ -8,7 +8,7 @@ import {
   signInWithPopup,
 } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from '../firebase'
-import { BETA_LOCK_LOGIN, startTesterSession } from '../store'
+import { BETA_LOCK_LOGIN } from '../store'
 import {
   CartoonBeachScene,
   DoodleCloud,
@@ -51,8 +51,7 @@ export default function Login() {
   const isLocked = BETA_LOCK_LOGIN && !ownerUnlocked
 
   const handleJoinTester = () => {
-    startTesterSession('Beta Tester')
-    navigate('/')
+    navigate('/tester')
   }
 
   const handleSubmit = async e => {

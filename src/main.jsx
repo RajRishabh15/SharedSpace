@@ -10,7 +10,6 @@ import {
   endTesterSession,
   readTesterSession,
   saveUserPrefs,
-  startTesterSession,
   subscribeTesterSession,
   subscribeUserPrefs,
 } from './store'
@@ -21,6 +20,7 @@ import './index.css'
 const Landing = lazy(() => import('./pages/Landing'))
 const Login = lazy(() => import('./pages/Login'))
 const Signup = lazy(() => import('./pages/Signup'))
+const Tester = lazy(() => import('./pages/Tester'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Room = lazy(() => import('./pages/Room'))
 const Account = lazy(() => import('./pages/Account'))
@@ -111,13 +111,9 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
               <Link to="/login" className="btn-secondary whitespace-nowrap px-4 py-1.5 text-xs">
                 Log in
               </Link>
-              <button
-                type="button"
-                onClick={() => startTesterSession('Beta Tester')}
-                className="btn whitespace-nowrap px-4 py-1.5 text-xs"
-              >
+              <Link to="/tester" className="btn whitespace-nowrap px-4 py-1.5 text-xs">
                 Join as a Tester
-              </button>
+              </Link>
             </div>
           )}
         </div>
@@ -165,13 +161,9 @@ function MobileBottomBar({ user, prefs, isDark, onToggleDark }) {
             >
               Log in
             </Link>
-            <button
-              type="button"
-              onClick={() => startTesterSession('Beta Tester')}
-              className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-xs"
-            >
+            <Link to="/tester" className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-center text-xs">
               Join as Tester
-            </button>
+            </Link>
           </>
         )}
 
@@ -301,6 +293,7 @@ function AppShell() {
                 <Route path="/" element={user ? <Dashboard user={user} prefs={prefs} /> : <Landing />} />
                 <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
                 <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
+                <Route path="/tester" element={user ? <Navigate to="/" replace /> : <Tester />} />
                 <Route path="/room/:id" element={user ? <Room user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
                 <Route path="/join/:roomId" element={user ? <JoinRoom user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
                 <Route

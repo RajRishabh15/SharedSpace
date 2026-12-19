@@ -915,3 +915,52 @@ export async function fetchMemoryRewind(rooms) {
   )
   return { onThisDay, recent: collected.slice(0, 6) }
 }
+
+const BETA_SUBMITTED_KEY = 'memory_rooms_beta_submitted'
+
+export function readSubmittedBetaTester() {
+  try {
+    const raw = localStorage.getItem(BETA_SUBMITTED_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+export async function submitBetaTesterRequest({ name, email, willingToTest, note = '' }) {
+  const cleanName = String(name || '').trim().slice(0, 120)
+  const cleanEmail = String(email || '').trim().toLowerCase().slice(0, 160)
+  if (!cleanName) throw new Error('Please enter your name.')
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Please enter a valid email address.')
+  }
+  if (!db) {
+    throw new Error('Database is not configured yet. Please try again later.')
+  }
+
+  const payload = {
+    name: cleanName,
+    email: cleanEmail,
+    willingToTest: Boolean(willingToTest),
+    note: String(note || '').trim().slice(0, 300),
+    createdAt: Timestamp.now(),
+  }
+
+  const timeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('Request timed out. Please check your connection and try again.')), 12000)
+  )
+  await Promise.race([addDoc(collection(db, 'betaTesters'), payload), timeout])
+
+  const saved = {
+    name: cleanName,
+    email: cleanEmail,
+    willingToTest: Boolean(willingToTest),
+    submittedAt: new Date().toISOString(),
+  }
+  try {
+    localStorage.setItem(BETA_SUBMITTED_KEY, JSON.stringify(saved))
+  } catch {
+    // ignore storage errors
+  }
+  return saved
+}
