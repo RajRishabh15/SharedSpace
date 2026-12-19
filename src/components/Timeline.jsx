@@ -42,6 +42,24 @@ export default function Timeline({ roomId, user }) {
     return photoItems.filter(m => (m.date || '').startsWith(selectedYear))
   }, [photoItems, selectedYear])
 
+  const activeIdx = activeItem ? filteredItems.findIndex(i => i.id === activeItem.id) : -1
+  const stepLightbox = dir => {
+    if (activeIdx < 0 || filteredItems.length === 0) return
+    const nextIdx = (activeIdx + dir + filteredItems.length) % filteredItems.length
+    setActiveItem(filteredItems[nextIdx])
+  }
+
+  useEffect(() => {
+    if (!activeItem) return
+    const onKey = e => {
+      if (e.key === 'Escape') setActiveItem(null)
+      else if (e.key === 'ArrowRight') stepLightbox(1)
+      else if (e.key === 'ArrowLeft') stepLightbox(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
   const monthGroups = useMemo(() => {
     const map = new Map()
     filteredItems.forEach(item => {
@@ -277,6 +295,26 @@ export default function Timeline({ roomId, user }) {
                   <span className="dm-muted ml-2 text-xs font-bold text-slate-500">by {activeItem.author}</span>
                 </div>
                 <div className="flex items-center gap-2">
+                  {filteredItems.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => stepLightbox(-1)}
+                        className="btn-secondary px-3 py-1.5 text-xs"
+                        aria-label="Previous memory"
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => stepLightbox(1)}
+                        className="btn-secondary px-3 py-1.5 text-xs"
+                        aria-label="Next memory"
+                      >
+                        →
+                      </button>
+                    </>
+                  )}
                   {activeItem.mediaUrl && (
                     <button
                       type="button"

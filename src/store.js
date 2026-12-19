@@ -6,12 +6,15 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
   setDoc,
+  Timestamp,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore'
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import { db, storage } from './firebase'
@@ -246,9 +249,75 @@ export function subscribeRoom(roomId, _user, cb) {
   )
 }
 
+const ROOM_SUBCOLLECTIONS = [
+  'memories',
+  'strokes',
+  'notes',
+  'music',
+  'videos',
+  'capsules',
+  'capsuleSecrets',
+  'presence',
+]
+
 export async function deleteRoom(roomId) {
   if (!db) throw new Error('Firebase is not configured.')
+  // Cascade delete all room subcollections in batches so no orphaned docs remain
+  for (const subName of ROOM_SUBCOLLECTIONS) {
+    try {
+      const snap = await getDocs(collection(db, 'rooms', roomId, subName))
+      if (!snap.empty) {
+        for (let i = 0; i < snap.docs.length; i += 400) {
+          const batch = writeBatch(db)
+          snap.docs.slice(i, i + 400).forEach(d => batch.delete(d.ref))
+          await batch.commit()
+        }
+      }
+    } catch {
+      // Continue deleting remaining subcollections and room doc
+    }
+  }
   await deleteDoc(doc(db, 'rooms', roomId))
+}
+
+export async function updateRoomCover(roomId, coverUrl) {
+  if (!db) throw new Error('Firebase is not configured.')
+  await updateDoc(doc(db, 'rooms', roomId), { coverUrl })
+}
+
+export async function generateInviteCode(roomId) {
+  if (!db) throw new Error('Firebase is not configured.')
+  const code = crypto.randomUUID().replace(/-/g, '').slice(0, 10)
+  await updateDoc(doc(db, 'rooms', roomId), { inviteCode: code })
+  return code
+}
+
+export async function disableInviteCode(roomId) {
+  if (!db) throw new Error('Firebase is not configured.')
+  await updateDoc(doc(db, 'rooms', roomId), { inviteCode: '' })
+}
+
+export async function joinRoomByInvite(roomId, code, user) {
+  if (!db) throw new Error('Firebase is not configured.')
+  if (!user?.email) throw new Error('Sign in to join this room.')
+  const roomRef = doc(db, 'rooms', roomId)
+  const snap = await getDoc(roomRef)
+  if (!snap.exists()) throw new Error('Room not found or link expired.')
+  const data = snap.data()
+  if (!data.inviteCode || data.inviteCode !== code) {
+    throw new Error('This invite link is invalid or has been disabled.')
+  }
+  const email = user.email.toLowerCase()
+  if (data.members?.includes(email)) return roomId
+  await setDoc(
+    roomRef,
+    {
+      members: arrayUnion(email),
+      roles: { [email]: 'member' },
+    },
+    { merge: true }
+  )
+  return roomId
 }
 
 export async function inviteMember(roomId, _user, rawEmail, role = 'member') {
@@ -361,4 +430,140 @@ export async function uploadRoomImage(roomId, _user, file) {
     }
   }
   return compressImageToDataUrl(file, 900, 0.76)
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('Failed to read audio recording.'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+export async function uploadRoomAudio(roomId, _user, blob) {
+  if (!blob) return ''
+  if (storage) {
+    try {
+      const r = ref(storage, `rooms/${roomId}/audio-${crypto.randomUUID()}.webm`)
+      const uploadPromise = uploadBytes(r, blob).then(() => getDownloadURL(r))
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Audio upload timed out')), 7000)
+      )
+      return await Promise.race([uploadPromise, timeoutPromise])
+    } catch {
+      // Fall back to inline data URL when Storage isn't enabled
+    }
+  }
+  return blobToDataUrl(blob)
+}
+
+export async function addTimeCapsule(roomId, user, { title, unlockDate, content }) {
+  if (!db) throw new Error('Firebase is not configured.')
+  const unlockAtDate = new Date(`${unlockDate}T00:00:00`)
+  const unlockAt = Timestamp.fromDate(Number.isNaN(unlockAtDate.getTime()) ? new Date() : unlockAtDate)
+  const capRef = await addDoc(collection(db, 'rooms', roomId, 'capsules'), {
+    title: title.trim() || 'Message for Future Us',
+    unlockDate,
+    userId: user.uid,
+    author: user.displayName || user.email,
+    createdAt: new Date().toLocaleDateString('en-CA'),
+  })
+  // Secret content lives in capsuleSecrets/{id} so Firestore rules can block reads until unlockAt
+  await setDoc(doc(db, 'rooms', roomId, 'capsuleSecrets', capRef.id), {
+    content: content.trim(),
+    unlockDate,
+    unlockAt,
+    userId: user.uid,
+  })
+  return capRef.id
+}
+
+export async function deleteTimeCapsule(roomId, capId) {
+  if (!db) throw new Error('Firebase is not configured.')
+  await deleteDoc(doc(db, 'rooms', roomId, 'capsules', capId))
+  try {
+    await deleteDoc(doc(db, 'rooms', roomId, 'capsuleSecrets', capId))
+  } catch {
+    // Secret doc may not exist for legacy capsules
+  }
+}
+
+export async function fetchUnlockedCapsuleSecret(roomId, capId) {
+  if (!db) return null
+  try {
+    const snap = await getDoc(doc(db, 'rooms', roomId, 'capsuleSecrets', capId))
+    return snap.exists() ? snap.data().content : null
+  } catch {
+    return null
+  }
+}
+
+export async function touchPresence(roomId, user) {
+  if (!db || !user?.uid) return
+  try {
+    await setDoc(doc(db, 'rooms', roomId, 'presence', user.uid), {
+      uid: user.uid,
+      name: user.displayName || user.email || 'Member',
+      lastSeen: Date.now(),
+    })
+  } catch {
+    // ignore presence errors
+  }
+}
+
+export async function clearPresence(roomId, user) {
+  if (!db || !user?.uid) return
+  try {
+    await deleteDoc(doc(db, 'rooms', roomId, 'presence', user.uid))
+  } catch {
+    // ignore cleanup errors
+  }
+}
+
+export function subscribePresence(roomId, cb) {
+  if (!db) {
+    cb([])
+    return () => {}
+  }
+  return onSnapshot(
+    collection(db, 'rooms', roomId, 'presence'),
+    snap => {
+      const cutoff = Date.now() - 60_000
+      const active = snap.docs
+        .map(d => d.data())
+        .filter(p => (p.lastSeen || 0) >= cutoff)
+      cb(active)
+    },
+    () => cb([])
+  )
+}
+
+export async function fetchMemoryRewind(rooms) {
+  if (!db || !rooms?.length) return { onThisDay: [], recent: [] }
+  const todayMd = new Date().toLocaleDateString('en-CA').slice(5)
+  const todayYear = new Date().getFullYear().toString()
+  const collected = []
+  await Promise.all(
+    rooms.slice(0, 8).map(async r => {
+      try {
+        const snap = await getDocs(query(collection(db, 'rooms', r.id, 'memories'), orderBy('date', 'desc')))
+        snap.docs.slice(0, 12).forEach(d => {
+          collected.push({
+            id: d.id,
+            roomId: r.id,
+            roomTitle: r.title,
+            ...d.data(),
+          })
+        })
+      } catch {
+        // ignore unreadable room
+      }
+    })
+  )
+  collected.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+  const onThisDay = collected.filter(
+    m => m.date && m.date.slice(5) === todayMd && m.date.slice(0, 4) !== todayYear
+  )
+  return { onThisDay, recent: collected.slice(0, 6) }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { createRoom, getUserRole, ROOM_CATEGORIES, subscribeRooms } from '../store'
+import { createRoom, fetchMemoryRewind, getUserRole, ROOM_CATEGORIES, subscribeRooms } from '../store'
 import {
   AvatarBadge,
   DoodleSparkles,
@@ -88,8 +88,23 @@ export default function Dashboard({ user, prefs }) {
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState('')
   const [studioOpen, setStudioOpen] = useState(false)
+  const [rewind, setRewind] = useState({ onThisDay: [], recent: [] })
 
   useEffect(() => subscribeRooms(user, setRooms), [user])
+
+  useEffect(() => {
+    if (!rooms.length) {
+      setRewind({ onThisDay: [], recent: [] })
+      return
+    }
+    let active = true
+    fetchMemoryRewind(rooms).then(res => {
+      if (active) setRewind(res)
+    })
+    return () => {
+      active = false
+    }
+  }, [rooms])
 
   const handleCreate = async e => {
     e.preventDefault()
@@ -303,6 +318,53 @@ export default function Dashboard({ user, prefs }) {
           </motion.section>
         )}
       </AnimatePresence>
+
+      {/* Memory Rewind / On This Day Strip */}
+      {(rewind.onThisDay.length > 0 || rewind.recent.length > 0) && (
+        <section className="glass-surface space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="glass-pill dm-chip-pink bg-pink-200 text-[11px] text-slate-900">
+                {rewind.onThisDay.length > 0 ? 'On This Day' : 'Memory Rewind'}
+              </span>
+              <h2 className="dm-heading font-cartoon text-lg font-bold text-slate-950">
+                {rewind.onThisDay.length > 0 ? 'Look back at past years' : 'Recent snapshots across your rooms'}
+              </h2>
+            </div>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto pb-1">
+            {(rewind.onThisDay.length > 0 ? rewind.onThisDay : rewind.recent).map(item => (
+              <Link
+                key={`${item.roomId}-${item.id}`}
+                to={`/room/${item.roomId}`}
+                className="dm-card flex w-56 shrink-0 items-center gap-3 rounded-2xl border-2 border-slate-900 bg-white/90 p-2.5 shadow-[0_3px_0_#0f172a] transition hover:-translate-y-0.5"
+              >
+                {item.mediaUrl ? (
+                  <img
+                    src={item.mediaUrl}
+                    alt={item.text || item.date}
+                    className="h-14 w-14 shrink-0 rounded-xl border border-slate-900 object-cover"
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-900 bg-violet-100 text-lg">
+                    ✨
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="dm-accent truncate font-mono text-[10px] font-bold text-violet-700">
+                    {item.roomTitle}
+                  </p>
+                  <p className="dm-heading truncate text-xs font-bold text-slate-900">
+                    {item.text || 'Photo memory'}
+                  </p>
+                  <p className="dm-muted font-mono text-[10px] text-slate-500">{item.date}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Bookshelf Toolbar & Album Grid */}
       {rooms.length === 0 ? (

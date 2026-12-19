@@ -1,17 +1,27 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  clearPresence,
   deleteRoom,
+  disableInviteCode,
+  generateInviteCode,
   getUserRole,
   inviteMember,
+  isSafeHttpUrl,
+  normalizeHttpUrl,
   removeMember,
   ROOM_CATEGORIES,
+  subscribePresence,
   subscribeRoom,
+  subscribeSubcollection,
+  touchPresence,
   updateMemberRole,
+  updateRoomCover,
 } from '../store'
 import LoadingScreen from '../components/LoadingScreen'
 import {
+  DoodleCloud,
   DoodleFilmStrip,
   DoodleMusicNote,
   DoodleSquiggle,
@@ -20,12 +30,14 @@ import {
   StickerPlane,
   StickerStar,
 } from '../components/CartoonDoodles'
-import MemoriesWall from '../components/MemoriesWall'
-import Timeline from '../components/Timeline'
-import Whiteboard from '../components/Whiteboard'
-import MusicMemories from '../components/MusicMemories'
-import VideoMemories from '../components/VideoMemories'
-import TimeCapsule from '../components/TimeCapsule'
+
+const MemoriesWall = lazy(() => import('../components/MemoriesWall'))
+const Timeline = lazy(() => import('../components/Timeline'))
+const Whiteboard = lazy(() => import('../components/Whiteboard'))
+const MusicMemories = lazy(() => import('../components/MusicMemories'))
+const VideoMemories = lazy(() => import('../components/VideoMemories'))
+const TimeCapsule = lazy(() => import('../components/TimeCapsule'))
+const MemoryMap = lazy(() => import('../components/MemoryMap'))
 
 const TABS = [
   { id: 'Memories', label: 'Memories', Icon: StickerCamera },
@@ -34,7 +46,17 @@ const TABS = [
   { id: 'Music', label: 'Music', Icon: DoodleMusicNote },
   { id: 'Videos', label: 'Videos', Icon: DoodleFilmStrip },
   { id: 'Time Capsule', label: 'Time Capsule', Icon: StickerCapsule },
+  { id: 'Map', label: 'Map', Icon: DoodleCloud },
 ]
+
+const COVER_GRADIENTS = {
+  travel: 'from-sky-200 via-emerald-100 to-violet-200',
+  milestones: 'from-violet-200 via-pink-100 to-sky-200',
+  family: 'from-emerald-200 via-sky-100 to-pink-100',
+  college: 'from-sky-200 via-violet-100 to-emerald-100',
+  birthday: 'from-pink-200 via-violet-100 to-sky-200',
+  friends: 'from-emerald-200 via-pink-100 to-sky-200',
+}
 
 export default function Room({ user, isDark = false }) {
   const { id } = useParams()
@@ -42,13 +64,63 @@ export default function Room({ user, isDark = false }) {
   const [room, setRoom] = useState(undefined)
   const [tab, setTab] = useState('Memories')
   const [showMembers, setShowMembers] = useState(false)
+  const [showCoverEdit, setShowCoverEdit] = useState(false)
+  const [coverDraft, setCoverDraft] = useState('')
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteRole, setInviteRole] = useState('member')
   const [inviting, setInviting] = useState(false)
   const [inviteNotice, setInviteNotice] = useState('')
   const [inviteError, setInviteError] = useState('')
+  const [copiedLink, setCopiedLink] = useState(false)
+  const [activeMembers, setActiveMembers] = useState([])
+  const [counts, setCounts] = useState({
+    Memories: 0,
+    Timeline: 0,
+    Whiteboard: 0,
+    Music: 0,
+    Videos: 0,
+    'Time Capsule': 0,
+    Map: 0,
+  })
 
   useEffect(() => subscribeRoom(id, user, setRoom), [id, user])
+
+  // Real-time presence heartbeat
+  useEffect(() => {
+    if (!room?.id || !user?.uid) return
+    touchPresence(room.id, user)
+    const interval = setInterval(() => touchPresence(room.id, user), 25_000)
+    const unsub = subscribePresence(room.id, setActiveMembers)
+    return () => {
+      clearInterval(interval)
+      unsub()
+      clearPresence(room.id, user)
+    }
+  }, [room?.id, user])
+
+  // Live item counts for tab pills
+  useEffect(() => {
+    if (!room?.id) return
+    const unsubs = [
+      subscribeSubcollection(room.id, 'memories', user, list => {
+        const mapped = list.filter(m => m.location || (typeof m.lat === 'number' && typeof m.lng === 'number')).length
+        setCounts(prev => ({ ...prev, Memories: list.length, Timeline: list.length, Map: mapped }))
+      }),
+      subscribeSubcollection(room.id, 'strokes', user, list =>
+        setCounts(prev => ({ ...prev, Whiteboard: list.length }))
+      ),
+      subscribeSubcollection(room.id, 'music', user, list =>
+        setCounts(prev => ({ ...prev, Music: list.length }))
+      ),
+      subscribeSubcollection(room.id, 'videos', user, list =>
+        setCounts(prev => ({ ...prev, Videos: list.length }))
+      ),
+      subscribeSubcollection(room.id, 'capsules', user, list =>
+        setCounts(prev => ({ ...prev, 'Time Capsule': list.length }))
+      ),
+    ]
+    return () => unsubs.forEach(u => u())
+  }, [room?.id, user])
 
   if (room === undefined) {
     return <LoadingScreen isDark={isDark} label="Opening Memory Room…" />
@@ -69,6 +141,8 @@ export default function Room({ user, isDark = false }) {
   const isOwner = role === 'owner'
   const canEdit = role !== 'viewer'
   const cat = ROOM_CATEGORIES.find(c => c.id === room.category) || ROOM_CATEGORIES[0]
+  const coverGrad = COVER_GRADIENTS[cat.id] || COVER_GRADIENTS.travel
+  const safeCover = room.coverUrl && isSafeHttpUrl(room.coverUrl) ? room.coverUrl : ''
 
   const handleInvite = async e => {
     e.preventDefault()
@@ -92,9 +166,36 @@ export default function Room({ user, isDark = false }) {
     }
   }
 
+  const handleCopyInviteLink = async () => {
+    setInviteError('')
+    setInviteNotice('')
+    try {
+      const code = room.inviteCode || (await generateInviteCode(id))
+      const url = `${window.location.origin}/join/${id}?code=${code}`
+      await navigator.clipboard?.writeText(url)
+      setCopiedLink(true)
+      setInviteNotice('Shareable invite link copied to clipboard!')
+      setTimeout(() => setCopiedLink(false), 2500)
+    } catch (err) {
+      setInviteError(err?.message || 'Could not generate invite link.')
+    }
+  }
+
+  const handleSaveCover = async e => {
+    e.preventDefault()
+    const trimmed = coverDraft.trim()
+    const normalized = trimmed ? normalizeHttpUrl(trimmed) : ''
+    if (normalized && !isSafeHttpUrl(normalized)) {
+      alert('Please enter a valid http:// or https:// image URL.')
+      return
+    }
+    await updateRoomCover(id, normalized)
+    setShowCoverEdit(false)
+  }
+
   const handleDeleteRoom = async () => {
     if (!isOwner) return
-    if (!window.confirm(`Delete "${room.title}"? This cannot be undone.`)) return
+    if (!window.confirm(`Delete "${room.title}" and all its memories? This cannot be undone.`)) return
     try {
       await deleteRoom(id)
       navigate('/')
@@ -105,14 +206,21 @@ export default function Room({ user, isDark = false }) {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Album Header Card */}
-      <section className="glass-panel space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 space-y-2">
+      {/* Album Header Card with Cover Banner */}
+      <section className="glass-panel overflow-hidden p-0">
+        <div
+          className={`relative h-28 w-full border-b-2 border-slate-900 bg-gradient-to-r ${coverGrad} sm:h-36`}
+        >
+          {safeCover && (
+            <img src={safeCover} alt={room.title} className="h-full w-full object-cover" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
+
+          <div className="absolute left-4 right-4 top-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to="/"
-                className="dm-chip inline-flex items-center gap-1 rounded-full border-2 border-slate-900 bg-white px-3 py-0.5 text-[11px] font-bold text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:-translate-y-0.5 hover:bg-sky-50"
+                className="dm-chip inline-flex items-center gap-1 rounded-full border-2 border-slate-900 bg-white/95 px-3 py-0.5 text-[11px] font-bold text-slate-900 shadow-[0_2px_0_#0f172a] transition hover:-translate-y-0.5"
               >
                 ← All Rooms
               </Link>
@@ -120,10 +228,51 @@ export default function Room({ user, isDark = false }) {
                 <span className={`h-2 w-2 rounded-full border border-slate-900 ${cat.dot}`} />
                 {cat.label}
               </span>
-              <span className="glass-pill dm-chip bg-white capitalize text-slate-700">{role}</span>
+              <span className="glass-pill dm-chip bg-white/95 capitalize text-slate-800">{role}</span>
             </div>
 
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex items-center gap-2">
+              {activeMembers.length > 0 && (
+                <span
+                  className="glass-pill bg-emerald-200/95 text-[11px] text-slate-950"
+                  title={activeMembers.map(m => m.name).join(', ')}
+                >
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-600" />
+                  {activeMembers.length} active
+                </span>
+              )}
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCoverDraft(room.coverUrl || '')
+                    setShowCoverEdit(v => !v)
+                  }}
+                  className="dm-chip rounded-full border-2 border-slate-900 bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-[0_2px_0_#0f172a]"
+                >
+                  {showCoverEdit ? 'Close Cover' : 'Cover Photo'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-5 p-5 sm:p-6">
+          {showCoverEdit && isOwner && (
+            <form onSubmit={handleSaveCover} className="dm-card flex flex-col gap-2 rounded-2xl border-2 border-slate-900/15 bg-sky-50/70 p-3 sm:flex-row">
+              <input
+                type="text"
+                className="input py-1.5 text-xs"
+                placeholder="Paste cover image URL (https://...) or leave blank for pastel banner"
+                value={coverDraft}
+                onChange={e => setCoverDraft(e.target.value)}
+              />
+              <button className="btn whitespace-nowrap px-4 py-1.5 text-xs">Save Cover</button>
+            </form>
+          )}
+
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
               <StickerStar className="h-10 w-10 shrink-0" />
               <div className="min-w-0">
                 <h1 className="dm-heading truncate font-cartoon text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
@@ -135,138 +284,169 @@ export default function Room({ user, isDark = false }) {
                 <DoodleSquiggle className="mt-1 h-2.5 w-24" />
               </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowMembers(v => !v)}
-              className="btn-secondary px-4 py-2 text-xs"
-            >
-              {showMembers ? 'Hide Members' : `Members (${room.members?.length || 1})`}
-            </button>
-            {isOwner && (
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={handleDeleteRoom}
-                className="dm-chip-pink btn-secondary border-pink-300 px-3.5 py-2 text-xs text-pink-700 hover:bg-pink-50"
+                onClick={() => setShowMembers(v => !v)}
+                className="btn-secondary px-4 py-2 text-xs"
               >
-                Delete Room
+                {showMembers ? 'Hide Members' : `Members (${room.members?.length || 1})`}
               </button>
-            )}
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={handleDeleteRoom}
+                  className="dm-chip-pink btn-secondary border-pink-300 px-3.5 py-2 text-xs text-pink-700 hover:bg-pink-50"
+                >
+                  Delete Room
+                </button>
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Expandable Members & Invite Drawer */}
-        <AnimatePresence initial={false}>
-          {showMembers && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden"
-            >
-              <div className="dm-card space-y-3 rounded-2xl border-2 border-slate-900/15 bg-sky-50/50 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="dm-accent font-mono text-[10px] font-bold uppercase tracking-widest text-violet-600">
-                    Room Circle · {room.members?.length || 1} member(s)
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {room.members?.map(email => {
-                    const memberRole = room.roles?.[email] || (email === user.email && isOwner ? 'owner' : 'member')
-                    return (
-                      <div key={email} className="glass-pill max-w-full gap-2 py-1 pl-3 pr-2">
-                        <span className="dm-heading truncate text-neutral-800">{email}</span>
-                        {isOwner && memberRole !== 'owner' ? (
-                          <div className="flex items-center gap-1">
-                            <select
-                              value={memberRole}
-                              onChange={e => updateMemberRole(id, user, email, e.target.value)}
-                              className="dm-chip rounded-full border border-violet-200 bg-white px-2 py-0.5 text-[11px] capitalize text-neutral-800 outline-none"
-                            >
-                              <option value="member">member</option>
-                              <option value="viewer">viewer</option>
-                            </select>
-                            <button
-                              type="button"
-                              onClick={() => removeMember(id, email)}
-                              className="dm-body rounded-full px-1.5 text-[11px] font-bold text-slate-500 hover:text-pink-600"
-                              title="Remove member"
-                              aria-label={`Remove ${email}`}
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="dm-chip-active rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium capitalize text-violet-700">
-                            {memberRole}
-                          </span>
+          {/* Expandable Members & Shareable Invite Link Drawer */}
+          <AnimatePresence initial={false}>
+            {showMembers && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="dm-card space-y-3.5 rounded-2xl border-2 border-slate-900/15 bg-sky-50/50 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="dm-accent font-mono text-[10px] font-bold uppercase tracking-widest text-violet-600">
+                      Room Circle · {room.members?.length || 1} member(s)
+                    </span>
+                    {isOwner && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleCopyInviteLink}
+                          className="btn px-3.5 py-1 text-xs"
+                        >
+                          {copiedLink ? 'Copied Link ✓' : 'Copy Invite Link'}
+                        </button>
+                        {room.inviteCode && (
+                          <button
+                            type="button"
+                            onClick={() => disableInviteCode(id)}
+                            className="btn-secondary px-3 py-1 text-xs text-pink-600"
+                          >
+                            Disable Link
+                          </button>
                         )}
                       </div>
-                    )
-                  })}
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {room.members?.map(email => {
+                      const memberRole = room.roles?.[email] || (email === user.email && isOwner ? 'owner' : 'member')
+                      return (
+                        <div key={email} className="glass-pill max-w-full gap-2 py-1 pl-3 pr-2">
+                          <span className="dm-heading truncate text-neutral-800">{email}</span>
+                          {isOwner && memberRole !== 'owner' ? (
+                            <div className="flex items-center gap-1">
+                              <select
+                                value={memberRole}
+                                onChange={e => updateMemberRole(id, user, email, e.target.value)}
+                                className="dm-chip rounded-full border border-violet-200 bg-white px-2 py-0.5 text-[11px] capitalize text-neutral-800 outline-none"
+                              >
+                                <option value="member">member</option>
+                                <option value="viewer">viewer</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => removeMember(id, email)}
+                                className="dm-body rounded-full px-1.5 text-[11px] font-bold text-slate-500 hover:text-pink-600"
+                                title="Remove member"
+                                aria-label={`Remove ${email}`}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="dm-chip-active rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium capitalize text-violet-700">
+                              {memberRole}
+                            </span>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  {inviteError && (
+                    <p className="rounded-xl border border-pink-300 bg-pink-100 px-3 py-1.5 text-xs font-bold text-slate-900">
+                      {inviteError}
+                    </p>
+                  )}
+                  {inviteNotice && (
+                    <p className="rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-1.5 text-xs font-bold text-slate-900">
+                      {inviteNotice}
+                    </p>
+                  )}
+
+                  {isOwner && (
+                    <form onSubmit={handleInvite} className="flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="email"
+                        required
+                        className="input"
+                        placeholder="Or invite by Google email (e.g. friend@gmail.com)"
+                        value={inviteEmail}
+                        onChange={e => setInviteEmail(e.target.value)}
+                      />
+                      <select
+                        className="input sm:w-44"
+                        value={inviteRole}
+                        onChange={e => setInviteRole(e.target.value)}
+                      >
+                        <option value="member">Member (Edit)</option>
+                        <option value="viewer">Viewer (Read-only)</option>
+                      </select>
+                      <button className="btn whitespace-nowrap px-5" disabled={inviting}>
+                        {inviting ? 'Inviting…' : 'Invite'}
+                      </button>
+                    </form>
+                  )}
                 </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-                {inviteError && (
-                  <p className="rounded-xl border border-pink-300 bg-pink-100 px-3 py-1.5 text-xs font-bold text-slate-900">
-                    {inviteError}
-                  </p>
-                )}
-                {inviteNotice && (
-                  <p className="rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-1.5 text-xs font-bold text-slate-900">
-                    {inviteNotice}
-                  </p>
-                )}
-
-                {isOwner && (
-                  <form onSubmit={handleInvite} className="flex flex-col gap-2 sm:flex-row">
-                    <input
-                      type="email"
-                      required
-                      className="input"
-                      placeholder="Invite by Google email (e.g. friend@gmail.com)"
-                      value={inviteEmail}
-                      onChange={e => setInviteEmail(e.target.value)}
-                    />
-                    <select
-                      className="input sm:w-44"
-                      value={inviteRole}
-                      onChange={e => setInviteRole(e.target.value)}
-                    >
-                      <option value="member">Member (Edit)</option>
-                      <option value="viewer">Viewer (Read-only)</option>
-                    </select>
-                    <button className="btn whitespace-nowrap px-5" disabled={inviting}>
-                      {inviting ? 'Inviting…' : 'Invite'}
-                    </button>
-                  </form>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Album Section Tab Dock */}
-        <div className="dm-chip flex w-full gap-1.5 overflow-x-auto rounded-full border-2 border-slate-900 bg-white/85 p-1.5 shadow-[0_3px_0_#0f172a] sm:inline-flex sm:w-auto sm:flex-wrap sm:overflow-visible">
-          {TABS.map(({ id: tabId, label, Icon }) => {
-            const active = tab === tabId
-            return (
-              <button
-                key={tabId}
-                type="button"
-                onClick={() => setTab(tabId)}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-all duration-150 sm:px-4 sm:text-sm ${active
-                    ? 'dm-border-soft border-2 border-slate-900 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_2px_0_#0f172a]'
-                    : 'dm-body border-2 border-transparent text-slate-600 hover:bg-sky-50 hover:text-slate-950'
+          {/* Album Section Tab Dock with Counts */}
+          <div className="dm-chip flex w-full gap-1.5 overflow-x-auto rounded-full border-2 border-slate-900 bg-white/85 p-1.5 shadow-[0_3px_0_#0f172a] sm:inline-flex sm:w-auto sm:flex-wrap sm:overflow-visible">
+            {TABS.map(({ id: tabId, label, Icon }) => {
+              const active = tab === tabId
+              const count = counts[tabId] || 0
+              return (
+                <button
+                  key={tabId}
+                  type="button"
+                  onClick={() => setTab(tabId)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition-all duration-150 sm:px-3.5 sm:text-sm ${
+                    active
+                      ? 'dm-border-soft border-2 border-slate-900 bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_2px_0_#0f172a]'
+                      : 'dm-body border-2 border-transparent text-slate-600 hover:bg-sky-50 hover:text-slate-950'
                   }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{label}</span>
-              </button>
-            )
-          })}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{label}</span>
+                  {count > 0 && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 text-[10px] font-extrabold ${
+                        active ? 'bg-white/85 text-slate-900' : 'bg-slate-200/80 text-slate-700'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </section>
 
@@ -276,12 +456,15 @@ export default function Room({ user, isDark = false }) {
         </div>
       )}
 
-      {tab === 'Memories' && <MemoriesWall roomId={id} user={user} canEdit={canEdit} />}
-      {tab === 'Timeline' && <Timeline roomId={id} user={user} canEdit={canEdit} />}
-      {tab === 'Whiteboard' && <Whiteboard roomId={id} user={user} canEdit={canEdit} />}
-      {tab === 'Music' && <MusicMemories roomId={id} user={user} canEdit={canEdit} />}
-      {tab === 'Videos' && <VideoMemories roomId={id} user={user} canEdit={canEdit} />}
-      {tab === 'Time Capsule' && <TimeCapsule roomId={id} user={user} canEdit={canEdit} />}
+      <Suspense fallback={<LoadingScreen isDark={isDark} label={`Loading ${tab}…`} />}>
+        {tab === 'Memories' && <MemoriesWall roomId={id} user={user} canEdit={canEdit} isOwner={isOwner} />}
+        {tab === 'Timeline' && <Timeline roomId={id} user={user} canEdit={canEdit} />}
+        {tab === 'Whiteboard' && <Whiteboard roomId={id} user={user} canEdit={canEdit} isDark={isDark} />}
+        {tab === 'Music' && <MusicMemories roomId={id} user={user} canEdit={canEdit} isOwner={isOwner} />}
+        {tab === 'Videos' && <VideoMemories roomId={id} user={user} canEdit={canEdit} isOwner={isOwner} />}
+        {tab === 'Time Capsule' && <TimeCapsule roomId={id} user={user} canEdit={canEdit} isOwner={isOwner} />}
+        {tab === 'Map' && <MemoryMap roomId={id} user={user} />}
+      </Suspense>
     </div>
   )
 }

@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { addSubItem, deleteSubItem, subscribeSubcollection } from '../store'
+import {
+  addTimeCapsule,
+  deleteTimeCapsule,
+  fetchUnlockedCapsuleSecret,
+  subscribeSubcollection,
+} from '../store'
 import { StickerCapsule } from './CartoonDoodles'
 
 function getDaysRemaining(unlockDate) {
@@ -10,8 +15,9 @@ function getDaysRemaining(unlockDate) {
   return Math.ceil((target - today) / (1000 * 60 * 60 * 24))
 }
 
-export default function TimeCapsule({ roomId, user, canEdit }) {
+export default function TimeCapsule({ roomId, user, canEdit, isOwner = false }) {
   const [capsules, setCapsules] = useState([])
+  const [secrets, setSecrets] = useState({})
   const [title, setTitle] = useState('')
   const [unlockDate, setUnlockDate] = useState('2028-01-01')
   const [content, setContent] = useState('')
@@ -22,6 +28,18 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
 
   useEffect(() => subscribeSubcollection(roomId, 'capsules', user, setCapsules, 'unlockDate'), [roomId, user])
 
+  useEffect(() => {
+    capsules.forEach(cap => {
+      if (getDaysRemaining(cap.unlockDate) <= 0 && !cap.content && secrets[cap.id] === undefined) {
+        fetchUnlockedCapsuleSecret(roomId, cap.id).then(text => {
+          if (text !== null) {
+            setSecrets(prev => ({ ...prev, [cap.id]: text }))
+          }
+        })
+      }
+    })
+  }, [capsules, roomId, secrets])
+
   const sealCapsule = async e => {
     e.preventDefault()
     if (!canEdit || !content.trim() || !unlockDate || busy) return
@@ -29,13 +47,7 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
     setStatus('')
     setError('')
     try {
-      await addSubItem(roomId, 'capsules', user, {
-        title: title.trim() || 'Message for Future Us',
-        unlockDate,
-        content: content.trim(),
-        author: user.displayName || user.email,
-        createdAt: new Date().toLocaleDateString('en-CA'),
-      })
+      await addTimeCapsule(roomId, user, { title, unlockDate, content })
       setTitle('')
       setContent('')
       setStatus(`Capsule sealed until ${unlockDate}!`)
@@ -53,7 +65,9 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="dm-heading font-cartoon text-base font-bold text-neutral-900">Seal a Time Capsule</h2>
-              <p className="dm-muted text-xs font-medium text-neutral-500">Locked to every member until the unlock date arrives.</p>
+              <p className="dm-muted text-xs font-medium text-neutral-500">
+                Locked on the server until the unlock date arrives.
+              </p>
             </div>
             <span className="glass-pill dm-chip-active bg-violet-100 text-[11px] text-violet-900">Sealed by Date</span>
           </div>
@@ -113,31 +127,35 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
           {capsules.map(cap => {
             const daysLeft = getDaysRemaining(cap.unlockDate)
             const isLocked = daysLeft > 0
+            const unlockedBody = cap.content || secrets[cap.id] || ''
+            const canManage = isOwner || !cap.userId || cap.userId === user.uid
             return (
               <div
                 key={cap.id}
-                className={`glass-surface space-y-3.5 ${
-                  isLocked ? 'border-violet-200' : 'border-emerald-200'
-                }`}
+                className={`glass-surface space-y-3.5 ${isLocked ? 'border-violet-200' : 'border-emerald-200'
+                  }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-3">
                     <StickerCapsule locked={isLocked} className="h-11 w-11 shrink-0" />
                     <div>
                       <span
-                        className={`glass-pill ${
-                          isLocked ? 'dm-chip-active bg-violet-200 text-slate-900' : 'dm-chip-mint bg-emerald-200 text-slate-900'
-                        }`}
+                        className={`glass-pill ${isLocked ? 'dm-chip-active bg-violet-200 text-slate-900' : 'dm-chip-mint bg-emerald-200 text-slate-900'
+                          }`}
                       >
                         {isLocked ? `Locked · ${daysLeft}d left` : 'Unlocked'}
                       </span>
                       <h3 className="dm-heading mt-2 font-cartoon text-lg font-bold text-slate-950">{cap.title}</h3>
                     </div>
                   </div>
-                  {canEdit && (
+                  {canEdit && canManage && (
                     <button
                       type="button"
-                      onClick={() => deleteSubItem(roomId, 'capsules', cap.id, user)}
+                      onClick={() => {
+                        if (window.confirm('Delete this time capsule?')) {
+                          deleteTimeCapsule(roomId, cap.id)
+                        }
+                      }}
                       className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                     >
                       Delete
@@ -155,7 +173,7 @@ export default function TimeCapsule({ roomId, user, canEdit }) {
                 ) : (
                   <div className="space-y-2">
                     <p className="dm-capsule-open whitespace-pre-wrap rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 text-sm leading-relaxed text-neutral-800">
-                      {cap.content}
+                      {unlockedBody || 'Opening capsule…'}
                     </p>
                     <p className="dm-muted font-mono text-[11px] text-neutral-500">
                       Sealed by {cap.author} · Unlocked {cap.unlockDate}

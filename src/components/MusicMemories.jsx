@@ -24,7 +24,7 @@ function detectPlatform(url) {
   return 'Music Link'
 }
 
-export default function MusicMemories({ roomId, user, canEdit }) {
+export default function MusicMemories({ roomId, user, canEdit, isOwner = false }) {
   const [songs, setSongs] = useState([])
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
@@ -52,6 +52,7 @@ export default function MusicMemories({ roomId, user, canEdit }) {
         url: normalizedUrl,
         platform: detectPlatform(normalizedUrl),
         note: note.trim(),
+        userId: user.uid,
         author: user.displayName || user.email,
         date: new Date().toLocaleDateString('en-CA'),
       })
@@ -159,10 +160,14 @@ export default function MusicMemories({ roomId, user, canEdit }) {
                         Play ↗
                       </a>
                     )}
-                    {canEdit && (
+                    {canEdit && (isOwner || !song.userId || song.userId === user.uid) && (
                       <button
                         type="button"
-                        onClick={() => deleteSubItem(roomId, 'music', song.id, user)}
+                        onClick={() => {
+                          if (window.confirm('Delete this song memory?')) {
+                            deleteSubItem(roomId, 'music', song.id, user)
+                          }
+                        }}
                         className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-neutral-500 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
                       >
                         Delete

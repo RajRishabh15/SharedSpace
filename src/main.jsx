@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState } from 'react'
+import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -7,13 +7,15 @@ import { auth, isFirebaseConfigured } from './firebase'
 import { APP_THEMES, DEFAULT_PREFS, saveUserPrefs, subscribeUserPrefs } from './store'
 import LoadingScreen from './components/LoadingScreen'
 import { AvatarBadge, FloatingStickers } from './components/CartoonDoodles'
-import Landing from './pages/Landing'
-import Login from './pages/Login'
-import Signup from './pages/Signup'
-import Dashboard from './pages/Dashboard'
-import Room from './pages/Room'
-import Account from './pages/Account'
 import './index.css'
+
+const Landing = lazy(() => import('./pages/Landing'))
+const Login = lazy(() => import('./pages/Login'))
+const Signup = lazy(() => import('./pages/Signup'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Room = lazy(() => import('./pages/Room'))
+const Account = lazy(() => import('./pages/Account'))
+const JoinRoom = lazy(() => import('./pages/JoinRoom'))
 
 const GUEST_THEME_KEY = 'memory_rooms_guest_theme'
 
@@ -207,27 +209,30 @@ function AppShell() {
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-24 pt-20 sm:px-6 sm:pb-16 sm:pt-24">
           {user !== undefined && (
-            <Routes>
-              <Route path="/" element={user ? <Dashboard user={user} prefs={prefs} /> : <Landing />} />
-              <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
-              <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
-              <Route path="/room/:id" element={user ? <Room user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
-              <Route
-                path="/account"
-                element={
-                  user ? (
-                    <Account
-                      user={user}
-                      prefs={prefs}
-                      onUserUpdated={() => setRefreshTick(t => t + 1)}
-                    />
-                  ) : (
-                    <Navigate to="/login" replace />
-                  )
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <Suspense fallback={<LoadingScreen isDark={isDark} label="Opening page…" />}>
+              <Routes>
+                <Route path="/" element={user ? <Dashboard user={user} prefs={prefs} /> : <Landing />} />
+                <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+                <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
+                <Route path="/room/:id" element={user ? <Room user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
+                <Route path="/join/:roomId" element={user ? <JoinRoom user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
+                <Route
+                  path="/account"
+                  element={
+                    user ? (
+                      <Account
+                        user={user}
+                        prefs={prefs}
+                        onUserUpdated={() => setRefreshTick(t => t + 1)}
+                      />
+                    ) : (
+                      <Navigate to="/login" replace />
+                    )
+                  }
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
           )}
         </main>
       </div>

@@ -6,20 +6,40 @@ service cloud.firestore {
     }
 
     match /rooms/{roomId} {
-      allow read: if isSignedIn() && isMember(resource.data);
+      allow read: if isSignedIn() && (
+        isMember(resource.data)
+        || (resource.data.inviteCode != null && resource.data.inviteCode != '')
+      );
       allow create: if isSignedIn()
         && request.auth.uid == request.resource.data.ownerId
         && email() in request.resource.data.members;
-      allow update: if isSignedIn()
-        && request.auth.uid == resource.data.ownerId
-        && request.resource.data.ownerId == resource.data.ownerId;
+      allow update: if isSignedIn() && (
+        (request.auth.uid == resource.data.ownerId
+          && request.resource.data.ownerId == resource.data.ownerId)
+        || (resource.data.inviteCode != null
+          && resource.data.inviteCode != ''
+          && request.resource.data.ownerId == resource.data.ownerId
+          && email() in request.resource.data.members
+          && request.resource.data.members.hasAll(resource.data.members)
+          && request.resource.data.members.size() <= resource.data.members.size() + 1)
+      );
       allow delete: if isSignedIn() && request.auth.uid == resource.data.ownerId;
+
+      match /capsuleSecrets/{docId} {
+        allow read: if isSignedIn()
+          && isMember(get(/databases/$(database)/documents/rooms/$(roomId)).data)
+          && request.time >= resource.data.unlockAt;
+        allow create, update, delete: if isSignedIn()
+          && canEdit(get(/databases/$(database)/documents/rooms/$(roomId)).data);
+      }
 
       match /{sub}/{docId} {
         allow read: if isSignedIn()
-          && isMember(get(/databases/$(database)/documents/rooms/$(roomId)).data);
+          && isMember(get(/databases/$(database)/documents/rooms/$(roomId)).data)
+          && sub != 'capsuleSecrets';
         allow create, update, delete: if isSignedIn()
-          && canEdit(get(/databases/$(database)/documents/rooms/$(roomId)).data);
+          && canEdit(get(/databases/$(database)/documents/rooms/$(roomId)).data)
+          && sub != 'capsuleSecrets';
       }
     }
 

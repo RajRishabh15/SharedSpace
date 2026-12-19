@@ -19,7 +19,7 @@ function extractYouTubeId(rawUrl) {
   }
 }
 
-export default function VideoMemories({ roomId, user, canEdit }) {
+export default function VideoMemories({ roomId, user, canEdit, isOwner = false }) {
   const [videos, setVideos] = useState([])
   const [title, setTitle] = useState('')
   const [url, setUrl] = useState('')
@@ -46,6 +46,7 @@ export default function VideoMemories({ roomId, user, canEdit }) {
         title: title.trim() || 'Saved Video Memory',
         url: normalizedUrl,
         note: note.trim(),
+        userId: user.uid,
         author: user.displayName || user.email,
         date: new Date().toLocaleDateString('en-CA'),
       })
@@ -128,10 +129,14 @@ export default function VideoMemories({ roomId, user, canEdit }) {
                   <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-sky-300">
                     Reel #{String(idx + 1).padStart(2, '0')} · {v.date}
                   </span>
-                  {canEdit && (
+                  {canEdit && (isOwner || !v.userId || v.userId === user.uid) && (
                     <button
                       type="button"
-                      onClick={() => deleteSubItem(roomId, 'videos', v.id, user)}
+                      onClick={() => {
+                        if (window.confirm('Delete this video memory?')) {
+                          deleteSubItem(roomId, 'videos', v.id, user)
+                        }
+                      }}
                       className="rounded-full border border-white/25 px-2.5 py-0.5 text-[11px] font-semibold text-white/80 transition hover:border-pink-400 hover:text-pink-300"
                     >
                       Delete

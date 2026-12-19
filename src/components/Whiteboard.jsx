@@ -76,6 +76,11 @@ function drawElement(ctx, el) {
     } else {
       ctx.rect(x, y, w, h)
     }
+    if (el.filled) {
+      ctx.globalAlpha = 0.22
+      ctx.fill()
+      ctx.globalAlpha = 1
+    }
     ctx.stroke()
   } else if (tool === 'circle') {
     const cx = ((el.x1 || 0) + (el.x2 || 0)) / 2
@@ -84,6 +89,11 @@ function drawElement(ctx, el) {
     const ry = Math.abs((el.y2 || 0) - (el.y1 || 0)) / 2
     ctx.beginPath()
     ctx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2)
+    if (el.filled) {
+      ctx.globalAlpha = 0.22
+      ctx.fill()
+      ctx.globalAlpha = 1
+    }
     ctx.stroke()
   } else if (tool === 'text' && el.text) {
     const fontSize = Math.max(16, strokeSize * 4 + 8)
@@ -115,14 +125,17 @@ function hitTestElement(el, px, py) {
   return px >= minX && px <= maxX && py >= minY && py <= maxY
 }
 
-export default function Whiteboard({ roomId, user, canEdit }) {
+export default function Whiteboard({ roomId, user, canEdit, isDark = false }) {
   const canvasRef = useRef(null)
   const draftRef = useRef(null)
   const [elements, setElements] = useState([])
+  const [redoStack, setRedoStack] = useState([])
   const [notes, setNotes] = useState([])
   const [tool, setTool] = useState('pen')
   const [color, setColor] = useState('#8b5cf6')
   const [size, setSize] = useState(4)
+  const [filled, setFilled] = useState(false)
+  const [darkBoard, setDarkBoard] = useState(isDark)
   const [textDraft, setTextDraft] = useState(null)
   const [noteText, setNoteText] = useState('')
   const [noteColor, setNoteColor] = useState(NOTE_COLORS[0])
@@ -202,7 +215,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
     if (tool === 'pen') {
       draftRef.current = { tool: 'pen', color, size, points: [x, y] }
     } else {
-      draftRef.current = { tool, color, size, x1: x, y1: y, x2: x, y2: y }
+      draftRef.current = { tool, color, size, filled, x1: x, y1: y, x2: x, y2: y }
     }
     redrawCanvas(draftRef.current)
   }
@@ -249,11 +262,20 @@ export default function Whiteboard({ roomId, user, canEdit }) {
     if (last) {
       setBoardError('')
       try {
+        const { id: _id, ...rest } = last
+        setRedoStack(prev => [...prev, rest])
         await deleteSubItem(roomId, 'strokes', last.id, user)
       } catch (err) {
         setBoardError(err?.message || 'Unable to undo.')
       }
     }
+  }
+
+  const redoLast = async () => {
+    if (!canEdit || redoStack.length === 0) return
+    const next = redoStack[redoStack.length - 1]
+    setRedoStack(prev => prev.slice(0, -1))
+    await saveElement(next)
   }
 
   const clearBoard = async () => {
@@ -273,7 +295,7 @@ export default function Whiteboard({ roomId, user, canEdit }) {
     out.width = src.width
     out.height = src.height
     const ctx = out.getContext('2d')
-    ctx.fillStyle = '#ffffff'
+    ctx.fillStyle = darkBoard ? '#0f172a' : '#ffffff'
     ctx.fillRect(0, 0, out.width, out.height)
     ctx.drawImage(src, 0, 0)
     const a = document.createElement('a')
@@ -361,8 +383,28 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                     </button>
                   ))}
                 </div>
+                {(tool === 'rect' || tool === 'circle') && (
+                  <button
+                    type="button"
+                    onClick={() => setFilled(f => !f)}
+                    className={`rounded-full border-2 border-slate-900 px-2.5 py-0.5 text-[11px] font-bold transition ${
+                      filled ? 'dm-chip-active bg-violet-200 text-slate-950' : 'dm-chip bg-white text-slate-600'
+                    }`}
+                  >
+                    {filled ? 'Filled' : 'Outline'}
+                  </button>
+                )}
               </>
             )}
+
+            <button
+              type="button"
+              onClick={() => setDarkBoard(d => !d)}
+              className="dm-chip rounded-full border-2 border-slate-900 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-700"
+              title="Toggle canvas paper/slate background"
+            >
+              {darkBoard ? 'Slate' : 'Paper'}
+            </button>
 
             {boardStatus && (
               <span className="dm-muted font-mono text-[11px] font-bold text-slate-500">{boardStatus}</span>
@@ -373,6 +415,14 @@ export default function Whiteboard({ roomId, user, canEdit }) {
                 <>
                   <button type="button" onClick={undoLast} className="btn-secondary px-3 py-1 text-xs">
                     Undo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={redoLast}
+                    disabled={redoStack.length === 0}
+                    className="btn-secondary px-3 py-1 text-xs"
+                  >
+                    Redo
                   </button>
                   <button type="button" onClick={clearBoard} className="btn-secondary px-3 py-1 text-xs text-pink-600">
                     Clear
@@ -394,9 +444,11 @@ export default function Whiteboard({ roomId, user, canEdit }) {
 
         {/* Excalidraw Dot-Grid Canvas */}
         <div
-          className="dm-border-soft relative overflow-hidden rounded-2xl border-2 border-slate-900 bg-white shadow-[0_4px_0_#0f172a]"
+          className={`dm-border-soft relative overflow-hidden rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#0f172a] ${
+            darkBoard ? 'bg-slate-900' : 'bg-white'
+          }`}
           style={{
-            backgroundImage: 'radial-gradient(#cbd5e1 1.25px, transparent 1.25px)',
+            backgroundImage: `radial-gradient(${darkBoard ? '#334155' : '#cbd5e1'} 1.25px, transparent 1.25px)`,
             backgroundSize: '20px 20px',
           }}
         >

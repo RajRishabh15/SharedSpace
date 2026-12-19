@@ -811,6 +811,11 @@ export function FloatingStickers() {
           <StickerCapsule locked={false} className="h-11 w-11 drop-shadow-[0_4px_0_rgba(15,23,42,0.14)]" />
         </ThrowableDoodle>
 
+        {/* Subtle desktop hint for throwable doodles */}
+        <div className="dm-muted pointer-events-none fixed bottom-3 right-4 hidden font-mono text-[10px] font-bold tracking-wide text-slate-500/80 lg:block">
+          Tip: Drag &amp; throw the margin doodles!
+        </div>
+
         {/* Mobile & Tablet compact bottom doodle dock (<1024px) */}
         <div className="dm-chip pointer-events-auto fixed bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-slate-900 bg-white/90 px-3 py-1.5 shadow-[0_4px_0_#0f172a] backdrop-blur-md lg:hidden">
           <button
