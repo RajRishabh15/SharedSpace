@@ -4,7 +4,16 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react
 import { AnimatePresence, motion } from 'framer-motion'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from './firebase'
-import { APP_THEMES, DEFAULT_PREFS, saveUserPrefs, subscribeUserPrefs } from './store'
+import {
+  APP_THEMES,
+  DEFAULT_PREFS,
+  endTesterSession,
+  readTesterSession,
+  saveUserPrefs,
+  startTesterSession,
+  subscribeTesterSession,
+  subscribeUserPrefs,
+} from './store'
 import LoadingScreen from './components/LoadingScreen'
 import { AvatarBadge, FloatingStickers } from './components/CartoonDoodles'
 import './index.css'
@@ -94,7 +103,7 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
                 </span>
               </Link>
               <button onClick={onSignOut} className="btn-secondary whitespace-nowrap px-3 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-xs">
-                Sign out
+                {user.isTester ? 'Exit Beta' : 'Sign out'}
               </button>
             </>
           ) : (
@@ -102,9 +111,13 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
               <Link to="/login" className="btn-secondary whitespace-nowrap px-4 py-1.5 text-xs">
                 Log in
               </Link>
-              <Link to="/signup" className="btn whitespace-nowrap px-4 py-1.5 text-xs">
-                Start a Memory
-              </Link>
+              <button
+                type="button"
+                onClick={() => startTesterSession('Beta Tester')}
+                className="btn whitespace-nowrap px-4 py-1.5 text-xs"
+              >
+                Join as a Tester
+              </button>
             </div>
           )}
         </div>
@@ -152,12 +165,13 @@ function MobileBottomBar({ user, prefs, isDark, onToggleDark }) {
             >
               Log in
             </Link>
-            <Link
-              to="/signup"
+            <button
+              type="button"
+              onClick={() => startTesterSession('Beta Tester')}
               className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-xs"
             >
-              Start
-            </Link>
+              Join as Tester
+            </button>
           </>
         )}
 
@@ -177,7 +191,9 @@ function MobileBottomBar({ user, prefs, isDark, onToggleDark }) {
 }
 
 function AppShell() {
-  const [user, setUser] = useState(isFirebaseConfigured ? undefined : null)
+  const [firebaseUser, setFirebaseUser] = useState(isFirebaseConfigured ? undefined : null)
+  const [testerUser, setTesterUser] = useState(() => readTesterSession())
+  const user = testerUser || firebaseUser
   const [prefs, setPrefs] = useState(() => ({ ...DEFAULT_PREFS, theme: readGuestTheme() }))
   const [lastLightTheme, setLastLightTheme] = useState(() => {
     const saved = readGuestTheme()
@@ -192,9 +208,11 @@ function AppShell() {
     return () => clearTimeout(timer)
   }, [])
 
+  useEffect(() => subscribeTesterSession(setTesterUser), [])
+
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) return
-    return onAuthStateChanged(auth, setUser)
+    return onAuthStateChanged(auth, setFirebaseUser)
   }, [])
 
   useEffect(() => {
@@ -233,6 +251,10 @@ function AppShell() {
   }
 
   const handleSignOut = async () => {
+    if (testerUser) {
+      endTesterSession()
+      return
+    }
     if (auth) await signOut(auth)
   }
 

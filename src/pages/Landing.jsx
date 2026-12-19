@@ -8,7 +8,7 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion'
-import { ROOM_CATEGORIES } from '../store'
+import { ROOM_CATEGORIES, startTesterSession } from '../store'
 import {
   CartoonBeachScene,
   CartoonRoadTripScene,
@@ -431,11 +431,15 @@ export default function Landing() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Link to="/signup" className="btn px-7 py-3 text-sm">
-                    Start a Memory
-                  </Link>
-                  <Link to="/login" className="btn-secondary px-7 py-3 text-sm">
-                    Log in
+                  <button
+                    type="button"
+                    onClick={() => startTesterSession('Beta Tester')}
+                    className="btn px-7 py-3 text-sm"
+                  >
+                    Join as a Tester →
+                  </button>
+                  <Link to="/login" className="btn-secondary px-6 py-3 text-sm">
+                    Log in (Beta Locked)
                   </Link>
                 </div>
               </div>

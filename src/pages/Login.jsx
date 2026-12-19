@@ -8,6 +8,7 @@ import {
   signInWithPopup,
 } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from '../firebase'
+import { BETA_LOCK_LOGIN, startTesterSession } from '../store'
 import {
   CartoonBeachScene,
   DoodleCloud,
@@ -46,6 +47,13 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [ownerUnlocked, setOwnerUnlocked] = useState(!BETA_LOCK_LOGIN)
+  const isLocked = BETA_LOCK_LOGIN && !ownerUnlocked
+
+  const handleJoinTester = () => {
+    startTesterSession('Beta Tester')
+    navigate('/')
+  }
 
   const handleSubmit = async e => {
     e.preventDefault()
@@ -165,7 +173,23 @@ export default function Login() {
             <p className="dm-body text-sm font-semibold text-slate-600">Access your shared timelines, boards, and capsules.</p>
           </div>
 
-          {!isFirebaseConfigured && (
+          {isLocked && (
+            <div className="dm-card space-y-3 rounded-2xl border-2 border-slate-900 bg-gradient-to-br from-sky-100 via-violet-100 to-pink-100 p-4 text-center shadow-[0_4px_0_#0f172a]">
+              <span className="glass-pill bg-white text-[11px] text-slate-900">Closed Beta · Testing Mode</span>
+              <p className="dm-heading text-sm font-bold text-slate-900">
+                Public login is locked for the beta release. Jump right in as a tester!
+              </p>
+              <button
+                type="button"
+                onClick={handleJoinTester}
+                className="btn w-full py-2.5 text-sm"
+              >
+                Join as a Tester →
+              </button>
+            </div>
+          )}
+
+          {!isFirebaseConfigured && !isLocked && (
             <div className="rounded-2xl border-2 border-slate-900 bg-sky-100 px-4 py-3 text-xs font-semibold text-slate-900">
               Firebase config missing: copy <code>.env.example</code> to <code>.env</code> and add your project credentials to enable sign-in.
             </div>
@@ -183,7 +207,7 @@ export default function Login() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className={`space-y-4 ${isLocked ? 'pointer-events-none opacity-45' : ''}`}>
             <div className="space-y-1.5">
               <label htmlFor="login-email" className="dm-body block text-xs font-bold text-slate-700">
                 Email
@@ -227,8 +251,8 @@ export default function Login() {
               />
             </div>
 
-            <button type="submit" className="btn w-full py-2.5" disabled={busy || !isFirebaseConfigured}>
-              {busy ? 'Signing in…' : 'Log in'}
+            <button type="submit" className="btn w-full py-2.5" disabled={busy || !isFirebaseConfigured || isLocked}>
+              {isLocked ? 'Login Locked (Beta)' : busy ? 'Signing in…' : 'Log in'}
             </button>
           </form>
 
@@ -241,11 +265,23 @@ export default function Login() {
           <button
             type="button"
             onClick={handleGoogle}
-            disabled={busy || !isFirebaseConfigured}
+            disabled={busy || !isFirebaseConfigured || isLocked}
             className="btn-secondary w-full py-2.5"
           >
             Continue with Google
           </button>
+
+          {BETA_LOCK_LOGIN && (
+            <p className="text-center">
+              <button
+                type="button"
+                onClick={() => setOwnerUnlocked(u => !u)}
+                className="dm-muted text-[11px] font-semibold text-slate-400 underline hover:text-slate-600"
+              >
+                {ownerUnlocked ? 'Lock login again' : 'Owner? Unlock sign-in'}
+              </button>
+            </p>
+          )}
 
           <p className="dm-body text-center text-xs font-semibold text-slate-600">
             Don&apos;t have an account?{' '}
