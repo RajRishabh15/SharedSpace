@@ -185,14 +185,21 @@ export function subscribeUserPrefs(uid, cb) {
   }
 }
 
+function withTimeout(promise, ms = 10000, msg = 'Request timed out. Check your internet connection or Firebase Firestore setup.') {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(msg)), ms)),
+  ])
+}
+
 export async function saveUserPrefs(uid, patch) {
   const next = { ...readLocalPrefs(uid), ...patch }
   writeLocalPrefs(uid, next)
   if (db && uid) {
     try {
-      await setDoc(doc(db, 'users', uid), next, { merge: true })
+      await withTimeout(setDoc(doc(db, 'users', uid), next, { merge: true }), 5000)
     } catch {
-      // Local preferences remain saved even if Firestore user rules aren't published yet
+      // Local preferences remain saved even if Firestore is offline or rules aren't published yet
     }
   }
   return next
@@ -225,15 +232,17 @@ export async function createRoom(user, { title, category = 'travel', description
   if (!db) throw new Error('Firebase is not configured.')
   if (!user?.email) throw new Error('Account email is required to create a room.')
   const email = user.email.toLowerCase()
-  const refDoc = await addDoc(collection(db, 'rooms'), {
-    title: title.trim(),
-    category,
-    description: description.trim(),
-    ownerId: user.uid,
-    members: [email],
-    roles: { [email]: 'owner' },
-    createdAt: new Date().toISOString(),
-  })
+  const refDoc = await withTimeout(
+    addDoc(collection(db, 'rooms'), {
+      title: title.trim(),
+      category,
+      description: description.trim(),
+      ownerId: user.uid,
+      members: [email],
+      roles: { [email]: 'owner' },
+      createdAt: new Date().toISOString(),
+    })
+  )
   return refDoc.id
 }
 
@@ -373,18 +382,18 @@ export function subscribeSubcollection(roomId, subName, _user, cb, orderField = 
 
 export async function addSubItem(roomId, subName, _user, data) {
   if (!db) throw new Error('Firebase is not configured.')
-  const refDoc = await addDoc(collection(db, 'rooms', roomId, subName), data)
+  const refDoc = await withTimeout(addDoc(collection(db, 'rooms', roomId, subName), data))
   return refDoc.id
 }
 
 export async function updateSubItem(roomId, subName, docId, _user, patch) {
   if (!db) throw new Error('Firebase is not configured.')
-  await updateDoc(doc(db, 'rooms', roomId, subName, docId), patch)
+  await withTimeout(updateDoc(doc(db, 'rooms', roomId, subName, docId), patch))
 }
 
 export async function deleteSubItem(roomId, subName, docId, _user) {
   if (!db) throw new Error('Firebase is not configured.')
-  await deleteDoc(doc(db, 'rooms', roomId, subName, docId))
+  await withTimeout(deleteDoc(doc(db, 'rooms', roomId, subName, docId)))
 }
 
 function compressImageToDataUrl(file, maxDim = 900, quality = 0.78) {

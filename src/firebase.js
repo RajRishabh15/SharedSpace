@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { initializeFirestore } from 'firebase/firestore'
 import { getStorage } from 'firebase/storage'
 
 const env = import.meta.env
@@ -27,7 +27,8 @@ let storage = null
 if (isFirebaseConfigured) {
   app = initializeApp(firebaseConfig)
   auth = getAuth(app)
-  db = getFirestore(app)
+  // Auto-detect long polling so Firestore writes don't hang on networks that block WebChannel
+  db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true })
   storage = getStorage(app)
 }
 
