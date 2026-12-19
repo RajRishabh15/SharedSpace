@@ -143,7 +143,7 @@ export default function Dashboard({ user, prefs }) {
   const ownedCount = rooms.filter(r => getUserRole(r, user) === 'owner').length
   const sharedCount = Math.max(0, rooms.length - ownedCount)
 
-  const firstName = (user.displayName || user.email || 'Friend').split(' ')[0]
+  const firstName = (prefs?.displayName || user.displayName || user.email || 'Friend').split(' ')[0]
   const greetingText = `Hey, ${firstName}!`
   const bioText = prefs?.bio || 'Collecting snapshots, doodles, and songs that stay.'
   const typedGreeting = useTypewriter(greetingText, 55, 100)

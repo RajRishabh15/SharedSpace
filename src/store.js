@@ -152,7 +152,17 @@ export function subscribeUserPrefs(uid, cb) {
   const onLocal = e => {
     if (e.detail?.uid === uid) cb({ ...DEFAULT_PREFS, ...e.detail.prefs })
   }
+  const onStorage = e => {
+    if (e.key === `${PREFS_KEY_PREFIX}${uid}` && e.newValue) {
+      try {
+        cb({ ...DEFAULT_PREFS, ...JSON.parse(e.newValue) })
+      } catch {
+        // ignore invalid json
+      }
+    }
+  }
   window.addEventListener(PREFS_EVENT, onLocal)
+  window.addEventListener('storage', onStorage)
 
   let unsubFirestore = () => {}
   if (db) {
@@ -181,6 +191,7 @@ export function subscribeUserPrefs(uid, cb) {
 
   return () => {
     window.removeEventListener(PREFS_EVENT, onLocal)
+    window.removeEventListener('storage', onStorage)
     unsubFirestore()
   }
 }
@@ -195,14 +206,21 @@ function withTimeout(promise, ms = 10000, msg = 'Request timed out. Check your i
 export async function saveUserPrefs(uid, patch) {
   const next = { ...readLocalPrefs(uid), ...patch }
   writeLocalPrefs(uid, next)
+  let syncedToCloud = false
+  let syncError = ''
   if (db && uid) {
     try {
-      await withTimeout(setDoc(doc(db, 'users', uid), next, { merge: true }), 5000)
-    } catch {
-      // Local preferences remain saved even if Firestore is offline or rules aren't published yet
+      // Merge only the changed fields so partial updates on one device never overwrite another device's fields
+      await withTimeout(
+        setDoc(doc(db, 'users', uid), { ...patch, updatedAt: Date.now() }, { merge: true }),
+        8000
+      )
+      syncedToCloud = true
+    } catch (err) {
+      syncError = err?.message || 'Cloud sync failed.'
     }
   }
-  return next
+  return { ...next, syncedToCloud, syncError }
 }
 
 export function getUserRole(room, user) {

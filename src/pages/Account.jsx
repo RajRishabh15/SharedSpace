@@ -38,7 +38,7 @@ function resizeImageToDataUrl(file) {
 }
 
 export default function Account({ user, prefs, onUserUpdated }) {
-  const [displayName, setDisplayName] = useState(user.displayName || '')
+  const [displayName, setDisplayName] = useState(prefs.displayName || user.displayName || '')
   const [bio, setBio] = useState(prefs.bio || '')
   const [mood, setMood] = useState(prefs.mood || MOOD_PRESETS[0])
   const [avatarId, setAvatarId] = useState(prefs.avatarId || 'slime-mint')
@@ -48,11 +48,23 @@ export default function Account({ user, prefs, onUserUpdated }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (prefs.displayName) setDisplayName(prefs.displayName)
     setBio(prefs.bio || '')
     setMood(prefs.mood || MOOD_PRESETS[0])
     setAvatarId(prefs.avatarId || 'slime-mint')
     setCustomPhotoUrl(prefs.customPhotoUrl || '')
-  }, [prefs.bio, prefs.mood, prefs.avatarId, prefs.customPhotoUrl])
+  }, [prefs.displayName, prefs.bio, prefs.mood, prefs.avatarId, prefs.customPhotoUrl])
+
+  const reportSync = (res, okMsg) => {
+    if (res?.syncedToCloud) {
+      setStatus(`${okMsg} Synced across your devices.`)
+    } else if (res?.syncError) {
+      setStatus('')
+      setError(`Saved on this device, but cloud sync failed: ${res.syncError}`)
+    } else {
+      setStatus(okMsg)
+    }
+  }
 
   const handleSaveProfile = async e => {
     e.preventDefault()
@@ -67,8 +79,9 @@ export default function Account({ user, prefs, onUserUpdated }) {
         setError('Please enter a valid http:// or https:// image URL.')
         return
       }
-      if (auth?.currentUser && displayName.trim()) {
-        await updateProfile(auth.currentUser, { displayName: displayName.trim() })
+      const cleanName = displayName.trim()
+      if (auth?.currentUser && cleanName) {
+        await updateProfile(auth.currentUser, { displayName: cleanName })
         try {
           await auth.currentUser.reload()
         } catch {
@@ -76,14 +89,15 @@ export default function Account({ user, prefs, onUserUpdated }) {
         }
         onUserUpdated?.()
       }
-      await saveUserPrefs(user.uid, {
+      const res = await saveUserPrefs(user.uid, {
+        displayName: cleanName || user.displayName || '',
         bio: bio.trim(),
         mood,
         avatarId,
         customPhotoUrl: trimmedPhoto,
       })
       setCustomPhotoUrl(trimmedPhoto)
-      setStatus('Profile saved!')
+      reportSync(res, 'Profile saved!')
     } catch (err) {
       setError(err?.message || 'Unable to save profile.')
     } finally {
@@ -94,7 +108,9 @@ export default function Account({ user, prefs, onUserUpdated }) {
   const handlePickAvatar = async id => {
     setAvatarId(id)
     setCustomPhotoUrl('')
-    await saveUserPrefs(user.uid, { avatarId: id, customPhotoUrl: '' })
+    setError('')
+    const res = await saveUserPrefs(user.uid, { avatarId: id, customPhotoUrl: '' })
+    reportSync(res, 'Avatar updated!')
   }
 
   const handlePhotoUpload = async e => {
@@ -104,20 +120,23 @@ export default function Account({ user, prefs, onUserUpdated }) {
     try {
       const dataUrl = await resizeImageToDataUrl(file)
       setCustomPhotoUrl(dataUrl)
-      await saveUserPrefs(user.uid, { customPhotoUrl: dataUrl })
-      setStatus('Profile picture updated!')
+      const res = await saveUserPrefs(user.uid, { customPhotoUrl: dataUrl })
+      reportSync(res, 'Profile picture updated!')
     } catch (err) {
       setError(err.message)
     }
   }
 
   const handleThemeSelect = async themeId => {
-    await saveUserPrefs(user.uid, { theme: themeId })
-    setStatus('Theme applied!')
+    setError('')
+    const res = await saveUserPrefs(user.uid, { theme: themeId })
+    reportSync(res, 'Theme applied!')
   }
 
   const handleToggleDoodles = async () => {
-    await saveUserPrefs(user.uid, { showFloatingDoodles: !prefs.showFloatingDoodles })
+    setError('')
+    const res = await saveUserPrefs(user.uid, { showFloatingDoodles: !prefs.showFloatingDoodles })
+    reportSync(res, 'Doodles preference saved!')
   }
 
   const handleResetPassword = async () => {

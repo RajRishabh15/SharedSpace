@@ -88,7 +88,7 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
               >
                 <AvatarBadge avatarId={prefs.avatarId} customPhotoUrl={prefs.customPhotoUrl} size="sm" />
                 <span className="hidden max-w-[130px] truncate sm:inline">
-                  {user.displayName || user.email}
+                  {prefs.displayName || user.displayName || user.email}
                 </span>
               </Link>
               <button onClick={onSignOut} className="btn-secondary whitespace-nowrap px-3 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-xs">
