@@ -111,6 +111,67 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
   )
 }
 
+function MobileBottomBar({ user, prefs, isDark, onToggleDark }) {
+  const location = useLocation()
+  const isHome = location.pathname === '/'
+  const isAccount = location.pathname === '/account'
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.65rem+env(safe-area-inset-bottom))] md:hidden">
+      <nav className="glass-nav pointer-events-auto mx-auto flex max-w-md items-center justify-around gap-1 px-2 py-1.5">
+        <Link
+          to="/"
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-bold transition ${
+            isHome
+              ? 'dm-chip-active bg-violet-200/90 text-slate-950'
+              : 'dm-body text-slate-700 hover:bg-sky-50'
+          }`}
+        >
+          <span>{user ? 'Rooms' : 'Home'}</span>
+        </Link>
+
+        {user ? (
+          <Link
+            to="/account"
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-1 text-xs font-bold transition ${
+              isAccount
+                ? 'dm-chip-active bg-violet-200/90 text-slate-950'
+                : 'dm-body text-slate-700 hover:bg-sky-50'
+            }`}
+          >
+            <AvatarBadge avatarId={prefs.avatarId} customPhotoUrl={prefs.customPhotoUrl} size="sm" />
+            <span>Profile</span>
+          </Link>
+        ) : (
+          <>
+            <Link
+              to="/login"
+              className="dm-body flex flex-1 items-center justify-center rounded-full py-1.5 text-xs font-bold text-slate-700"
+            >
+              Log in
+            </Link>
+            <Link
+              to="/signup"
+              className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-xs"
+            >
+              Start
+            </Link>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={onToggleDark}
+          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          className="dm-chip flex items-center justify-center rounded-full border border-slate-900/25 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-800"
+        >
+          {isDark ? '☀️' : '🌙'}
+        </button>
+      </nav>
+    </div>
+  )
+}
+
 function AppShell() {
   const [user, setUser] = useState(isFirebaseConfigured ? undefined : null)
   const [prefs, setPrefs] = useState(() => ({ ...DEFAULT_PREFS, theme: readGuestTheme() }))
@@ -207,7 +268,7 @@ function AppShell() {
           onSignOut={handleSignOut}
         />
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-24 pt-20 sm:px-6 sm:pb-16 sm:pt-24">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-28 pt-20 sm:px-6 md:pb-16 sm:pt-24">
           {user !== undefined && (
             <Suspense fallback={<LoadingScreen isDark={isDark} label="Opening page…" />}>
               <Routes>
@@ -235,6 +296,13 @@ function AppShell() {
             </Suspense>
           )}
         </main>
+
+        <MobileBottomBar
+          user={user === undefined ? null : user}
+          prefs={prefs}
+          isDark={isDark}
+          onToggleDark={handleToggleDark}
+        />
       </div>
     </div>
   )

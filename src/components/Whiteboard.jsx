@@ -456,7 +456,7 @@ export default function Whiteboard({ roomId, user, canEdit, isDark = false }) {
             ref={canvasRef}
             width="960"
             height="520"
-            className={`block w-full touch-none ${
+            className={`block min-h-[280px] w-full touch-none sm:min-h-0 ${
               !canEdit
                 ? 'cursor-default'
                 : tool === 'text'

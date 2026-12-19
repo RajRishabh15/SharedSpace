@@ -1,0 +1,17 @@
+{
+  "name": "Memory Rooms",
+  "short_name": "Memory Rooms",
+  "description": "Private shared memory albums, Apple-style timelines, collaborative whiteboards, music, videos, and time capsules.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fbff",
+  "theme_color": "#c4b5fd",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

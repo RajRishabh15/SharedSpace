@@ -44,6 +44,7 @@ export default function MemoriesWall({ roomId, user, canEdit, isOwner = false })
   const [commentDrafts, setCommentDrafts] = useState({})
   const [editingId, setEditingId] = useState(null)
   const [editDraft, setEditDraft] = useState({ text: '', date: '', location: '' })
+  const [composerOpen, setComposerOpen] = useState(false)
 
   useEffect(() => subscribeSubcollection(roomId, 'memories', user, setItems, 'date'), [roomId, user])
 
@@ -261,10 +262,28 @@ export default function MemoriesWall({ roomId, user, canEdit, isOwner = false })
     }
   }
 
+  const showForm = composerOpen || items.length === 0
+
   return (
     <div className="space-y-6">
       {canEdit && (
-        <form onSubmit={save} className="glass-surface space-y-3.5">
+        <div className="space-y-3">
+          {items.length > 0 && (
+            <div className="flex justify-end sm:hidden">
+              <button
+                type="button"
+                onClick={() => setComposerOpen(o => !o)}
+                className="btn px-5 py-2 text-xs"
+              >
+                {composerOpen ? 'Hide Form ×' : '+ Add Photo / Voice Memory'}
+              </button>
+            </div>
+          )}
+
+          <form
+            onSubmit={save}
+            className={`glass-surface space-y-3.5 ${showForm ? 'block' : 'hidden sm:block'}`}
+          >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <StickerCamera className="h-7 w-7" />
@@ -381,7 +400,8 @@ export default function MemoriesWall({ roomId, user, canEdit, isOwner = false })
               </button>
             </div>
           </div>
-        </form>
+          </form>
+        </div>
       )}
 
       {items.length === 0 ? (

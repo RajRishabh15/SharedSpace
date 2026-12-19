@@ -209,7 +209,7 @@ export default function Room({ user, isDark = false }) {
       {/* Album Header Card with Cover Banner */}
       <section className="glass-panel overflow-hidden p-0">
         <div
-          className={`relative h-28 w-full border-b-2 border-slate-900 bg-gradient-to-r ${coverGrad} sm:h-36`}
+          className={`relative h-24 w-full border-b-2 border-slate-900 bg-gradient-to-r ${coverGrad} sm:h-36`}
         >
           {safeCover && (
             <img src={safeCover} alt={room.title} className="h-full w-full object-cover" />
@@ -417,7 +417,7 @@ export default function Room({ user, isDark = false }) {
           </AnimatePresence>
 
           {/* Album Section Tab Dock with Counts */}
-          <div className="dm-chip flex w-full gap-1.5 overflow-x-auto rounded-full border-2 border-slate-900 bg-white/85 p-1.5 shadow-[0_3px_0_#0f172a] sm:inline-flex sm:w-auto sm:flex-wrap sm:overflow-visible">
+          <div className="dm-chip flex w-full snap-x snap-mandatory gap-1.5 overflow-x-auto rounded-full border-2 border-slate-900 bg-white/85 p-1.5 shadow-[0_3px_0_#0f172a] sm:inline-flex sm:w-auto sm:flex-wrap sm:overflow-visible">
             {TABS.map(({ id: tabId, label, Icon }) => {
               const active = tab === tabId
               const count = counts[tabId] || 0

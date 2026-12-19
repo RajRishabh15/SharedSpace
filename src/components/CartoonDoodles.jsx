@@ -817,7 +817,7 @@ export function FloatingStickers() {
         </div>
 
         {/* Mobile & Tablet compact bottom doodle dock (<1024px) */}
-        <div className="dm-chip pointer-events-auto fixed bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-slate-900 bg-white/90 px-3 py-1.5 shadow-[0_4px_0_#0f172a] backdrop-blur-md lg:hidden">
+        <div className="dm-chip pointer-events-auto fixed bottom-20 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-2 border-slate-900 bg-white/90 px-3 py-1.5 shadow-[0_4px_0_#0f172a] backdrop-blur-md md:bottom-4 lg:hidden">
           <button
             type="button"
             onClick={() => {
