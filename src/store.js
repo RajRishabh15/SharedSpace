@@ -95,7 +95,7 @@ export const DEFAULT_PREFS = {
   showFloatingDoodles: true,
 }
 
-export const BETA_LOCK_LOGIN = true
+export const BETA_LOCK_LOGIN = false
 
 const PREFS_KEY_PREFIX = 'memory_rooms_prefs_'
 const PREFS_EVENT = 'memory-rooms-prefs-change'

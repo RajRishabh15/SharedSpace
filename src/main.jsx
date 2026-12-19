@@ -6,6 +6,7 @@ import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth, isFirebaseConfigured } from './firebase'
 import {
   APP_THEMES,
+  BETA_LOCK_LOGIN,
   DEFAULT_PREFS,
   endTesterSession,
   readTesterSession,
@@ -111,13 +112,19 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
               <Link to="/login" className="btn-secondary whitespace-nowrap px-4 py-1.5 text-xs">
                 Log in
               </Link>
-              <button
-                type="button"
-                onClick={() => startTesterSession('Beta Tester')}
-                className="btn whitespace-nowrap px-4 py-1.5 text-xs"
-              >
-                Join as a Tester
-              </button>
+              {BETA_LOCK_LOGIN ? (
+                <button
+                  type="button"
+                  onClick={() => startTesterSession('Beta Tester')}
+                  className="btn whitespace-nowrap px-4 py-1.5 text-xs"
+                >
+                  Join as a Tester
+                </button>
+              ) : (
+                <Link to="/signup" className="btn whitespace-nowrap px-4 py-1.5 text-xs">
+                  Start a Memory
+                </Link>
+              )}
             </div>
           )}
         </div>
@@ -165,13 +172,19 @@ function MobileBottomBar({ user, prefs, isDark, onToggleDark }) {
             >
               Log in
             </Link>
-            <button
-              type="button"
-              onClick={() => startTesterSession('Beta Tester')}
-              className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-xs"
-            >
-              Join as Tester
-            </button>
+            {BETA_LOCK_LOGIN ? (
+              <button
+                type="button"
+                onClick={() => startTesterSession('Beta Tester')}
+                className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-xs"
+              >
+                Join as Tester
+              </button>
+            ) : (
+              <Link to="/signup" className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-xs">
+                Start
+              </Link>
+            )}
           </>
         )}
 
