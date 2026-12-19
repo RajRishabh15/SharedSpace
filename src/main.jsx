@@ -51,7 +51,7 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
           {user && (isRoom || isAccount) && (
             <Link
               to="/"
-              className="dm-chip inline-flex shrink-0 rounded-full border-2 border-slate-900 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:bg-sky-50 sm:px-3 sm:py-1 sm:text-xs"
+              className="dm-chip hidden shrink-0 rounded-full border-2 border-slate-900 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:bg-sky-50 md:inline-flex md:px-3 md:py-1 md:text-xs"
             >
               Rooms
             </Link>
@@ -64,7 +64,9 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
             onClick={onToggleDark}
             title={isDark ? 'Switch back to light theme' : 'Switch to Midnight Dark theme'}
             aria-label={isDark ? 'Switch back to light theme' : 'Switch to Midnight Dark theme'}
-            className="dm-theme-toggle flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-white text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:-translate-y-0.5 hover:bg-violet-100 sm:h-9 sm:w-9"
+            className={`dm-theme-toggle h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-white text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:-translate-y-0.5 hover:bg-violet-100 sm:h-9 sm:w-9 ${
+              user ? 'hidden md:flex' : 'flex'
+            }`}
           >
             {isDark ? (
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -82,7 +84,7 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
             <>
               <Link
                 to="/account"
-                className={`flex items-center gap-1.5 rounded-full border-2 border-slate-900 py-0.5 pl-0.5 pr-1 sm:gap-2 sm:pl-1 sm:pr-3 text-xs font-bold transition hover:-translate-y-0.5 ${isAccount ? 'dm-chip-active bg-violet-200 text-slate-950' : 'dm-chip bg-white text-slate-800 hover:bg-sky-50'
+                className={`hidden items-center gap-1.5 rounded-full border-2 border-slate-900 py-0.5 pl-0.5 pr-1 md:flex sm:gap-2 sm:pl-1 sm:pr-3 text-xs font-bold transition hover:-translate-y-0.5 ${isAccount ? 'dm-chip-active bg-violet-200 text-slate-950' : 'dm-chip bg-white text-slate-800 hover:bg-sky-50'
                   } shadow-[0_2px_0_#0f172a]`}
                 title="Account, Profile & Themes"
               >
@@ -96,14 +98,14 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
               </button>
             </>
           ) : (
-            <>
-              <Link to="/login" className="btn-secondary whitespace-nowrap px-3 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-xs">
+            <div className="hidden items-center gap-2 md:flex">
+              <Link to="/login" className="btn-secondary whitespace-nowrap px-4 py-1.5 text-xs">
                 Log in
               </Link>
-              <Link to="/signup" className="btn whitespace-nowrap px-3 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-xs">
+              <Link to="/signup" className="btn whitespace-nowrap px-4 py-1.5 text-xs">
                 Start a Memory
               </Link>
-            </>
+            </div>
           )}
         </div>
       </nav>
@@ -159,14 +161,16 @@ function MobileBottomBar({ user, prefs, isDark, onToggleDark }) {
           </>
         )}
 
-        <button
-          type="button"
-          onClick={onToggleDark}
-          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-          className="dm-chip flex items-center justify-center rounded-full border border-slate-900/25 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-800"
-        >
-          {isDark ? '☀️' : '🌙'}
-        </button>
+        {user && (
+          <button
+            type="button"
+            onClick={onToggleDark}
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="dm-chip flex items-center justify-center rounded-full border border-slate-900/25 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-800"
+          >
+            {isDark ? '☀️' : '🌙'}
+          </button>
+        )}
       </nav>
     </div>
   )
