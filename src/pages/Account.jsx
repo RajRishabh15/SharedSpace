@@ -80,10 +80,16 @@ export default function Account({ user, prefs, onUserUpdated }) {
         return
       }
       const cleanName = displayName.trim()
-      if (auth?.currentUser && cleanName) {
-        await updateProfile(auth.currentUser, { displayName: cleanName })
+      if (auth?.currentUser && cleanName && cleanName !== (user.displayName || '')) {
+        await Promise.race([
+          updateProfile(auth.currentUser, { displayName: cleanName }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Profile update timed out.')), 8000)),
+        ])
         try {
-          await auth.currentUser.reload()
+          await Promise.race([
+            auth.currentUser.reload(),
+            new Promise(resolve => setTimeout(resolve, 4000)),
+          ])
         } catch {
           // ignore reload failure if profile already updated locally
         }

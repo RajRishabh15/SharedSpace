@@ -2,7 +2,7 @@ import LineSpiral from './LineSpiral'
 
 const SPIRAL_COLORS = ['#38bdf8', '#34d399', '#a78bfa', '#f472b6']
 
-export default function LoadingScreen({ label = 'Opening Memory Rooms…', fullScreen = false, isDark = false }) {
+export default function LoadingScreen({ label = 'Opening Memory Rooms…', fullScreen = true, isDark = false }) {
   if (fullScreen) {
     return (
       <div
