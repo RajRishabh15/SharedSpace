@@ -73,9 +73,7 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
             onClick={onToggleDark}
             title={isDark ? 'Switch back to light theme' : 'Switch to Midnight Dark theme'}
             aria-label={isDark ? 'Switch back to light theme' : 'Switch to Midnight Dark theme'}
-            className={`dm-theme-toggle h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-white text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:-translate-y-0.5 hover:bg-violet-100 sm:h-9 sm:w-9 ${
-              user ? 'hidden md:flex' : 'flex'
-            }`}
+            className="dm-theme-toggle hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-white text-slate-800 shadow-[0_2px_0_#0f172a] transition hover:-translate-y-0.5 hover:bg-violet-100 md:flex sm:h-9 sm:w-9"
           >
             {isDark ? (
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -107,14 +105,16 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
               </button>
             </>
           ) : (
-            <div className="hidden items-center gap-2 md:flex">
-              <Link to="/login" className="btn-secondary whitespace-nowrap px-4 py-1.5 text-xs">
-                Log in
-              </Link>
-              <Link to="/tester" className="btn whitespace-nowrap px-4 py-1.5 text-xs">
-                Join as a Tester
-              </Link>
-            </div>
+            <>
+              <span className="glass-pill dm-chip border-slate-900 bg-violet-100/90 py-0.5 text-[10px] text-slate-900 md:hidden">
+                Early Beta
+              </span>
+              <div className="hidden items-center gap-2 md:flex">
+                <Link to="/tester" className="btn whitespace-nowrap px-4 py-1.5 text-xs">
+                  Join as a Tester
+                </Link>
+              </div>
+            </>
           )}
         </div>
       </nav>
@@ -154,29 +154,19 @@ function MobileBottomBar({ user, prefs, isDark, onToggleDark }) {
             <span>Profile</span>
           </Link>
         ) : (
-          <>
-            <Link
-              to="/login"
-              className="dm-body flex flex-1 items-center justify-center rounded-full py-1.5 text-xs font-bold text-slate-700"
-            >
-              Log in
-            </Link>
-            <Link to="/tester" className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-center text-xs">
-              Join as Tester
-            </Link>
-          </>
+          <Link to="/tester" className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-center text-xs">
+            Join Beta →
+          </Link>
         )}
 
-        {user && (
-          <button
-            type="button"
-            onClick={onToggleDark}
-            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="dm-chip flex items-center justify-center rounded-full border border-slate-900/25 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-800"
-          >
-            {isDark ? '☀️' : '🌙'}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onToggleDark}
+          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          className="dm-chip flex h-8 w-9 shrink-0 items-center justify-center rounded-full border border-slate-900/25 bg-white/80 text-xs font-bold text-slate-800"
+        >
+          {isDark ? '☀️' : '🌙'}
+        </button>
       </nav>
     </div>
   )
@@ -263,7 +253,7 @@ function AppShell() {
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="fixed inset-0 z-50"
           >
-            <LoadingScreen fullScreen isDark={isDark} label="Loading Memory Rooms…" />
+            <LoadingScreen fullScreen isDark={isDark} label="Getting your rooms ready…" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -286,16 +276,16 @@ function AppShell() {
           onSignOut={handleSignOut}
         />
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-28 pt-20 sm:px-6 md:pb-16 sm:pt-24">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-24 pt-[4.5rem] sm:px-6 sm:pt-24 md:pb-16">
           {user !== undefined && (
-            <Suspense fallback={<LoadingScreen isDark={isDark} label="Opening page…" />}>
+            <Suspense fallback={<LoadingScreen isDark={isDark} label="Turning the page…" />}>
               <Routes>
                 <Route path="/" element={user ? <Dashboard user={user} prefs={prefs} /> : <Landing />} />
-                <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
-                <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
+                <Route path="/login" element={<Navigate to="/tester" replace />} />
+                <Route path="/signup" element={<Navigate to="/tester" replace />} />
                 <Route path="/tester" element={user ? <Navigate to="/" replace /> : <Tester />} />
-                <Route path="/room/:id" element={user ? <Room user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
-                <Route path="/join/:roomId" element={user ? <JoinRoom user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
+                <Route path="/room/:id" element={user ? <Room user={user} isDark={isDark} /> : <Navigate to="/tester" replace />} />
+                <Route path="/join/:roomId" element={user ? <JoinRoom user={user} isDark={isDark} /> : <Navigate to="/tester" replace />} />
                 <Route
                   path="/account"
                   element={
@@ -306,7 +296,7 @@ function AppShell() {
                         onUserUpdated={() => setRefreshTick(t => t + 1)}
                       />
                     ) : (
-                      <Navigate to="/login" replace />
+                      <Navigate to="/tester" replace />
                     )
                   }
                 />

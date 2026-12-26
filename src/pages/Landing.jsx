@@ -9,6 +9,7 @@ import {
   useTransform,
 } from 'framer-motion'
 import { ROOM_CATEGORIES } from '../store'
+import { ScrollRevealGroup, SplitText, SpotlightCard } from '../components/ReactBits'
 import {
   CartoonBeachScene,
   CartoonRoadTripScene,
@@ -25,47 +26,77 @@ import {
   StickerPlane,
   StickerStar,
 } from '../components/CartoonDoodles'
+import SlimeBuddy from '../components/SlimeBuddy'
 
 const CHAPTERS = [
-  { id: 'Memories', label: '01 · Photo Spread', folio: 'Pages 01 — 02' },
+  { id: 'Memories', label: '01 · Photos', folio: 'Pages 01 — 02' },
   { id: 'Sketchbook', label: '02 · Sketchbook', folio: 'Pages 03 — 04' },
-  { id: 'Soundtrack', label: '03 · Liner Notes', folio: 'Pages 05 — 06' },
-  { id: 'Capsule', label: '04 · Sealed Letter', folio: 'Pages 07 — 08' },
+  { id: 'Soundtrack', label: '03 · Soundtrack', folio: 'Pages 05 — 06' },
+  { id: 'Capsule', label: '04 · Time Capsule', folio: 'Pages 07 — 08' },
+]
+
+const HOW_IT_WORKS = [
+  {
+    step: '01',
+    title: 'Open a private room',
+    desc: 'Pick a shelf for a trip, hostel days, or family — only the people you invite can step inside.',
+    badgeBg: 'bg-sky-100',
+    Icon: StickerCamera,
+  },
+  {
+    step: '02',
+    title: 'Drop photos, doodles & songs',
+    desc: 'Everyone pins snapshots, sticky notes, playlists, and YouTube clips onto one living board.',
+    badgeBg: 'bg-emerald-100',
+    Icon: StickerCassette,
+  },
+  {
+    step: '03',
+    title: 'Revisit or lock for later',
+    desc: 'Scroll your memories on a clean timeline, or seal a letter that stays hidden until a future date.',
+    badgeBg: 'bg-violet-100',
+    Icon: StickerCapsule,
+  },
 ]
 
 const EDITIONS = [
   {
     title: 'Road Trips',
-    desc: 'Highway stops, car playlists, and every blurry night photo kept in order.',
+    desc: 'Highway chai stops, car playlists, and every blurry midnight photo kept in order.',
     bg: 'bg-sky-50/90',
     Icon: StickerPlane,
   },
   {
     title: 'Family Archive',
-    desc: 'Birthdays, old scanned prints, and milestones even grandparents can browse.',
+    desc: 'Birthdays, old scanned prints, and little milestones that even grandparents can browse easily.',
     bg: 'bg-emerald-50/90',
     Icon: StickerCamera,
   },
   {
     title: 'College Hostel',
-    desc: 'Late-night chai runs, fest clips, and farewell notes before everyone moves out.',
+    desc: 'Late-night Maggie runs, fest clips, and goodbye notes before everyone packs up.',
     bg: 'bg-violet-50/90',
     Icon: StickerCassette,
   },
   {
     title: 'Friend Circles',
-    desc: 'The doodles, inside jokes, and songs that usually get buried in group chats.',
+    desc: 'The doodles, inside jokes, and songs that usually get buried under 400 chat messages.',
     bg: 'bg-pink-50/90',
     Icon: StickerStar,
   },
+]
+
+const FOOTER_QUOTES = [
+  "Hey! I'm Memo. Want to try Memory Rooms early?",
+  'We are letting testers in slowly so it feels super smooth!',
+  'Drop your name & email — no spam, just your invite!',
 ]
 
 function PolaroidCard({ title, meta, stamp, backNote, backTag, tiltClass, tapeColor, Scene, backClass }) {
   const [flipped, setFlipped] = useState(false)
 
   return (
-    <div style={{ perspective: '1000px' }} className={`relative mx-auto w-full max-w-[260px] sm:max-w-none ${tiltClass}`}>
-      {/* Cartoon Washi Tape holding the Polaroid */}
+    <div style={{ perspective: '1000px' }} className={`relative mx-auto w-full max-w-[300px] sm:max-w-none ${tiltClass}`}>
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute -top-2.5 left-1/2 z-20 h-5 w-16 -translate-x-1/2 -rotate-2 rounded-md border-2 border-slate-900 ${tapeColor} shadow-[0_2px_0_#0f172a]`}
@@ -74,12 +105,12 @@ function PolaroidCard({ title, meta, stamp, backNote, backTag, tiltClass, tapeCo
       <motion.button
         type="button"
         onClick={() => setFlipped(f => !f)}
-        whileHover={{ y: -6, scale: 1.03 }}
-        whileTap={{ scale: 0.97 }}
+        whileHover={{ y: -5, scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ type: 'spring', stiffness: 240, damping: 20 }}
         style={{ transformStyle: 'preserve-3d' }}
-        className="relative block h-56 w-full cursor-pointer text-left focus:outline-none"
+        className="relative block h-60 w-full cursor-pointer text-left focus:outline-none sm:h-[15.25rem]"
         aria-label={`Flip ${title} memory card`}
       >
         {/* Front Side */}
@@ -89,29 +120,31 @@ function PolaroidCard({ title, meta, stamp, backNote, backTag, tiltClass, tapeCo
         >
           <div className="relative h-36 overflow-hidden rounded-xl border-2 border-slate-900">
             <Scene />
-            <div className="absolute left-2 right-2 top-2 flex items-center justify-between">
-              <span className="rounded-full border border-slate-900 bg-white/90 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-900">
-                {stamp}
-              </span>
-              <span className="rounded-full border border-slate-900 bg-pink-200 px-2 py-0.5 font-mono text-[9px] font-bold text-slate-900">
-                Flip ↻
-              </span>
-            </div>
+            <span className="absolute bottom-2 left-2 whitespace-nowrap rounded-full border border-slate-900 bg-white/95 px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-900 shadow-[0_1px_0_#0f172a]">
+              {stamp}
+            </span>
           </div>
-          <div className="px-1 pb-1 pt-2">
-            <p className="font-cartoon text-sm font-semibold text-slate-950">{title}</p>
-            <p className="mt-0.5 font-mono text-[10px] font-bold text-slate-500">{meta}</p>
+          <div className="flex items-end justify-between gap-2 px-1 pb-0.5 pt-2">
+            <div className="min-w-0">
+              <p className="truncate font-cartoon text-sm font-semibold text-slate-950">{title}</p>
+              <p className="mt-0.5 truncate font-mono text-[10px] font-bold text-slate-500">{meta}</p>
+            </div>
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-slate-900 bg-pink-200 px-2 py-0.5 font-mono text-[9px] font-bold text-slate-900">
+              Flip ↻
+            </span>
           </div>
         </div>
 
-        {/* Back Side (Handwritten Print Note) */}
+        {/* Back Side */}
         <div
           style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
           className={`absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-slate-900 p-4 shadow-[0_5px_0_#0f172a] ${backClass}`}
         >
-          <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-widest text-slate-600">
+          <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-600">
             <span>{backTag}</span>
-            <span className="rounded-full border border-slate-900 bg-white px-2 py-0.5 text-slate-900">Flip ↻</span>
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-slate-900 bg-white px-2 py-0.5 text-slate-900">
+              Flip ↻
+            </span>
           </div>
           <p className="font-cartoon text-base leading-snug text-slate-900">&ldquo;{backNote}&rdquo;</p>
           <p className="font-mono text-[10px] font-bold text-slate-600">{meta}</p>
@@ -199,7 +232,6 @@ function MiniDoodlePad() {
           </svg>
         )}
 
-        {/* Active Cartoon Stickers on the Sketchbook */}
         {stamps.includes('camera') && (
           <motion.div
             initial={{ scale: 0, rotate: -15 }}
@@ -222,7 +254,7 @@ function MiniDoodlePad() {
           <motion.div
             initial={{ scale: 0, rotate: -10 }}
             animate={{ scale: 1, rotate: 4 }}
-            className="pointer-events-none absolute right-16 bottom-10"
+            className="pointer-events-none absolute bottom-10 right-16"
           >
             <StickerPlane className="h-10 w-10" />
           </motion.div>
@@ -231,7 +263,7 @@ function MiniDoodlePad() {
           <motion.div
             initial={{ scale: 0, rotate: -12 }}
             animate={{ scale: 1, rotate: -6 }}
-            className="pointer-events-none absolute left-16 bottom-10"
+            className="pointer-events-none absolute bottom-10 left-16"
           >
             <DoodleHeart className="h-9 w-9" />
           </motion.div>
@@ -249,7 +281,7 @@ function MiniDoodlePad() {
           <motion.div
             initial={{ scale: 0, rotate: -8 }}
             animate={{ scale: 1, rotate: 10 }}
-            className="pointer-events-none absolute right-4 bottom-10"
+            className="pointer-events-none absolute bottom-10 right-4"
           >
             <DoodleMusicNote className="h-9 w-9" />
           </motion.div>
@@ -274,8 +306,9 @@ function MiniDoodlePad() {
                 key={c}
                 type="button"
                 onClick={() => setInkColor(c)}
-                className={`h-4 w-4 rounded-full border-2 transition ${inkColor === c ? 'scale-125 border-slate-900' : 'border-white'
-                  }`}
+                className={`h-4 w-4 rounded-full border-2 transition ${
+                  inkColor === c ? 'scale-125 border-slate-900' : 'border-white'
+                }`}
                 style={{ backgroundColor: c }}
                 aria-label="Pick doodle ink color"
               />
@@ -293,7 +326,6 @@ function MiniDoodlePad() {
         </div>
       </div>
 
-      {/* Sticker Toggle Tray */}
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">Stickers:</span>
         {[
@@ -308,8 +340,9 @@ function MiniDoodlePad() {
             key={s.id}
             type="button"
             onClick={() => toggleStamp(s.id)}
-            className={`rounded-full border-2 border-slate-900 px-2.5 py-0.5 text-[11px] font-bold transition active:translate-y-0.5 ${stamps.includes(s.id) ? 'bg-emerald-200 text-slate-900' : 'bg-white text-slate-500 hover:bg-sky-50'
-              }`}
+            className={`rounded-full border-2 border-slate-900 px-2.5 py-0.5 text-[11px] font-bold transition active:translate-y-0.5 ${
+              stamps.includes(s.id) ? 'bg-emerald-200 text-slate-900' : 'bg-white text-slate-500 hover:bg-sky-50'
+            }`}
           >
             {stamps.includes(s.id) ? `✓ ${s.label}` : `+ ${s.label}`}
           </button>
@@ -339,13 +372,14 @@ export default function Landing() {
   const my = useMotionValue(0.5)
   const sx = useSpring(mx, { stiffness: 140, damping: 20 })
   const sy = useSpring(my, { stiffness: 140, damping: 20 })
-  const rotateY = useTransform(sx, [0, 1], [-4.5, 4.5])
-  const rotateX = useTransform(sy, [0, 1], [3.5, -3.5])
+  const rotateY = useTransform(sx, [0, 1], [-4, 4])
+  const rotateX = useTransform(sy, [0, 1], [3, -3])
   const glareX = useTransform(sx, [0, 1], ['15%', '85%'])
   const glareY = useTransform(sy, [0, 1], ['15%', '85%'])
-  const glareBg = useMotionTemplate`radial-gradient(520px circle at ${glareX} ${glareY}, rgba(255,255,255,0.5), transparent 65%)`
+  const glareBg = useMotionTemplate`radial-gradient(520px circle at ${glareX} ${glareY}, rgba(255,255,255,0.48), transparent 65%)`
 
   const handleBookMove = e => {
+    if (e.pointerType !== 'mouse') return
     const rect = e.currentTarget.getBoundingClientRect()
     mx.set((e.clientX - rect.left) / rect.width)
     my.set((e.clientY - rect.top) / rect.height)
@@ -357,8 +391,8 @@ export default function Landing() {
   }
 
   return (
-    <div className="space-y-9 pb-12 pt-3 sm:pt-8">
-      {/* 3D Interactive Cartoon Photo Album Spread */}
+    <div className="space-y-9 pb-10 pt-1 sm:space-y-12 sm:pb-14 sm:pt-8">
+      {/* 1. Hero: 3D Interactive Photo Album Spread */}
       <div style={{ perspective: '1800px' }}>
         <motion.section
           onPointerMove={handleBookMove}
@@ -367,7 +401,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 20, rotateX: 8 }}
           animate={{ opacity: 1, y: 0, rotateX: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="glass-panel relative overflow-hidden p-3 sm:p-5"
+          className="glass-panel relative overflow-hidden p-2.5 sm:p-5"
         >
           <motion.div
             aria-hidden="true"
@@ -379,7 +413,7 @@ export default function Landing() {
             style={{ transformStyle: 'preserve-3d' }}
             className="dm-album-spread relative grid overflow-hidden rounded-[1.5rem] border-2 border-slate-900 bg-gradient-to-br from-white via-sky-50/70 to-pink-50/75 lg:grid-cols-2"
           >
-            {/* Center Book Spine / Binding Seam */}
+            {/* Center Book Spine */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-8 -translate-x-1/2 lg:flex lg:flex-col lg:items-center lg:justify-evenly"
@@ -395,17 +429,17 @@ export default function Landing() {
             </div>
 
             {/* Left Album Page */}
-            <div className="dm-divider relative z-10 flex flex-col justify-between gap-6 border-b-2 border-slate-900 p-5 sm:gap-8 sm:p-8 lg:border-b-0 lg:border-r-2 lg:border-slate-900 lg:p-9">
+            <div className="dm-divider relative z-10 flex flex-col justify-between gap-5 border-b-2 border-slate-900 p-4 sm:gap-8 sm:p-8 lg:border-b-0 lg:border-r-2 lg:border-slate-900 lg:p-9">
               <div className="dm-muted flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-widest text-slate-500">
-                <span>Private By Invite</span>
-                <span>Shared Archive</span>
+                <span>Invite-Only</span>
+                <span>Made for Your Circle</span>
               </div>
 
               <div className="space-y-5">
                 <div className="flex items-center gap-3">
                   <span className="glass-pill border-slate-900 bg-pink-200 font-mono text-[11px] uppercase tracking-widest text-slate-900">
                     <span className="h-2 w-2 rounded-full border border-slate-900 bg-emerald-300" />
-                    Shared Memory Space
+                    Your Private Scrapbook
                   </span>
                   <motion.div
                     whileHover={{ rotate: 14, scale: 1.15 }}
@@ -419,30 +453,34 @@ export default function Landing() {
                 </div>
 
                 <div>
-                  <h1 className="dm-heading font-cartoon text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
-                    One place for the memories you don&apos;t want lost in group chats.
-                  </h1>
-                  <DoodleSquiggle className="mt-2 h-4 w-40" />
+                  <SplitText
+                    as="h1"
+                    text="Keep the good moments out of messy group chats."
+                    className="dm-heading font-cartoon text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]"
+                  />
+                  <DoodleSquiggle className="mt-2.5 h-4 w-40" />
                 </div>
 
                 <p className="dm-body max-w-md text-sm font-semibold leading-relaxed text-slate-600 sm:text-base">
-                  Open a private room for a trip, your college years, or family photos. Add pictures to a timeline,
-                  doodle on a shared board, save the songs you played on repeat, and lock letters for later.
+                  Make a cozy room for a trip, your college days, or family photos. Pin snapshots to a timeline,
+                  doodle together on a shared board, save the songs you played on repeat, and lock letters for later.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Link to="/tester" className="btn px-7 py-3 text-sm">
-                    Join as a Tester →
-                  </Link>
-                  <Link to="/login" className="btn-secondary px-6 py-3 text-sm">
-                    Log in (Beta Locked)
-                  </Link>
+                <div className="space-y-2.5 pt-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link to="/tester" className="btn px-7 py-3 text-sm">
+                      Join as a Tester →
+                    </Link>
+                  </div>
+                  <p className="dm-muted text-xs font-semibold text-slate-500">
+                    Currently in early beta — drop your name &amp; email to try it out first.
+                  </p>
                 </div>
               </div>
 
-              <div className="dm-divider space-y-3 border-t-2 border-dashed border-slate-900/15 pt-5">
+              <div className="dm-divider space-y-2.5 border-t-2 border-dashed border-slate-900/15 pt-5">
                 <p className="dm-muted font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                  Album Shelves
+                  Rooms you can make
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {ROOM_CATEGORIES.map(cat => (
@@ -455,27 +493,29 @@ export default function Landing() {
               </div>
             </div>
 
-            {/* Right Album Page: 3D Page-Turning Interactive Scrapbook */}
+            {/* Right Album Page: Interactive Scrapbook */}
             <div
               style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
-              className="dm-album-right relative z-10 flex flex-col justify-between gap-5 bg-white/45 p-5 sm:gap-6 sm:p-8 lg:p-9"
+              className="dm-album-right relative z-10 flex flex-col justify-between gap-4 bg-white/45 p-4 sm:gap-6 sm:p-8 lg:p-9"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div>
-                    <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700">
-                      {chapter.folio}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="min-w-0">
+                    <p className="dm-accent truncate font-mono text-[10px] font-bold uppercase tracking-widest text-violet-700 sm:text-[11px]">
+                      {chapter.folio} · Interactive
                     </p>
-                    <h2 className="dm-heading mt-0.5 font-cartoon text-2xl font-bold text-slate-950">Goa Trip &apos;24</h2>
+                    <h2 className="dm-heading mt-0.5 truncate font-cartoon text-xl font-bold text-slate-950 sm:text-2xl">
+                      Goa Trip &apos;24
+                    </h2>
                   </div>
-                  <DoodleCloud className="h-8 w-12" />
+                  <DoodleCloud className="hidden h-8 w-12 shrink-0 sm:block" />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => goChapter(chapterState.index - 1)}
-                    className="btn-icon font-bold"
+                    className="btn-icon h-8 w-8 font-bold sm:h-9 sm:w-9"
                     aria-label="Previous album page"
                   >
                     ←
@@ -483,7 +523,7 @@ export default function Landing() {
                   <button
                     type="button"
                     onClick={() => goChapter(chapterState.index + 1)}
-                    className="btn-icon font-bold"
+                    className="btn-icon h-8 w-8 font-bold sm:h-9 sm:w-9"
                     aria-label="Next album page"
                   >
                     →
@@ -503,14 +543,14 @@ export default function Landing() {
                   >
                     {chapter.id === 'Memories' && (
                       <div className="space-y-4">
-                        <div className="grid gap-5 pt-2 sm:grid-cols-2">
+                        <div className="grid gap-6 pt-2 sm:grid-cols-2 sm:gap-5">
                           <PolaroidCard
                             title="Golden hour on the rocks"
                             meta="Feb 14, 2024 · Maya"
                             stamp="Anjuna · 18:14"
                             backTag="Print #014"
-                            backNote="Sam lost his flip-flop to the tide five minutes after this was taken."
-                            tiltClass="-rotate-2"
+                            backNote="Sam lost his flip-flop to the waves five minutes after we took this."
+                            tiltClass="sm:-rotate-2"
                             tapeColor="bg-sky-200"
                             Scene={CartoonBeachScene}
                             backClass="bg-gradient-to-br from-pink-100 via-white to-violet-100"
@@ -521,8 +561,8 @@ export default function Landing() {
                             meta="Feb 12, 2024 · Sam"
                             stamp="NH-66 · 04:40"
                             backTag="Print #008"
-                            backNote="Stopped at a roadside stall with zero sleep and three cameras."
-                            tiltClass="rotate-2 sm:mt-4"
+                            backNote="Stopped at a tiny highway stall with zero sleep and three cameras."
+                            tiltClass="sm:rotate-2 sm:mt-4"
                             tapeColor="bg-emerald-200"
                             Scene={CartoonRoadTripScene}
                             backClass="bg-gradient-to-br from-sky-100 via-white to-emerald-100"
@@ -533,7 +573,7 @@ export default function Landing() {
                           <div className="flex items-center gap-2">
                             <DoodleArrow className="h-5 w-8 -rotate-12" />
                             <span className="dm-body font-bold italic text-slate-700">
-                              &ldquo;Click a photo to flip it!&rdquo;
+                              Tap a photo to flip it over
                             </span>
                           </div>
                           <div className="flex gap-2">
@@ -566,14 +606,14 @@ export default function Landing() {
                             whileHover={{ scale: 1.03, rotate: -1.5 }}
                             className="rounded-2xl border-2 border-slate-900 bg-emerald-100 p-3 text-xs text-slate-900 shadow-[0_3px_0_#0f172a]"
                           >
-                            <p className="font-bold">Next volume: Coorg coffee estate in Nov</p>
+                            <p className="font-bold">Next trip: Coorg coffee estate in Nov</p>
                             <p className="mt-1 font-mono text-[10px] text-slate-600">— Alex</p>
                           </motion.div>
                           <motion.div
                             whileHover={{ scale: 1.03, rotate: 1.5 }}
                             className="rounded-2xl border-2 border-slate-900 bg-pink-100 p-3 text-xs text-slate-900 shadow-[0_3px_0_#0f172a]"
                           >
-                            <p className="font-bold">Pack two extra 35mm film rolls</p>
+                            <p className="font-bold">Don&apos;t forget extra film rolls this time</p>
                             <p className="mt-1 font-mono text-[10px] text-slate-600">— Maya</p>
                           </motion.div>
                         </div>
@@ -592,14 +632,14 @@ export default function Landing() {
                                 <StickerCassette className="h-10 w-10" />
                               </motion.div>
                               <DoodleMusicNote className="h-7 w-7" />
-                              <span className="glass-pill dm-chip-mint bg-emerald-200 text-slate-900">Spotify Track</span>
+                              <span className="glass-pill dm-chip-mint bg-emerald-200 text-slate-900">On Repeat</span>
                             </div>
                             <button
                               type="button"
                               onClick={() => setPlayingTrack(p => !p)}
                               className="btn-secondary px-3.5 py-1 text-xs"
                             >
-                              {playingTrack ? 'Pause Wave' : 'Play Wave'}
+                              {playingTrack ? 'Pause' : 'Play'}
                             </button>
                           </div>
                           <div>
@@ -607,7 +647,7 @@ export default function Landing() {
                               Ilahi — Yeh Jawaani Hai Deewani
                             </h3>
                             <p className="dm-body mt-1 text-xs font-semibold italic text-slate-600">
-                              &ldquo;Played on repeat as soon as we crossed the state border at 5 AM.&rdquo;
+                              &ldquo;Played this at 5 AM the second we crossed the state border.&rdquo;
                             </p>
                           </div>
                           <div className="flex h-10 items-end gap-1.5 pt-1" aria-hidden="true">
@@ -622,11 +662,11 @@ export default function Landing() {
                                 transition={
                                   playingTrack
                                     ? {
-                                      repeat: Infinity,
-                                      repeatType: 'reverse',
-                                      duration: 0.7 + (idx % 4) * 0.2,
-                                      ease: 'easeInOut',
-                                    }
+                                        repeat: Infinity,
+                                        repeatType: 'reverse',
+                                        duration: 0.7 + (idx % 4) * 0.2,
+                                        ease: 'easeInOut',
+                                      }
                                     : { duration: 0.25 }
                                 }
                                 className="flex-1 rounded-full border border-slate-900 bg-gradient-to-t from-sky-300 via-violet-300 to-pink-300"
@@ -635,7 +675,7 @@ export default function Landing() {
                           </div>
                         </div>
                         <div className="dm-chip-sky rounded-2xl border-2 border-slate-900 bg-sky-100/90 px-4 py-3 text-xs font-bold text-slate-800 shadow-[0_3px_0_#0f172a]">
-                          Save YouTube vlogs, hostel recordings, and Spotify songs directly inside any album chapter.
+                          Save Spotify tracks, voice notes, and YouTube clips right next to your photos.
                         </div>
                       </div>
                     )}
@@ -653,10 +693,10 @@ export default function Landing() {
                             <div className="flex items-center gap-2">
                               <StickerCapsule locked={true} className="h-10 w-10" />
                               <span className="glass-pill dm-chip-active bg-violet-200 text-slate-900">
-                                Sealed · Unlocks Jan 1, 2028
+                                Sealed · Opens Jan 1, 2028
                               </span>
                             </div>
-                            <span className="dm-muted font-mono text-[10px] font-bold text-slate-500">Tap to test lock</span>
+                            <span className="dm-muted font-mono text-[10px] font-bold text-slate-500">Tap to peek</span>
                           </div>
                           <h3 className="dm-heading font-cartoon text-lg font-bold text-slate-950">Letter for Future Us</h3>
                           <div className="dm-capsule-locked space-y-2 rounded-2xl border-2 border-dashed border-slate-900/40 bg-white/90 p-3.5">
@@ -664,8 +704,8 @@ export default function Landing() {
                             <div className="h-2.5 w-3/5 rounded-full bg-pink-200 blur-[1.5px]" />
                             <p className="dm-accent pt-1 font-mono text-[11px] font-bold text-violet-700">
                               {sealShake > 0
-                                ? 'Locked tight — unreadable until Jan 1, 2028!'
-                                : 'Tucked into the back cover · Hidden until unlock date'}
+                                ? 'Locked tight — nobody can read this until Jan 1, 2028!'
+                                : 'Tucked away · Stays hidden until your unlock date'}
                             </p>
                           </div>
                         </motion.div>
@@ -675,7 +715,7 @@ export default function Landing() {
                           <div className="flex-1">
                             <div className="flex items-center justify-between">
                               <span className="dm-accent font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                                Opened Feb 14, 2025
+                                Unlocked Feb 14, 2025
                               </span>
                               <DoodleHeart className="h-5 w-5" />
                             </div>
@@ -691,16 +731,17 @@ export default function Landing() {
               </div>
 
               {/* Chapter Selector Strip */}
-              <div className="dm-divider flex flex-wrap items-center gap-1.5 border-t-2 border-dashed border-slate-900/15 pt-4">
+              <div className="dm-divider grid grid-cols-2 gap-2 border-t-2 border-dashed border-slate-900/15 pt-4 sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
                 {CHAPTERS.map((c, idx) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => goChapter(idx)}
-                    className={`rounded-full border-2 border-slate-900 px-2.5 py-1 text-[11px] font-bold transition-all duration-150 active:translate-y-0.5 sm:px-3.5 sm:py-1.5 sm:text-xs ${chapterState.index === idx
-                      ? 'dm-border-soft bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_3px_0_#0f172a]'
-                      : 'dm-chip bg-white text-slate-700 hover:bg-sky-50'
-                      }`}
+                    className={`truncate rounded-full border-2 border-slate-900 px-2.5 py-1.5 text-[11px] font-bold transition-all duration-150 active:translate-y-0.5 sm:px-3.5 sm:text-xs ${
+                      chapterState.index === idx
+                        ? 'dm-border-soft bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_3px_0_#0f172a]'
+                        : 'dm-chip bg-white text-slate-700 hover:bg-sky-50'
+                    }`}
                   >
                     {c.label}
                   </button>
@@ -711,24 +752,117 @@ export default function Landing() {
         </motion.section>
       </div>
 
-      {/* 3D Bouncy Cartoon Edition Cards */}
-      <section style={{ perspective: '1000px' }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {EDITIONS.map(ed => {
-          const Icon = ed.Icon
-          return (
-            <motion.div
-              key={ed.title}
-              whileHover={{ y: -6, rotate: -1, scale: 1.02 }}
-              transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-              className={`glass-surface dm-card space-y-2.5 ${ed.bg}`}
-            >
-              <Icon className="h-11 w-11" />
-              <h3 className="dm-heading font-cartoon text-lg font-bold text-slate-950">{ed.title}</h3>
-              <p className="dm-body text-xs font-semibold leading-relaxed text-slate-700">{ed.desc}</p>
-            </motion.div>
-          )
-        })}
+      {/* 2. How a Room Works (GSAP ScrollReveal + SpotlightCard) */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+          <div>
+            <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700">
+              Simple by design
+            </p>
+            <SplitText
+              as="h2"
+              onScroll
+              text="How a Memory Room works"
+              className="dm-heading mt-0.5 font-cartoon text-2xl font-bold text-slate-950 sm:text-3xl"
+            />
+          </div>
+          <p className="dm-body text-xs font-semibold text-slate-600 sm:text-sm">
+            No feeds, no algorithms — just your own space.
+          </p>
+        </div>
+
+        <ScrollRevealGroup className="grid gap-4 md:grid-cols-3">
+          {HOW_IT_WORKS.map(item => {
+            const Icon = item.Icon
+            return (
+              <SpotlightCard
+                key={item.step}
+                spotlightColor="rgba(139, 92, 246, 0.18)"
+                className="glass-surface dm-card bg-white/90 transition-transform duration-200 hover:-translate-y-1"
+              >
+                <div className="flex h-full flex-col justify-between gap-4">
+                  <div className="flex items-center justify-between">
+                    <span className={`glass-pill border-slate-900 font-mono text-[11px] text-slate-900 ${item.badgeBg}`}>
+                      Step {item.step}
+                    </span>
+                    <Icon className="h-10 w-10" />
+                  </div>
+                  <div>
+                    <h3 className="dm-heading font-cartoon text-lg font-bold text-slate-950">{item.title}</h3>
+                    <p className="dm-body mt-1.5 text-xs font-semibold leading-relaxed text-slate-600 sm:text-sm">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              </SpotlightCard>
+            )
+          })}
+        </ScrollRevealGroup>
       </section>
+
+      {/* 3. Edition Cards: What people use it for */}
+      <section className="space-y-4">
+        <div className="px-1">
+          <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700">
+            Built for real life
+          </p>
+          <SplitText
+            as="h2"
+            onScroll
+            text="Made for moments worth keeping"
+            className="dm-heading mt-0.5 font-cartoon text-2xl font-bold text-slate-950 sm:text-3xl"
+          />
+        </div>
+
+        <ScrollRevealGroup style={{ perspective: '1000px' }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {EDITIONS.map(ed => {
+            const Icon = ed.Icon
+            return (
+              <SpotlightCard
+                key={ed.title}
+                spotlightColor="rgba(56, 189, 248, 0.2)"
+                className={`glass-surface dm-card transition-transform duration-200 hover:-translate-y-1.5 hover:-rotate-1 ${ed.bg}`}
+              >
+                <div className="space-y-2.5">
+                  <Icon className="h-11 w-11" />
+                  <h3 className="dm-heading font-cartoon text-lg font-bold text-slate-950">{ed.title}</h3>
+                  <p className="dm-body text-xs font-semibold leading-relaxed text-slate-700">{ed.desc}</p>
+                </div>
+              </SpotlightCard>
+            )
+          })}
+        </ScrollRevealGroup>
+      </section>
+
+      {/* 4. Cozy Bottom Beta Callout with Memo */}
+      <SpotlightCard
+        spotlightColor="rgba(244, 114, 182, 0.22)"
+        className="glass-panel dm-panel-grad overflow-hidden bg-gradient-to-br from-sky-100/80 via-violet-100/75 to-pink-100/80 p-6 sm:p-8"
+      >
+        <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
+          <div className="max-w-lg space-y-3 text-center md:text-left">
+            <span className="glass-pill dm-chip bg-white text-slate-900">Early Beta · Small Waves</span>
+            <SplitText
+              as="h2"
+              onScroll
+              text="Want to help us test Memory Rooms before launch?"
+              className="dm-heading font-cartoon text-2xl font-bold leading-snug text-slate-950 sm:text-3xl"
+            />
+            <p className="dm-body text-sm font-semibold leading-relaxed text-slate-600">
+              Leave your name and email — we&apos;ll send over an invite when your beta wave opens and ask what you think.
+            </p>
+            <div className="pt-1">
+              <Link to="/tester" className="btn px-7 py-3 text-sm">
+                Join as a Tester →
+              </Link>
+            </div>
+          </div>
+
+          <div className="shrink-0">
+            <SlimeBuddy variant="lavender" size="md" name="Memo" quotes={FOOTER_QUOTES} />
+          </div>
+        </div>
+      </SpotlightCard>
     </div>
   )
 }

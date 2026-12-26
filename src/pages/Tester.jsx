@@ -13,13 +13,14 @@ import {
   StickerStar,
 } from '../components/CartoonDoodles'
 import SlimeBuddy from '../components/SlimeBuddy'
+import { SplitText } from '../components/ReactBits'
 import { readSubmittedBetaTester, submitBetaTesterRequest } from '../store'
 
 const TESTER_QUOTES = [
-  "Hi! I'm Memo! Drop your name & email to join our Closed Beta!",
-  'We only need testers who are ready to click around and break things!',
-  'Your feedback shapes Memory Rooms before public launch!',
-  'Check your inbox soon — we send invites in small waves!',
+  "Hey! I'm Memo — drop your name & email to join our early beta!",
+  'We love testers who click around and tell us what feels off!',
+  'Your feedback helps shape Memory Rooms before we open up.',
+  'Keep an eye on your inbox — we send invites in small waves!',
 ]
 
 export default function Tester() {
@@ -51,7 +52,7 @@ export default function Tester() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center py-6">
+    <div className="mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center py-2 sm:py-6">
       <div className="glass-panel grid w-full overflow-hidden p-0 md:grid-cols-2">
         {/* Left Scrapbook Doodle Showcase */}
         <div className="dm-panel-grad hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-sky-100/80 via-violet-100/75 to-pink-100/80 p-6 sm:p-7 md:flex">
@@ -108,21 +109,32 @@ export default function Tester() {
         </div>
 
         {/* Right Tester Application Form */}
-        <div className="dm-card-solid flex flex-col justify-center bg-white/95 p-7 sm:p-9">
-          <div className="mb-6 text-center md:text-left">
-            <div className="mx-auto mb-2 inline-flex md:mx-0">
+        <div className="dm-card-solid flex flex-col justify-center bg-white/95 p-5 sm:p-8">
+          {/* Compact Mobile Header Strip */}
+          <div className="dm-chip mb-4 flex items-center justify-between gap-3 rounded-2xl border-2 border-slate-900 bg-gradient-to-r from-sky-100 via-violet-100 to-pink-100 px-3.5 py-2.5 shadow-[0_2px_0_#0f172a] md:hidden">
+            <div className="flex items-center gap-2.5">
+              <StickerStar className="h-6 w-6 shrink-0" />
+              <span className="text-xs font-bold text-slate-900">Early Beta · Small Invite Waves</span>
+            </div>
+            <DoodleHeart className="h-5 w-5 shrink-0" />
+          </div>
+
+          <div className="mb-5 text-center md:mb-6 md:text-left">
+            <div className="mx-auto mb-2 hidden md:inline-flex">
               <StickerStar className="h-9 w-9" />
             </div>
             <p className="dm-accent text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600">
-              Closed Beta
+              Early Beta
             </p>
-            <h1 className="dm-heading mt-1 font-cartoon text-2xl font-bold tracking-tight text-slate-950">
-              {submitted ? 'You are on the list!' : 'Join as a Beta Tester'}
-            </h1>
+            <SplitText
+              as="h1"
+              text={submitted ? 'You’re on the list!' : 'Want to try Memory Rooms early?'}
+              className="dm-heading mt-1 font-cartoon text-2xl font-bold tracking-tight text-slate-950"
+            />
             <p className="dm-body mt-1 text-sm font-medium text-slate-600">
               {submitted
-                ? 'We have saved your details for the upcoming beta wave.'
-                : 'Leave your details below — we will reach out with your tester invite.'}
+                ? 'Got it — we saved your spot and will reach out when your wave opens.'
+                : 'Drop your name and email below. We are letting testers in slowly so everything feels smooth.'}
             </p>
           </div>
 
@@ -194,7 +206,7 @@ export default function Tester() {
 
               <div>
                 <label className="dm-heading mb-1.5 block text-xs font-bold text-slate-800">
-                  Are you willing to test the site &amp; share feedback?
+                  Would you like to test the site &amp; share quick feedback?
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -224,7 +236,7 @@ export default function Tester() {
 
               <div>
                 <label className="dm-heading mb-1.5 block text-xs font-bold text-slate-800">
-                  Anything you&apos;d love to test? <span className="font-normal text-slate-500">(optional)</span>
+                  What are you most excited to try? <span className="font-normal text-slate-500">(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -236,17 +248,10 @@ export default function Tester() {
               </div>
 
               <button type="submit" disabled={busy} className="btn w-full">
-                {busy ? 'Saving your spot…' : 'Request Beta Access →'}
+                {busy ? 'Saving your spot…' : 'Count me in →'}
               </button>
             </form>
           )}
-
-          <p className="dm-body mt-5 text-center text-xs font-semibold text-slate-600">
-            Already invited?{' '}
-            <Link to="/login" className="dm-accent font-bold text-violet-700 underline underline-offset-4">
-              Log in
-            </Link>
-          </p>
         </div>
       </div>
     </div>
