@@ -13,6 +13,7 @@ import {
   StickerStar,
 } from '../components/CartoonDoodles'
 import SlimeBuddy from '../components/SlimeBuddy'
+import { Magnet, SplitText } from '../components/ReactBits'
 import { readSubmittedBetaTester, submitBetaTesterRequest } from '../store'
 
 const TESTER_QUOTES = [
@@ -125,9 +126,11 @@ export default function Tester() {
             <p className="dm-accent text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600">
               Early Beta
             </p>
-            <h1 className="dm-heading mt-1 font-cartoon text-2xl font-bold tracking-tight text-slate-950">
-              {submitted ? 'You’re on the list!' : 'Want to try Memory Rooms early?'}
-            </h1>
+            <SplitText
+              as="h1"
+              text={submitted ? 'You’re on the list!' : 'Want to try Memory Rooms early?'}
+              className="dm-heading mt-1 font-cartoon text-2xl font-bold tracking-tight text-slate-950"
+            />
             <p className="dm-body mt-1 text-sm font-medium text-slate-600">
               {submitted
                 ? 'Got it — we saved your spot and will reach out when your wave opens.'
@@ -244,9 +247,11 @@ export default function Tester() {
                 />
               </div>
 
-              <button type="submit" disabled={busy} className="btn w-full">
-                {busy ? 'Saving your spot…' : 'Count me in →'}
-              </button>
+              <Magnet strength={0.18} className="w-full" disabled={busy}>
+                <button type="submit" disabled={busy} className="btn w-full">
+                  {busy ? 'Saving your spot…' : 'Count me in →'}
+                </button>
+              </Magnet>
             </form>
           )}
         </div>

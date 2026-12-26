@@ -9,6 +9,7 @@ import {
   useTransform,
 } from 'framer-motion'
 import { ROOM_CATEGORIES } from '../store'
+import { Magnet, ScrollRevealGroup, SplitText, SpotlightCard } from '../components/ReactBits'
 import {
   CartoonBeachScene,
   CartoonRoadTripScene,
@@ -452,9 +453,11 @@ export default function Landing() {
                 </div>
 
                 <div>
-                  <h1 className="dm-heading font-cartoon text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]">
-                    Keep the good moments out of messy group chats.
-                  </h1>
+                  <SplitText
+                    as="h1"
+                    text="Keep the good moments out of messy group chats."
+                    className="dm-heading font-cartoon text-3xl font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]"
+                  />
                   <DoodleSquiggle className="mt-2.5 h-4 w-40" />
                 </div>
 
@@ -465,9 +468,11 @@ export default function Landing() {
 
                 <div className="space-y-2.5 pt-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <Link to="/tester" className="btn px-7 py-3 text-sm">
-                      Join as a Tester →
-                    </Link>
+                    <Magnet strength={0.25}>
+                      <Link to="/tester" className="btn px-7 py-3 text-sm">
+                        Join as a Tester →
+                      </Link>
+                    </Magnet>
                   </div>
                   <p className="dm-muted text-xs font-semibold text-slate-500">
                     Currently in early beta — drop your name &amp; email to try it out first.
@@ -749,48 +754,52 @@ export default function Landing() {
         </motion.section>
       </div>
 
-      {/* 2. How a Room Works (3-Step Bento Strip) */}
+      {/* 2. How a Room Works (GSAP ScrollReveal + SpotlightCard) */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2 px-1">
           <div>
             <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700">
               Simple by design
             </p>
-            <h2 className="dm-heading mt-0.5 font-cartoon text-2xl font-bold text-slate-950 sm:text-3xl">
-              How a Memory Room works
-            </h2>
+            <SplitText
+              as="h2"
+              onScroll
+              text="How a Memory Room works"
+              className="dm-heading mt-0.5 font-cartoon text-2xl font-bold text-slate-950 sm:text-3xl"
+            />
           </div>
           <p className="dm-body text-xs font-semibold text-slate-600 sm:text-sm">
             No feeds, no algorithms — just your own space.
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <ScrollRevealGroup className="grid gap-4 md:grid-cols-3">
           {HOW_IT_WORKS.map(item => {
             const Icon = item.Icon
             return (
-              <motion.div
+              <SpotlightCard
                 key={item.step}
-                whileHover={{ y: -4 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                className="glass-surface dm-card flex flex-col justify-between gap-4 bg-white/90"
+                spotlightColor="rgba(139, 92, 246, 0.18)"
+                className="glass-surface dm-card bg-white/90 transition-transform duration-200 hover:-translate-y-1"
               >
-                <div className="flex items-center justify-between">
-                  <span className={`glass-pill border-slate-900 font-mono text-[11px] text-slate-900 ${item.badgeBg}`}>
-                    Step {item.step}
-                  </span>
-                  <Icon className="h-10 w-10" />
+                <div className="flex h-full flex-col justify-between gap-4">
+                  <div className="flex items-center justify-between">
+                    <span className={`glass-pill border-slate-900 font-mono text-[11px] text-slate-900 ${item.badgeBg}`}>
+                      Step {item.step}
+                    </span>
+                    <Icon className="h-10 w-10" />
+                  </div>
+                  <div>
+                    <h3 className="dm-heading font-cartoon text-lg font-bold text-slate-950">{item.title}</h3>
+                    <p className="dm-body mt-1.5 text-xs font-semibold leading-relaxed text-slate-600 sm:text-sm">
+                      {item.desc}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="dm-heading font-cartoon text-lg font-bold text-slate-950">{item.title}</h3>
-                  <p className="dm-body mt-1.5 text-xs font-semibold leading-relaxed text-slate-600 sm:text-sm">
-                    {item.desc}
-                  </p>
-                </div>
-              </motion.div>
+              </SpotlightCard>
             )
           })}
-        </div>
+        </ScrollRevealGroup>
       </section>
 
       {/* 3. Edition Cards: What people use it for */}
@@ -799,45 +808,57 @@ export default function Landing() {
           <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700">
             Built for real life
           </p>
-          <h2 className="dm-heading mt-0.5 font-cartoon text-2xl font-bold text-slate-950 sm:text-3xl">
-            Made for moments worth keeping
-          </h2>
+          <SplitText
+            as="h2"
+            onScroll
+            text="Made for moments worth keeping"
+            className="dm-heading mt-0.5 font-cartoon text-2xl font-bold text-slate-950 sm:text-3xl"
+          />
         </div>
 
-        <div style={{ perspective: '1000px' }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ScrollRevealGroup style={{ perspective: '1000px' }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {EDITIONS.map(ed => {
             const Icon = ed.Icon
             return (
-              <motion.div
+              <SpotlightCard
                 key={ed.title}
-                whileHover={{ y: -6, rotate: -1, scale: 1.02 }}
-                transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-                className={`glass-surface dm-card space-y-2.5 ${ed.bg}`}
+                spotlightColor="rgba(56, 189, 248, 0.2)"
+                className={`glass-surface dm-card transition-transform duration-200 hover:-translate-y-1.5 hover:-rotate-1 ${ed.bg}`}
               >
-                <Icon className="h-11 w-11" />
-                <h3 className="dm-heading font-cartoon text-lg font-bold text-slate-950">{ed.title}</h3>
-                <p className="dm-body text-xs font-semibold leading-relaxed text-slate-700">{ed.desc}</p>
-              </motion.div>
+                <div className="space-y-2.5">
+                  <Icon className="h-11 w-11" />
+                  <h3 className="dm-heading font-cartoon text-lg font-bold text-slate-950">{ed.title}</h3>
+                  <p className="dm-body text-xs font-semibold leading-relaxed text-slate-700">{ed.desc}</p>
+                </div>
+              </SpotlightCard>
             )
           })}
-        </div>
+        </ScrollRevealGroup>
       </section>
 
       {/* 4. Cozy Bottom Beta Callout with Memo */}
-      <section className="glass-panel dm-panel-grad overflow-hidden bg-gradient-to-br from-sky-100/80 via-violet-100/75 to-pink-100/80 p-6 sm:p-8">
+      <SpotlightCard
+        spotlightColor="rgba(244, 114, 182, 0.22)"
+        className="glass-panel dm-panel-grad overflow-hidden bg-gradient-to-br from-sky-100/80 via-violet-100/75 to-pink-100/80 p-6 sm:p-8"
+      >
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
           <div className="max-w-lg space-y-3 text-center md:text-left">
             <span className="glass-pill dm-chip bg-white text-slate-900">Early Beta · Small Waves</span>
-            <h2 className="dm-heading font-cartoon text-2xl font-bold leading-snug text-slate-950 sm:text-3xl">
-              Want to help us test Memory Rooms before launch?
-            </h2>
+            <SplitText
+              as="h2"
+              onScroll
+              text="Want to help us test Memory Rooms before launch?"
+              className="dm-heading font-cartoon text-2xl font-bold leading-snug text-slate-950 sm:text-3xl"
+            />
             <p className="dm-body text-sm font-semibold leading-relaxed text-slate-600">
               Leave your name and email — we&apos;ll send over an invite when your beta wave opens and ask what you think.
             </p>
             <div className="pt-1">
-              <Link to="/tester" className="btn px-7 py-3 text-sm">
-                Join as a Tester →
-              </Link>
+              <Magnet strength={0.25}>
+                <Link to="/tester" className="btn px-7 py-3 text-sm">
+                  Join as a Tester →
+                </Link>
+              </Magnet>
             </div>
           </div>
 
@@ -845,7 +866,7 @@ export default function Landing() {
             <SlimeBuddy variant="lavender" size="md" name="Memo" quotes={FOOTER_QUOTES} />
           </div>
         </div>
-      </section>
+      </SpotlightCard>
     </div>
   )
 }
