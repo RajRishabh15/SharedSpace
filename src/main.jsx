@@ -252,7 +252,7 @@ function AppShell() {
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="fixed inset-0 z-50"
           >
-            <LoadingScreen fullScreen isDark={isDark} label="Loading Memory Rooms…" />
+            <LoadingScreen fullScreen isDark={isDark} label="Getting your rooms ready…" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -277,7 +277,7 @@ function AppShell() {
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-28 pt-20 sm:px-6 md:pb-16 sm:pt-24">
           {user !== undefined && (
-            <Suspense fallback={<LoadingScreen isDark={isDark} label="Opening page…" />}>
+            <Suspense fallback={<LoadingScreen isDark={isDark} label="Turning the page…" />}>
               <Routes>
                 <Route path="/" element={user ? <Dashboard user={user} prefs={prefs} /> : <Landing />} />
                 <Route path="/login" element={<Navigate to="/tester" replace />} />
