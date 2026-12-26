@@ -434,9 +434,6 @@ export default function Landing() {
                   <Link to="/tester" className="btn px-7 py-3 text-sm">
                     Join as a Tester →
                   </Link>
-                  <Link to="/login" className="btn-secondary px-6 py-3 text-sm">
-                    Log in (Beta Locked)
-                  </Link>
                 </div>
               </div>
 

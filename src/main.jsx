@@ -108,9 +108,6 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
             </>
           ) : (
             <div className="hidden items-center gap-2 md:flex">
-              <Link to="/login" className="btn-secondary whitespace-nowrap px-4 py-1.5 text-xs">
-                Log in
-              </Link>
               <Link to="/tester" className="btn whitespace-nowrap px-4 py-1.5 text-xs">
                 Join as a Tester
               </Link>
@@ -154,17 +151,9 @@ function MobileBottomBar({ user, prefs, isDark, onToggleDark }) {
             <span>Profile</span>
           </Link>
         ) : (
-          <>
-            <Link
-              to="/login"
-              className="dm-body flex flex-1 items-center justify-center rounded-full py-1.5 text-xs font-bold text-slate-700"
-            >
-              Log in
-            </Link>
-            <Link to="/tester" className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-center text-xs">
-              Join as Tester
-            </Link>
-          </>
+          <Link to="/tester" className="btn flex-1 whitespace-nowrap px-3 py-1.5 text-center text-xs">
+            Join as Tester
+          </Link>
         )}
 
         {user && (
@@ -291,11 +280,11 @@ function AppShell() {
             <Suspense fallback={<LoadingScreen isDark={isDark} label="Opening page…" />}>
               <Routes>
                 <Route path="/" element={user ? <Dashboard user={user} prefs={prefs} /> : <Landing />} />
-                <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
-                <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
+                <Route path="/login" element={<Navigate to="/tester" replace />} />
+                <Route path="/signup" element={<Navigate to="/tester" replace />} />
                 <Route path="/tester" element={user ? <Navigate to="/" replace /> : <Tester />} />
-                <Route path="/room/:id" element={user ? <Room user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
-                <Route path="/join/:roomId" element={user ? <JoinRoom user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
+                <Route path="/room/:id" element={user ? <Room user={user} isDark={isDark} /> : <Navigate to="/tester" replace />} />
+                <Route path="/join/:roomId" element={user ? <JoinRoom user={user} isDark={isDark} /> : <Navigate to="/tester" replace />} />
                 <Route
                   path="/account"
                   element={
@@ -306,7 +295,7 @@ function AppShell() {
                         onUserUpdated={() => setRefreshTick(t => t + 1)}
                       />
                     ) : (
-                      <Navigate to="/login" replace />
+                      <Navigate to="/tester" replace />
                     )
                   }
                 />

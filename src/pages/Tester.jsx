@@ -240,13 +240,6 @@ export default function Tester() {
               </button>
             </form>
           )}
-
-          <p className="dm-body mt-5 text-center text-xs font-semibold text-slate-600">
-            Already invited?{' '}
-            <Link to="/login" className="dm-accent font-bold text-violet-700 underline underline-offset-4">
-              Log in
-            </Link>
-          </p>
         </div>
       </div>
     </div>
