@@ -74,50 +74,6 @@ export function SplitText({
 }
 
 /**
- * ReactBits-style GSAP Magnet:
- * Smooth magnetic pull toward the pointer on hover.
- */
-export function Magnet({ children, strength = 0.28, className = '', disabled = false }) {
-  const ref = useRef(null)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el || disabled) return
-    const isTouch = window.matchMedia?.('(pointer: coarse)').matches
-    if (isTouch) return
-
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' })
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' })
-
-    const onMove = e => {
-      const rect = el.getBoundingClientRect()
-      const dx = (e.clientX - (rect.left + rect.width / 2)) * strength
-      const dy = (e.clientY - (rect.top + rect.height / 2)) * strength
-      xTo(dx)
-      yTo(dy)
-    }
-
-    const onLeave = () => {
-      xTo(0)
-      yTo(0)
-    }
-
-    el.addEventListener('pointermove', onMove)
-    el.addEventListener('pointerleave', onLeave)
-    return () => {
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerleave', onLeave)
-    }
-  }, [strength, disabled])
-
-  return (
-    <div ref={ref} className={`inline-block ${className}`}>
-      {children}
-    </div>
-  )
-}
-
-/**
  * ReactBits-style SpotlightCard:
  * Cursor-reactive radial glow + subtle GSAP hover lift.
  */

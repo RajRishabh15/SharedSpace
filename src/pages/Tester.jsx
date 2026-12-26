@@ -13,7 +13,7 @@ import {
   StickerStar,
 } from '../components/CartoonDoodles'
 import SlimeBuddy from '../components/SlimeBuddy'
-import { Magnet, SplitText } from '../components/ReactBits'
+import { SplitText } from '../components/ReactBits'
 import { readSubmittedBetaTester, submitBetaTesterRequest } from '../store'
 
 const TESTER_QUOTES = [
@@ -247,11 +247,9 @@ export default function Tester() {
                 />
               </div>
 
-              <Magnet strength={0.18} className="w-full" disabled={busy}>
-                <button type="submit" disabled={busy} className="btn w-full">
-                  {busy ? 'Saving your spot…' : 'Count me in →'}
-                </button>
-              </Magnet>
+              <button type="submit" disabled={busy} className="btn w-full">
+                {busy ? 'Saving your spot…' : 'Count me in →'}
+              </button>
             </form>
           )}
         </div>

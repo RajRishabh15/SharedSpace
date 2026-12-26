@@ -15,7 +15,6 @@ import {
 } from './store'
 import LoadingScreen from './components/LoadingScreen'
 import { AvatarBadge, FloatingStickers } from './components/CartoonDoodles'
-import { Magnet } from './components/ReactBits'
 import './index.css'
 
 const Landing = lazy(() => import('./pages/Landing'))
@@ -111,11 +110,9 @@ function FloatingNav({ user, prefs, isDark, onToggleDark, onSignOut }) {
                 Early Beta
               </span>
               <div className="hidden items-center gap-2 md:flex">
-                <Magnet strength={0.22}>
-                  <Link to="/tester" className="btn whitespace-nowrap px-4 py-1.5 text-xs">
-                    Join as a Tester
-                  </Link>
-                </Magnet>
+                <Link to="/tester" className="btn whitespace-nowrap px-4 py-1.5 text-xs">
+                  Join as a Tester
+                </Link>
               </div>
             </>
           )}

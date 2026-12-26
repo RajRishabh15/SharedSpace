@@ -9,7 +9,7 @@ import {
   useTransform,
 } from 'framer-motion'
 import { ROOM_CATEGORIES } from '../store'
-import { Magnet, ScrollRevealGroup, SplitText, SpotlightCard } from '../components/ReactBits'
+import { ScrollRevealGroup, SplitText, SpotlightCard } from '../components/ReactBits'
 import {
   CartoonBeachScene,
   CartoonRoadTripScene,
@@ -468,11 +468,9 @@ export default function Landing() {
 
                 <div className="space-y-2.5 pt-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <Magnet strength={0.25}>
-                      <Link to="/tester" className="btn px-7 py-3 text-sm">
-                        Join as a Tester →
-                      </Link>
-                    </Magnet>
+                    <Link to="/tester" className="btn px-7 py-3 text-sm">
+                      Join as a Tester →
+                    </Link>
                   </div>
                   <p className="dm-muted text-xs font-semibold text-slate-500">
                     Currently in early beta — drop your name &amp; email to try it out first.
@@ -854,11 +852,9 @@ export default function Landing() {
               Leave your name and email — we&apos;ll send over an invite when your beta wave opens and ask what you think.
             </p>
             <div className="pt-1">
-              <Magnet strength={0.25}>
-                <Link to="/tester" className="btn px-7 py-3 text-sm">
-                  Join as a Tester →
-                </Link>
-              </Magnet>
+              <Link to="/tester" className="btn px-7 py-3 text-sm">
+                Join as a Tester →
+              </Link>
             </div>
           </div>
 
