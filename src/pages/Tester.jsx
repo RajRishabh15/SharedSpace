@@ -51,7 +51,7 @@ export default function Tester() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center py-6">
+    <div className="mx-auto flex min-h-[72vh] max-w-4xl items-center justify-center py-2 sm:py-6">
       <div className="glass-panel grid w-full overflow-hidden p-0 md:grid-cols-2">
         {/* Left Scrapbook Doodle Showcase */}
         <div className="dm-panel-grad hidden flex-col justify-between border-r-2 border-slate-900 bg-gradient-to-br from-sky-100/80 via-violet-100/75 to-pink-100/80 p-6 sm:p-7 md:flex">
@@ -108,9 +108,18 @@ export default function Tester() {
         </div>
 
         {/* Right Tester Application Form */}
-        <div className="dm-card-solid flex flex-col justify-center bg-white/95 p-7 sm:p-9">
-          <div className="mb-6 text-center md:text-left">
-            <div className="mx-auto mb-2 inline-flex md:mx-0">
+        <div className="dm-card-solid flex flex-col justify-center bg-white/95 p-5 sm:p-8">
+          {/* Compact Mobile Header Strip */}
+          <div className="dm-chip mb-4 flex items-center justify-between gap-3 rounded-2xl border-2 border-slate-900 bg-gradient-to-r from-sky-100 via-violet-100 to-pink-100 px-3.5 py-2.5 shadow-[0_2px_0_#0f172a] md:hidden">
+            <div className="flex items-center gap-2.5">
+              <StickerStar className="h-6 w-6 shrink-0" />
+              <span className="text-xs font-bold text-slate-900">Early Beta · Small Invite Waves</span>
+            </div>
+            <DoodleHeart className="h-5 w-5 shrink-0" />
+          </div>
+
+          <div className="mb-5 text-center md:mb-6 md:text-left">
+            <div className="mx-auto mb-2 hidden md:inline-flex">
               <StickerStar className="h-9 w-9" />
             </div>
             <p className="dm-accent text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600">

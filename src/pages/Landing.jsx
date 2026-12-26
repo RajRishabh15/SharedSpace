@@ -95,7 +95,7 @@ function PolaroidCard({ title, meta, stamp, backNote, backTag, tiltClass, tapeCo
   const [flipped, setFlipped] = useState(false)
 
   return (
-    <div style={{ perspective: '1000px' }} className={`relative mx-auto w-full max-w-[260px] sm:max-w-none ${tiltClass}`}>
+    <div style={{ perspective: '1000px' }} className={`relative mx-auto w-full max-w-[300px] sm:max-w-none ${tiltClass}`}>
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute -top-2.5 left-1/2 z-20 h-5 w-16 -translate-x-1/2 -rotate-2 rounded-md border-2 border-slate-900 ${tapeColor} shadow-[0_2px_0_#0f172a]`}
@@ -104,12 +104,12 @@ function PolaroidCard({ title, meta, stamp, backNote, backTag, tiltClass, tapeCo
       <motion.button
         type="button"
         onClick={() => setFlipped(f => !f)}
-        whileHover={{ y: -6, scale: 1.03 }}
-        whileTap={{ scale: 0.97 }}
+        whileHover={{ y: -5, scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ type: 'spring', stiffness: 240, damping: 20 }}
         style={{ transformStyle: 'preserve-3d' }}
-        className="relative block h-56 w-full cursor-pointer text-left focus:outline-none"
+        className="relative block h-60 w-full cursor-pointer text-left focus:outline-none sm:h-[15.25rem]"
         aria-label={`Flip ${title} memory card`}
       >
         {/* Front Side */}
@@ -119,18 +119,18 @@ function PolaroidCard({ title, meta, stamp, backNote, backTag, tiltClass, tapeCo
         >
           <div className="relative h-36 overflow-hidden rounded-xl border-2 border-slate-900">
             <Scene />
-            <div className="absolute left-2 right-2 top-2 flex items-center justify-between">
-              <span className="rounded-full border border-slate-900 bg-white/90 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-900">
-                {stamp}
-              </span>
-              <span className="rounded-full border border-slate-900 bg-pink-200 px-2 py-0.5 font-mono text-[9px] font-bold text-slate-900">
-                Flip ↻
-              </span>
-            </div>
+            <span className="absolute bottom-2 left-2 whitespace-nowrap rounded-full border border-slate-900 bg-white/95 px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-900 shadow-[0_1px_0_#0f172a]">
+              {stamp}
+            </span>
           </div>
-          <div className="px-1 pb-1 pt-2">
-            <p className="font-cartoon text-sm font-semibold text-slate-950">{title}</p>
-            <p className="mt-0.5 font-mono text-[10px] font-bold text-slate-500">{meta}</p>
+          <div className="flex items-end justify-between gap-2 px-1 pb-0.5 pt-2">
+            <div className="min-w-0">
+              <p className="truncate font-cartoon text-sm font-semibold text-slate-950">{title}</p>
+              <p className="mt-0.5 truncate font-mono text-[10px] font-bold text-slate-500">{meta}</p>
+            </div>
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-slate-900 bg-pink-200 px-2 py-0.5 font-mono text-[9px] font-bold text-slate-900">
+              Flip ↻
+            </span>
           </div>
         </div>
 
@@ -139,9 +139,11 @@ function PolaroidCard({ title, meta, stamp, backNote, backTag, tiltClass, tapeCo
           style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
           className={`absolute inset-0 flex flex-col justify-between rounded-2xl border-2 border-slate-900 p-4 shadow-[0_5px_0_#0f172a] ${backClass}`}
         >
-          <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-widest text-slate-600">
+          <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-600">
             <span>{backTag}</span>
-            <span className="rounded-full border border-slate-900 bg-white px-2 py-0.5 text-slate-900">Flip ↻</span>
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-slate-900 bg-white px-2 py-0.5 text-slate-900">
+              Flip ↻
+            </span>
           </div>
           <p className="font-cartoon text-base leading-snug text-slate-900">&ldquo;{backNote}&rdquo;</p>
           <p className="font-mono text-[10px] font-bold text-slate-600">{meta}</p>
@@ -376,6 +378,7 @@ export default function Landing() {
   const glareBg = useMotionTemplate`radial-gradient(520px circle at ${glareX} ${glareY}, rgba(255,255,255,0.48), transparent 65%)`
 
   const handleBookMove = e => {
+    if (e.pointerType !== 'mouse') return
     const rect = e.currentTarget.getBoundingClientRect()
     mx.set((e.clientX - rect.left) / rect.width)
     my.set((e.clientY - rect.top) / rect.height)
@@ -387,7 +390,7 @@ export default function Landing() {
   }
 
   return (
-    <div className="space-y-12 pb-14 pt-3 sm:pt-8">
+    <div className="space-y-9 pb-10 pt-1 sm:space-y-12 sm:pb-14 sm:pt-8">
       {/* 1. Hero: 3D Interactive Photo Album Spread */}
       <div style={{ perspective: '1800px' }}>
         <motion.section
@@ -397,7 +400,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 20, rotateX: 8 }}
           animate={{ opacity: 1, y: 0, rotateX: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="glass-panel relative overflow-hidden p-3 sm:p-5"
+          className="glass-panel relative overflow-hidden p-2.5 sm:p-5"
         >
           <motion.div
             aria-hidden="true"
@@ -425,7 +428,7 @@ export default function Landing() {
             </div>
 
             {/* Left Album Page */}
-            <div className="dm-divider relative z-10 flex flex-col justify-between gap-6 border-b-2 border-slate-900 p-5 sm:gap-8 sm:p-8 lg:border-b-0 lg:border-r-2 lg:border-slate-900 lg:p-9">
+            <div className="dm-divider relative z-10 flex flex-col justify-between gap-5 border-b-2 border-slate-900 p-4 sm:gap-8 sm:p-8 lg:border-b-0 lg:border-r-2 lg:border-slate-900 lg:p-9">
               <div className="dm-muted flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-widest text-slate-500">
                 <span>Invite-Only</span>
                 <span>Made for Your Circle</span>
@@ -490,24 +493,26 @@ export default function Landing() {
             {/* Right Album Page: Interactive Scrapbook */}
             <div
               style={{ perspective: '1400px', transformStyle: 'preserve-3d' }}
-              className="dm-album-right relative z-10 flex flex-col justify-between gap-5 bg-white/45 p-5 sm:gap-6 sm:p-8 lg:p-9"
+              className="dm-album-right relative z-10 flex flex-col justify-between gap-4 bg-white/45 p-4 sm:gap-6 sm:p-8 lg:p-9"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div>
-                    <p className="dm-accent font-mono text-[11px] font-bold uppercase tracking-widest text-violet-700">
-                      {chapter.folio} · Interactive Preview
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="min-w-0">
+                    <p className="dm-accent truncate font-mono text-[10px] font-bold uppercase tracking-widest text-violet-700 sm:text-[11px]">
+                      {chapter.folio} · Interactive
                     </p>
-                    <h2 className="dm-heading mt-0.5 font-cartoon text-2xl font-bold text-slate-950">Goa Trip &apos;24</h2>
+                    <h2 className="dm-heading mt-0.5 truncate font-cartoon text-xl font-bold text-slate-950 sm:text-2xl">
+                      Goa Trip &apos;24
+                    </h2>
                   </div>
-                  <DoodleCloud className="h-8 w-12" />
+                  <DoodleCloud className="hidden h-8 w-12 shrink-0 sm:block" />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => goChapter(chapterState.index - 1)}
-                    className="btn-icon font-bold"
+                    className="btn-icon h-8 w-8 font-bold sm:h-9 sm:w-9"
                     aria-label="Previous album page"
                   >
                     ←
@@ -515,7 +520,7 @@ export default function Landing() {
                   <button
                     type="button"
                     onClick={() => goChapter(chapterState.index + 1)}
-                    className="btn-icon font-bold"
+                    className="btn-icon h-8 w-8 font-bold sm:h-9 sm:w-9"
                     aria-label="Next album page"
                   >
                     →
@@ -535,14 +540,14 @@ export default function Landing() {
                   >
                     {chapter.id === 'Memories' && (
                       <div className="space-y-4">
-                        <div className="grid gap-5 pt-2 sm:grid-cols-2">
+                        <div className="grid gap-6 pt-2 sm:grid-cols-2 sm:gap-5">
                           <PolaroidCard
                             title="Golden hour on the rocks"
                             meta="Feb 14, 2024 · Maya"
                             stamp="Anjuna · 18:14"
                             backTag="Print #014"
                             backNote="Sam lost his flip-flop to the waves five minutes after we took this."
-                            tiltClass="-rotate-2"
+                            tiltClass="sm:-rotate-2"
                             tapeColor="bg-sky-200"
                             Scene={CartoonBeachScene}
                             backClass="bg-gradient-to-br from-pink-100 via-white to-violet-100"
@@ -554,7 +559,7 @@ export default function Landing() {
                             stamp="NH-66 · 04:40"
                             backTag="Print #008"
                             backNote="Stopped at a tiny highway stall with zero sleep and three cameras."
-                            tiltClass="rotate-2 sm:mt-4"
+                            tiltClass="sm:rotate-2 sm:mt-4"
                             tapeColor="bg-emerald-200"
                             Scene={CartoonRoadTripScene}
                             backClass="bg-gradient-to-br from-sky-100 via-white to-emerald-100"
@@ -723,13 +728,13 @@ export default function Landing() {
               </div>
 
               {/* Chapter Selector Strip */}
-              <div className="dm-divider flex flex-wrap items-center gap-1.5 border-t-2 border-dashed border-slate-900/15 pt-4">
+              <div className="dm-divider grid grid-cols-2 gap-2 border-t-2 border-dashed border-slate-900/15 pt-4 sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
                 {CHAPTERS.map((c, idx) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => goChapter(idx)}
-                    className={`rounded-full border-2 border-slate-900 px-2.5 py-1 text-[11px] font-bold transition-all duration-150 active:translate-y-0.5 sm:px-3.5 sm:py-1.5 sm:text-xs ${
+                    className={`truncate rounded-full border-2 border-slate-900 px-2.5 py-1.5 text-[11px] font-bold transition-all duration-150 active:translate-y-0.5 sm:px-3.5 sm:text-xs ${
                       chapterState.index === idx
                         ? 'dm-border-soft bg-gradient-to-r from-sky-300 via-violet-300 to-pink-300 text-slate-950 shadow-[0_3px_0_#0f172a]'
                         : 'dm-chip bg-white text-slate-700 hover:bg-sky-50'

@@ -812,7 +812,7 @@ export function FloatingStickers() {
         </ThrowableDoodle>
 
         {/* Subtle desktop hint for throwable doodles */}
-        <div className="dm-muted pointer-events-none fixed bottom-3 right-4 hidden font-mono text-[10px] font-bold tracking-wide text-slate-500/80 lg:block">
+        <div className="dm-muted pointer-events-none fixed bottom-3 right-4 hidden font-mono text-[10px] font-bold tracking-wide text-slate-500/80 xl:block">
           Tip: Drag &amp; throw the margin doodles!
         </div>
 
