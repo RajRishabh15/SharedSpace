@@ -25,12 +25,22 @@ const STICKERS = [
 ]
 
 const NOTE_COLORS = [
-  { id: 'bg-sky-100', label: 'Sky' },
-  { id: 'bg-emerald-100', label: 'Mint' },
-  { id: 'bg-violet-100', label: 'Lavender' },
-  { id: 'bg-pink-100', label: 'Pink' },
-  { id: 'bg-amber-100', label: 'Butter' },
+  { id: 'bg-sky-100', label: 'Sky', hex: '#e0f2fe' },
+  { id: 'bg-emerald-100', label: 'Mint', hex: '#d1fae5' },
+  { id: 'bg-violet-100', label: 'Lavender', hex: '#ede9fe' },
+  { id: 'bg-pink-100', label: 'Pink', hex: '#fce7f3' },
+  { id: 'bg-amber-100', label: 'Butter', hex: '#fef3c7' },
 ]
+
+function loadCanvasImage(src) {
+  return new Promise(resolve => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = () => resolve(null)
+    img.src = src
+  })
+}
 
 export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwner = false }) {
   const [items, setItems] = useState([])
@@ -39,6 +49,7 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
   const [noteColor, setNoteColor] = useState('bg-pink-100')
   const [uploading, setUploading] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [error, setError] = useState('')
   const boardRef = useRef(null)
   const dragRef = useRef(null)
 
@@ -50,51 +61,76 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
   const addNote = async e => {
     e.preventDefault()
     if (!canEdit || !noteText.trim()) return
-    await addSubItem(roomId, 'zine', user, {
-      kind: 'note',
-      text: noteText.trim(),
-      color: noteColor,
-      x: 10 + Math.round(Math.random() * 55),
-      y: 12 + Math.round(Math.random() * 55),
-      rotate: Math.round((Math.random() - 0.5) * 10),
-    })
-    setNoteText('')
+    setError('')
+    try {
+      await addSubItem(roomId, 'zine', user, {
+        kind: 'note',
+        text: noteText.trim(),
+        color: noteColor,
+        x: 10 + Math.round(Math.random() * 52),
+        y: 14 + Math.round(Math.random() * 52),
+        rotate: Math.round((Math.random() - 0.5) * 10),
+      })
+      setNoteText('')
+    } catch (err) {
+      setError(err?.message || 'Could not pin note.')
+    }
   }
 
   const addSticker = async stickerId => {
     if (!canEdit) return
-    await addSubItem(roomId, 'zine', user, {
-      kind: 'sticker',
-      stickerId,
-      x: 15 + Math.round(Math.random() * 65),
-      y: 15 + Math.round(Math.random() * 65),
-      rotate: Math.round((Math.random() - 0.5) * 20),
-    })
+    setError('')
+    try {
+      await addSubItem(roomId, 'zine', user, {
+        kind: 'sticker',
+        stickerId,
+        x: 15 + Math.round(Math.random() * 62),
+        y: 18 + Math.round(Math.random() * 58),
+        rotate: Math.round((Math.random() - 0.5) * 20),
+      })
+    } catch (err) {
+      setError(err?.message || 'Could not add sticker.')
+    }
   }
 
   const addPhotoCutout = async (mediaUrl, caption = '') => {
     if (!canEdit || !mediaUrl) return
-    await addSubItem(roomId, 'zine', user, {
-      kind: 'photo',
-      mediaUrl,
-      text: caption,
-      x: 12 + Math.round(Math.random() * 50),
-      y: 10 + Math.round(Math.random() * 48),
-      rotate: Math.round((Math.random() - 0.5) * 8),
-    })
+    setError('')
+    try {
+      await addSubItem(roomId, 'zine', user, {
+        kind: 'photo',
+        mediaUrl,
+        text: caption,
+        x: 12 + Math.round(Math.random() * 48),
+        y: 14 + Math.round(Math.random() * 46),
+        rotate: Math.round((Math.random() - 0.5) * 8),
+      })
+    } catch (err) {
+      setError(err?.message || 'Could not pin photo cutout.')
+    }
   }
 
   const handleUploadCutout = async e => {
     const file = e.target.files?.[0]
     if (!file || !canEdit) return
     setUploading(true)
+    setError('')
     try {
       const url = await uploadRoomImage(roomId, file)
       await addPhotoCutout(url, file.name.replace(/\.[^.]+$/, ''))
+    } catch (err) {
+      setError(err?.message || 'Could not upload photo cutout.')
     } finally {
       setUploading(false)
       e.target.value = ''
     }
+  }
+
+  const rotateItem = async item => {
+    if (!canEdit) return
+    const nextRotate = ((item.rotate || 0) + 8) > 18 ? -12 : (item.rotate || 0) + 8
+    setItems(prev => prev.map(it => (it.id === item.id ? { ...it, rotate: nextRotate } : it)))
+    await updateSubItem(roomId, 'zine', item.id, user, { rotate: nextRotate })
   }
 
   const startDrag = (e, item) => {
@@ -118,7 +154,7 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
     const dxPct = ((e.clientX - startX) / rect.width) * 100
     const dyPct = ((e.clientY - startY) / rect.height) * 100
     const nx = Math.max(2, Math.min(82, Math.round(origX + dxPct)))
-    const ny = Math.max(2, Math.min(82, Math.round(origY + dyPct)))
+    const ny = Math.max(8, Math.min(80, Math.round(origY + dyPct)))
     setItems(prev => prev.map(it => (it.id === id ? { ...it, x: nx, y: ny } : it)))
     dragRef.current.lastX = nx
     dragRef.current.lastY = ny
@@ -128,11 +164,12 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
     const drag = dragRef.current
     dragRef.current = null
     if (!drag || drag.lastX === undefined) return
-    await updateSubItem(roomId, 'zine', drag.id, { x: drag.lastX, y: drag.lastY })
+    await updateSubItem(roomId, 'zine', drag.id, user, { x: drag.lastX, y: drag.lastY })
   }
 
   const exportZinePng = async () => {
     setExporting(true)
+    setError('')
     try {
       const canvas = document.createElement('canvas')
       canvas.width = 1200
@@ -167,28 +204,61 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
         ctx.save()
         ctx.translate(px + 90, py + 70)
         ctx.rotate(((item.rotate || 0) * Math.PI) / 180)
+
         if (item.kind === 'note') {
-          ctx.fillStyle = '#fce7f3'
+          const colorObj = NOTE_COLORS.find(c => c.id === item.color)
+          ctx.fillStyle = colorObj?.hex || '#fce7f3'
           ctx.strokeStyle = '#0f172a'
           ctx.lineWidth = 3
-          ctx.fillRect(-90, -50, 190, 110)
-          ctx.strokeRect(-90, -50, 190, 110)
+          ctx.fillRect(-95, -55, 200, 115)
+          ctx.strokeRect(-95, -55, 200, 115)
           ctx.fillStyle = '#0f172a'
-          ctx.font = 'bold 16px sans-serif'
-          ctx.fillText((item.text || '').slice(0, 28), -75, -10)
+          ctx.font = 'bold 15px sans-serif'
+          const words = String(item.text || '').split(' ')
+          let line = ''
+          let ly = -22
+          words.forEach(w => {
+            if (`${line} ${w}`.trim().length > 22) {
+              ctx.fillText(line.trim(), -80, ly)
+              ly += 20
+              line = w
+            } else {
+              line = `${line} ${w}`
+            }
+          })
+          if (line.trim()) ctx.fillText(line.trim(), -80, ly)
         } else if (item.kind === 'sticker') {
           ctx.fillStyle = '#e0f2fe'
           ctx.strokeStyle = '#0f172a'
           ctx.lineWidth = 3
           ctx.beginPath()
-          ctx.arc(0, 0, 34, 0, Math.PI * 2)
+          ctx.arc(0, 0, 36, 0, Math.PI * 2)
           ctx.fill()
           ctx.stroke()
           ctx.fillStyle = '#0f172a'
           ctx.font = 'bold 12px monospace'
           ctx.textAlign = 'center'
-          ctx.fillText(String(item.stickerId || '★').toUpperCase(), 0, 4)
+          ctx.fillText(String(item.stickerId || 'STAR').toUpperCase(), 0, 4)
+        } else if (item.kind === 'photo' && item.mediaUrl) {
+          ctx.fillStyle = '#ffffff'
+          ctx.strokeStyle = '#0f172a'
+          ctx.lineWidth = 3
+          ctx.fillRect(-90, -75, 180, 165)
+          ctx.strokeRect(-90, -75, 180, 165)
+          const loaded = await loadCanvasImage(item.mediaUrl)
+          if (loaded) {
+            ctx.drawImage(loaded, -80, -65, 160, 115)
+          } else {
+            ctx.fillStyle = '#e2e8f0'
+            ctx.fillRect(-80, -65, 160, 115)
+          }
+          if (item.text) {
+            ctx.fillStyle = '#0f172a'
+            ctx.font = 'bold 13px sans-serif'
+            ctx.fillText(String(item.text).slice(0, 22), -80, 72)
+          }
         }
+
         ctx.restore()
       }
 
@@ -196,6 +266,8 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
       link.download = `${(roomTitle || 'memory-room').toLowerCase().replace(/\s+/g, '-')}-zine.png`
       link.href = canvas.toDataURL('image/png')
       link.click()
+    } catch {
+      setError('Could not export PNG (some external images may block canvas export).')
     } finally {
       setExporting(false)
     }
@@ -208,21 +280,27 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="dm-heading font-cartoon text-base font-bold text-slate-950">
-                Collaborative Scrapbook Zine
+                Scrapbook Zine Page
               </h2>
               <p className="dm-muted text-xs font-medium text-slate-500">
-                Drag notes, photo cutouts, and stickers anywhere on the page.
+                A freeform collage page — pin notes, photo cutouts &amp; stickers, drag them around, and export as an image.
               </p>
             </div>
             <button
               type="button"
               onClick={exportZinePng}
-              disabled={exporting}
+              disabled={exporting || items.length === 0}
               className="btn-secondary px-4 py-1.5 text-xs"
             >
               {exporting ? 'Exporting…' : 'Export Zine PNG ↓'}
             </button>
           </div>
+
+          {error && (
+            <div className="rounded-2xl border-2 border-slate-900 bg-pink-100 px-3 py-2 text-xs font-bold text-slate-900">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={addNote} className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <input
@@ -304,8 +382,7 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
         onPointerCancel={endDrag}
         className="dm-card relative min-h-[440px] w-full overflow-hidden rounded-[1.75rem] border-2 border-slate-900 bg-[#fffdf8] p-4 shadow-[0_6px_0_#0f172a] sm:min-h-[520px]"
         style={{
-          backgroundImage:
-            'radial-gradient(rgba(15,23,42,0.12) 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(rgba(15,23,42,0.12) 1px, transparent 1px)',
           backgroundSize: '20px 20px',
         }}
       >
@@ -342,16 +419,31 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
               }}
               className={`group absolute touch-none select-none ${canEdit ? 'cursor-grab active:cursor-grabbing' : ''}`}
             >
-              {canEdit && canDelete && (
-                <button
-                  type="button"
-                  onPointerDown={e => e.stopPropagation()}
-                  onClick={() => deleteSubItem(roomId, 'zine', item.id)}
-                  className="absolute -right-2 -top-2 z-20 hidden h-5 w-5 items-center justify-center rounded-full border border-slate-900 bg-pink-200 text-[10px] font-bold text-slate-900 group-hover:flex"
-                  aria-label="Remove zine item"
-                >
-                  ×
-                </button>
+              {canEdit && (
+                <div className="absolute -right-2 -top-2.5 z-20 flex items-center gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+                  <button
+                    type="button"
+                    onPointerDown={e => e.stopPropagation()}
+                    onClick={() => rotateItem(item)}
+                    className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-900 bg-sky-200 text-[10px] font-bold text-slate-900"
+                    title="Tilt / rotate"
+                    aria-label="Tilt item"
+                  >
+                    ↻
+                  </button>
+                  {canDelete && (
+                    <button
+                      type="button"
+                      onPointerDown={e => e.stopPropagation()}
+                      onClick={() => deleteSubItem(roomId, 'zine', item.id, user)}
+                      className="flex h-5 w-5 items-center justify-center rounded-full border border-slate-900 bg-pink-200 text-[10px] font-bold text-slate-900"
+                      title="Remove"
+                      aria-label="Remove zine item"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               )}
 
               {item.kind === 'note' && (
@@ -378,7 +470,7 @@ export default function ScrapbookZine({ roomId, roomTitle, user, canEdit, isOwne
                   <img
                     src={item.mediaUrl}
                     alt={item.text || 'zine cutout'}
-                    className="h-28 w-full rounded-xl border border-slate-900 object-cover pointer-events-none"
+                    className="pointer-events-none h-28 w-full rounded-xl border border-slate-900 object-cover"
                   />
                   {item.text && (
                     <p className="mt-1 truncate px-1 font-cartoon text-[11px] font-semibold text-slate-900">

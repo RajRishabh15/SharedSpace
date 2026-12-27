@@ -139,7 +139,7 @@ export default function FilmRoll({ room, user, canEdit, isOwner = false }) {
                   {canEdit && canDelete && (
                     <button
                       type="button"
-                      onClick={() => deleteSubItem(room.id, 'filmRoll', shot.id)}
+                      onClick={() => deleteSubItem(room.id, 'filmRoll', shot.id, user)}
                       className="text-pink-600 hover:underline"
                     >
                       Delete

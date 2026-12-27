@@ -174,7 +174,7 @@ export default function MemoryThreads({ roomId, user, canEdit, isOwner = false }
                   {canEdit && canDelete && (
                     <button
                       type="button"
-                      onClick={() => deleteSubItem(roomId, 'threads', th.id)}
+                      onClick={() => deleteSubItem(roomId, 'threads', th.id, user)}
                       className="dm-delete-btn rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-neutral-500 hover:border-pink-300 hover:text-pink-600"
                     >
                       Delete

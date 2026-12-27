@@ -636,17 +636,23 @@ export function subscribeSubcollection(roomId, subName, user, cb, orderField = n
 }
 
 export async function addSubItem(roomId, subName, user, data) {
+  const enriched = {
+    author: user?.displayName || user?.email || 'Member',
+    userId: user?.uid || '',
+    createdAt: new Date().toISOString(),
+    ...data,
+  }
   if (isTesterContext(user, roomId)) {
     const store = readTesterDb()
     const id = crypto.randomUUID().slice(0, 10)
     if (!store.subs[roomId]) store.subs[roomId] = {}
     if (!Array.isArray(store.subs[roomId][subName])) store.subs[roomId][subName] = []
-    store.subs[roomId][subName].push({ id, ...data })
+    store.subs[roomId][subName].push({ id, ...enriched })
     writeTesterDb(store)
     return id
   }
   if (!db) throw new Error('Firebase is not configured.')
-  const refDoc = await withTimeout(addDoc(collection(db, 'rooms', roomId, subName), data))
+  const refDoc = await withTimeout(addDoc(collection(db, 'rooms', roomId, subName), enriched))
   return refDoc.id
 }
 
