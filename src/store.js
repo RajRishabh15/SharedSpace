@@ -572,10 +572,21 @@ export async function joinRoomByInvite(roomId, code, user) {
 }
 
 export async function inviteMember(roomId, _user, rawEmail, role = 'member') {
-  if (!db) throw new Error('Firebase is not configured.')
   const email = rawEmail.trim().toLowerCase()
   if (!email) return
   const safeRole = role === 'viewer' ? 'viewer' : 'member'
+  if (String(roomId).startsWith('tester-')) {
+    const store = readTesterDb()
+    const r = store.rooms?.[roomId]
+    if (r) {
+      if (!Array.isArray(r.members)) r.members = []
+      if (!r.members.includes(email)) r.members.push(email)
+      r.roles = { ...(r.roles || {}), [email]: safeRole }
+      writeTesterDb(store)
+    }
+    return
+  }
+  if (!db) throw new Error('Firebase is not configured.')
   // Use setDoc with merge so emails containing '.' (e.g. .com) are stored as literal map keys instead of nested paths
   await setDoc(
     doc(db, 'rooms', roomId),
@@ -588,9 +599,18 @@ export async function inviteMember(roomId, _user, rawEmail, role = 'member') {
 }
 
 export async function updateMemberRole(roomId, _user, rawEmail, role) {
-  if (!db) throw new Error('Firebase is not configured.')
   const email = rawEmail.trim().toLowerCase()
   const safeRole = role === 'viewer' ? 'viewer' : 'member'
+  if (String(roomId).startsWith('tester-')) {
+    const store = readTesterDb()
+    const r = store.rooms?.[roomId]
+    if (r) {
+      r.roles = { ...(r.roles || {}), [email]: safeRole }
+      writeTesterDb(store)
+    }
+    return
+  }
+  if (!db) throw new Error('Firebase is not configured.')
   await setDoc(
     doc(db, 'rooms', roomId),
     {
@@ -601,8 +621,17 @@ export async function updateMemberRole(roomId, _user, rawEmail, role) {
 }
 
 export async function removeMember(roomId, rawEmail) {
-  if (!db) throw new Error('Firebase is not configured.')
   const email = rawEmail.trim().toLowerCase()
+  if (String(roomId).startsWith('tester-')) {
+    const store = readTesterDb()
+    const r = store.rooms?.[roomId]
+    if (r && Array.isArray(r.members)) {
+      r.members = r.members.filter(m => m !== email)
+      writeTesterDb(store)
+    }
+    return
+  }
+  if (!db) throw new Error('Firebase is not configured.')
   await updateDoc(doc(db, 'rooms', roomId), {
     members: arrayRemove(email),
   })

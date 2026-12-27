@@ -200,10 +200,14 @@ export default function Room({ user, isDark = false }) {
     try {
       const code = room.inviteCode || (await generateInviteCode(id))
       const url = `${window.location.origin}/join/${id}?code=${code}`
-      await navigator.clipboard?.writeText(url)
-      setCopiedLink(true)
-      setInviteNotice('Shareable invite link copied to clipboard!')
-      setTimeout(() => setCopiedLink(false), 2500)
+      try {
+        await navigator.clipboard?.writeText(url)
+        setCopiedLink(true)
+        setInviteNotice('Shareable invite link copied to clipboard!')
+        setTimeout(() => setCopiedLink(false), 2500)
+      } catch {
+        setInviteNotice('Invite link ready below — tap to copy and share!')
+      }
     } catch (err) {
       setInviteError(err?.message || 'Could not generate invite link.')
     }
@@ -418,6 +422,19 @@ export default function Room({ user, isDark = false }) {
                       )
                     })}
                   </div>
+
+                  {isOwner && room.inviteCode && (
+                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
+                      <input
+                        type="text"
+                        readOnly
+                        onClick={e => e.currentTarget.select()}
+                        value={`${window.location.origin}/join/${id}?code=${room.inviteCode}`}
+                        className="input py-1.5 font-mono text-[11px]"
+                        aria-label="Shareable invite link"
+                      />
+                    </div>
+                  )}
 
                   {inviteError && (
                     <p className="rounded-xl border border-pink-300 bg-pink-100 px-3 py-1.5 text-xs font-bold text-slate-900">

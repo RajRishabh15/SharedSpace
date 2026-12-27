@@ -315,7 +315,7 @@ function AppShell() {
                 <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
                 <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
                 <Route path="/room/:id" element={user ? <Room user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
-                <Route path="/join/:roomId" element={user ? <JoinRoom user={user} isDark={isDark} /> : <Navigate to="/login" replace />} />
+                <Route path="/join/:roomId" element={<JoinRoom user={user} isDark={isDark} />} />
                 <Route
                   path="/account"
                   element={
