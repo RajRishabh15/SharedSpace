@@ -38,13 +38,21 @@ const MusicMemories = lazy(() => import('../components/MusicMemories'))
 const VideoMemories = lazy(() => import('../components/VideoMemories'))
 const TimeCapsule = lazy(() => import('../components/TimeCapsule'))
 const MemoryMap = lazy(() => import('../components/MemoryMap'))
+const ScrapbookZine = lazy(() => import('../components/ScrapbookZine'))
+const FilmRoll = lazy(() => import('../components/FilmRoll'))
+const MemoryThreads = lazy(() => import('../components/MemoryThreads'))
+const MemoryReceipt = lazy(() => import('../components/MemoryReceipt'))
+const SlimeBuddy = lazy(() => import('../components/SlimeBuddy'))
 
 const TABS = [
   { id: 'Memories', label: 'Memories', Icon: StickerCamera },
   { id: 'Timeline', label: 'Timeline', Icon: StickerStar },
+  { id: 'Zine', label: 'Zine', Icon: DoodleSquiggle },
+  { id: 'Film Roll', label: 'Film Roll', Icon: StickerCamera },
   { id: 'Whiteboard', label: 'Whiteboard', Icon: StickerPlane },
   { id: 'Music', label: 'Music', Icon: DoodleMusicNote },
   { id: 'Videos', label: 'Videos', Icon: DoodleFilmStrip },
+  { id: 'Threads', label: 'Threads', Icon: StickerStar },
   { id: 'Time Capsule', label: 'Time Capsule', Icon: StickerCapsule },
   { id: 'Map', label: 'Map', Icon: DoodleCloud },
 ]
@@ -73,12 +81,21 @@ export default function Room({ user, isDark = false }) {
   const [inviteError, setInviteError] = useState('')
   const [copiedLink, setCopiedLink] = useState(false)
   const [activeMembers, setActiveMembers] = useState([])
+  const [memoriesList, setMemoriesList] = useState([])
+  const [songsList, setSongsList] = useState([])
+  const [radioIndex, setRadioIndex] = useState(0)
+  const [radioPlaying, setRadioPlaying] = useState(false)
+  const [showReceipt, setShowReceipt] = useState(false)
+  const [showRoomMemo, setShowRoomMemo] = useState(false)
   const [counts, setCounts] = useState({
     Memories: 0,
     Timeline: 0,
+    Zine: 0,
+    'Film Roll': 0,
     Whiteboard: 0,
     Music: 0,
     Videos: 0,
+    Threads: 0,
     'Time Capsule': 0,
     Map: 0,
   })
@@ -103,17 +120,28 @@ export default function Room({ user, isDark = false }) {
     if (!room?.id) return
     const unsubs = [
       subscribeSubcollection(room.id, 'memories', user, list => {
+        setMemoriesList(list)
         const mapped = list.filter(m => m.location || (typeof m.lat === 'number' && typeof m.lng === 'number')).length
         setCounts(prev => ({ ...prev, Memories: list.length, Timeline: list.length, Map: mapped }))
       }),
+      subscribeSubcollection(room.id, 'zine', user, list =>
+        setCounts(prev => ({ ...prev, Zine: list.length }))
+      ),
+      subscribeSubcollection(room.id, 'filmRoll', user, list =>
+        setCounts(prev => ({ ...prev, 'Film Roll': list.length }))
+      ),
       subscribeSubcollection(room.id, 'strokes', user, list =>
         setCounts(prev => ({ ...prev, Whiteboard: list.length }))
       ),
-      subscribeSubcollection(room.id, 'music', user, list =>
+      subscribeSubcollection(room.id, 'music', user, list => {
+        setSongsList(list)
         setCounts(prev => ({ ...prev, Music: list.length }))
-      ),
+      }),
       subscribeSubcollection(room.id, 'videos', user, list =>
         setCounts(prev => ({ ...prev, Videos: list.length }))
+      ),
+      subscribeSubcollection(room.id, 'threads', user, list =>
+        setCounts(prev => ({ ...prev, Threads: list.length }))
       ),
       subscribeSubcollection(room.id, 'capsules', user, list =>
         setCounts(prev => ({ ...prev, 'Time Capsule': list.length }))
@@ -288,6 +316,20 @@ export default function Room({ user, isDark = false }) {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={() => setShowReceipt(true)}
+                className="btn-secondary px-3.5 py-2 text-xs"
+              >
+                Receipt 🧾
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRoomMemo(v => !v)}
+                className="btn-secondary px-3.5 py-2 text-xs"
+              >
+                {showRoomMemo ? 'Hide Memo' : 'Room Memo'}
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowMembers(v => !v)}
                 className="btn-secondary px-4 py-2 text-xs"
               >
@@ -450,6 +492,86 @@ export default function Room({ user, isDark = false }) {
         </div>
       </section>
 
+      {/* Ambient Room Radio Mini-Bar */}
+      {songsList.length > 0 && (
+        <div className="dm-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-slate-900 bg-gradient-to-r from-sky-50 via-violet-50 to-pink-50 px-4 py-2.5 shadow-[0_3px_0_#0f172a]">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-slate-900 bg-emerald-200 text-xs ${radioPlaying ? 'animate-spin' : ''}`}>
+              💿
+            </span>
+            <div className="min-w-0">
+              <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-violet-700">
+                Room Radio · {radioPlaying ? 'Vibing' : 'Paused'}
+              </p>
+              <p className="dm-heading truncate text-xs font-bold text-slate-950">
+                {songsList[radioIndex % songsList.length]?.title || songsList[radioIndex % songsList.length]?.url}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setRadioPlaying(p => !p)}
+              className="btn-secondary px-3 py-1 text-[11px]"
+            >
+              {radioPlaying ? 'Pause' : 'Play Vibe'}
+            </button>
+            {songsList.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setRadioIndex(i => (i + 1) % songsList.length)}
+                className="btn-secondary px-2.5 py-1 text-[11px]"
+              >
+                Next ⏭
+              </button>
+            )}
+            {songsList[radioIndex % songsList.length]?.url && (
+              <a
+                href={songsList[radioIndex % songsList.length].url}
+                target="_blank"
+                rel="noreferrer"
+                className="btn px-3 py-1 text-[11px]"
+              >
+                Open ↗
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Living Room Memo Mascot */}
+      {showRoomMemo && (
+        <div className="glass-surface dm-card flex flex-col items-center justify-between gap-4 bg-gradient-to-br from-sky-50 via-white to-pink-50 sm:flex-row">
+          <div className="space-y-1 text-center sm:text-left">
+            <span className="glass-pill dm-chip bg-white text-[10px] text-slate-900">Room Mascot</span>
+            <h3 className="dm-heading font-cartoon text-lg font-bold text-slate-950">
+              Memo is keeping an eye on {room.title}!
+            </h3>
+            <p className="dm-body text-xs font-semibold text-slate-600">
+              Tap or drag Memo anytime — Memo reacts to your memories, film roll, and sealed capsules.
+            </p>
+          </div>
+          <Suspense fallback={null}>
+            <SlimeBuddy
+              variant="mint"
+              size="sm"
+              name="Memo"
+              quotes={[
+                `We have ${counts.Memories} memory(ies) in ${room.title}!`,
+                counts['Film Roll'] > 0
+                  ? `${counts['Film Roll']} shot(s) on the disposable film roll!`
+                  : 'Try snapping a hidden photo in Film Roll!',
+                counts['Time Capsule'] > 0
+                  ? `${counts['Time Capsule']} capsule(s) waiting for the future!`
+                  : 'Seal a group ritual capsule for later!',
+                'Pin a memory + song together in Threads!',
+              ]}
+            />
+          </Suspense>
+        </div>
+      )}
+
       {!canEdit && (
         <div className="glass-pill px-4 py-2 text-xs text-neutral-700">
           Read-only Viewer access in this room.
@@ -459,12 +581,26 @@ export default function Room({ user, isDark = false }) {
       <Suspense fallback={<LoadingScreen isDark={isDark} label={`Loading ${tab}…`} />}>
         {tab === 'Memories' && <MemoriesWall roomId={id} user={user} canEdit={canEdit} isOwner={isOwner} />}
         {tab === 'Timeline' && <Timeline roomId={id} user={user} canEdit={canEdit} />}
+        {tab === 'Zine' && <ScrapbookZine roomId={id} roomTitle={room.title} user={user} canEdit={canEdit} isOwner={isOwner} />}
+        {tab === 'Film Roll' && <FilmRoll room={room} user={user} canEdit={canEdit} isOwner={isOwner} />}
         {tab === 'Whiteboard' && <Whiteboard roomId={id} user={user} canEdit={canEdit} isDark={isDark} />}
         {tab === 'Music' && <MusicMemories roomId={id} user={user} canEdit={canEdit} isOwner={isOwner} />}
         {tab === 'Videos' && <VideoMemories roomId={id} user={user} canEdit={canEdit} isOwner={isOwner} />}
+        {tab === 'Threads' && <MemoryThreads roomId={id} user={user} canEdit={canEdit} isOwner={isOwner} />}
         {tab === 'Time Capsule' && <TimeCapsule roomId={id} user={user} canEdit={canEdit} isOwner={isOwner} />}
         {tab === 'Map' && <MemoryMap roomId={id} user={user} />}
       </Suspense>
+
+      {showReceipt && (
+        <Suspense fallback={null}>
+          <MemoryReceipt
+            room={room}
+            counts={counts}
+            memories={memoriesList}
+            onClose={() => setShowReceipt(false)}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

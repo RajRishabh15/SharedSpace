@@ -749,7 +749,8 @@ export async function uploadRoomAudio(roomId, user, blob) {
   return blobToDataUrl(blob)
 }
 
-export async function addTimeCapsule(roomId, user, { title, unlockDate, content }) {
+export async function addTimeCapsule(roomId, user, { title, unlockDate, content, isGroupPrompt = false }) {
+  const authorName = user.displayName || user.email
   if (isTesterContext(user, roomId)) {
     const store = readTesterDb()
     const id = crypto.randomUUID().slice(0, 10)
@@ -760,11 +761,13 @@ export async function addTimeCapsule(roomId, user, { title, unlockDate, content 
       id,
       title: title.trim() || 'Message for Future Us',
       unlockDate,
+      isGroupPrompt: Boolean(isGroupPrompt),
+      contributors: [authorName],
       userId: user.uid,
-      author: user.displayName || user.email,
+      author: authorName,
       createdAt: new Date().toLocaleDateString('en-CA'),
     })
-    store.subs[roomId].capsuleSecrets[id] = { content: content.trim(), unlockDate }
+    store.subs[roomId].capsuleSecrets[id] = { content: content.trim(), unlockDate, author: authorName }
     writeTesterDb(store)
     return id
   }
@@ -775,21 +778,105 @@ export async function addTimeCapsule(roomId, user, { title, unlockDate, content 
     addDoc(collection(db, 'rooms', roomId, 'capsules'), {
       title: title.trim() || 'Message for Future Us',
       unlockDate,
+      isGroupPrompt: Boolean(isGroupPrompt),
+      contributors: [authorName],
       userId: user.uid,
-      author: user.displayName || user.email,
+      author: authorName,
       createdAt: new Date().toLocaleDateString('en-CA'),
     })
   )
   // Secret content lives in capsuleSecrets/{id} so Firestore rules can block reads until unlockAt
   await withTimeout(
     setDoc(doc(db, 'rooms', roomId, 'capsuleSecrets', capRef.id), {
+      capsuleId: capRef.id,
       content: content.trim(),
+      author: authorName,
       unlockDate,
       unlockAt,
       userId: user.uid,
     })
   )
   return capRef.id
+}
+
+export async function addGroupCapsuleEntry(roomId, user, { capId, unlockDate, content }) {
+  const authorName = user.displayName || user.email
+  if (isTesterContext(user, roomId)) {
+    const store = readTesterDb()
+    const cap = store.subs?.[roomId]?.capsules?.find(c => c.id === capId)
+    if (cap) {
+      const list = Array.isArray(cap.contributors) ? cap.contributors : []
+      if (!list.includes(authorName)) cap.contributors = [...list, authorName]
+    }
+    const key = `${capId}__${user.uid}`
+    if (!store.subs[roomId].capsuleSecrets) store.subs[roomId].capsuleSecrets = {}
+    store.subs[roomId].capsuleSecrets[key] = {
+      capsuleId: capId,
+      content: content.trim(),
+      author: authorName,
+      unlockDate,
+    }
+    writeTesterDb(store)
+    return
+  }
+  if (!db) throw new Error('Firebase is not configured.')
+  const unlockAtDate = new Date(`${unlockDate}T00:00:00`)
+  const unlockAt = Timestamp.fromDate(Number.isNaN(unlockAtDate.getTime()) ? new Date() : unlockAtDate)
+  const secretId = `${capId}__${user.uid}`
+  await withTimeout(
+    setDoc(doc(db, 'rooms', roomId, 'capsuleSecrets', secretId), {
+      capsuleId: capId,
+      content: content.trim(),
+      author: authorName,
+      unlockDate,
+      unlockAt,
+      userId: user.uid,
+    })
+  )
+  await withTimeout(
+    updateDoc(doc(db, 'rooms', roomId, 'capsules', capId), {
+      contributors: arrayUnion(authorName),
+    })
+  )
+}
+
+export async function fetchUnlockedCapsuleEntries(roomId, capId) {
+  if (String(roomId).startsWith('tester-')) {
+    const store = readTesterDb()
+    const all = store.subs?.[roomId]?.capsuleSecrets || {}
+    const entries = []
+    if (all[capId]) entries.push({ id: capId, ...all[capId] })
+    Object.entries(all).forEach(([k, val]) => {
+      if (k.startsWith(`${capId}__`)) entries.push({ id: k, ...val })
+    })
+    return entries
+  }
+  if (!db) return []
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'rooms', roomId, 'capsuleSecrets'), where('capsuleId', '==', capId))
+    )
+    if (!snap.empty) {
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    }
+    const single = await getDoc(doc(db, 'rooms', roomId, 'capsuleSecrets', capId))
+    return single.exists() ? [{ id: single.id, ...single.data() }] : []
+  } catch {
+    return []
+  }
+}
+
+export async function developFilmRoll(roomId, user, developed = true) {
+  if (isTesterContext(user, roomId)) {
+    const store = readTesterDb()
+    if (store.rooms?.[roomId]) {
+      store.rooms[roomId].filmDeveloped = developed
+      writeTesterDb(store)
+    }
+    return
+  }
+  if (!db) return
+  await updateDoc(doc(db, 'rooms', roomId), { filmDeveloped: developed })
 }
 
 export async function deleteTimeCapsule(roomId, capId) {
