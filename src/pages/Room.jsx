@@ -79,6 +79,7 @@ export default function Room({ user, isDark = false }) {
   const [inviting, setInviting] = useState(false)
   const [inviteNotice, setInviteNotice] = useState('')
   const [inviteError, setInviteError] = useState('')
+  const [lastInvited, setLastInvited] = useState(null)
   const [copiedLink, setCopiedLink] = useState(false)
   const [activeMembers, setActiveMembers] = useState([])
   const [memoriesList, setMemoriesList] = useState([])
@@ -178,6 +179,7 @@ export default function Room({ user, isDark = false }) {
     if (!clean || inviting) return
     setInviteError('')
     setInviteNotice('')
+    setLastInvited(null)
     if (clean === user.email?.toLowerCase()) {
       setInviteError('You are already the owner of this room.')
       return
@@ -185,8 +187,37 @@ export default function Room({ user, isDark = false }) {
     setInviting(true)
     try {
       await inviteMember(id, user, clean, inviteRole)
+      const code = room.inviteCode || (await generateInviteCode(id))
+      const inviteUrl = `${window.location.origin}/join/${id}?code=${code}`
       setInviteEmail('')
-      setInviteNotice(`Invited ${clean} as ${inviteRole}.`)
+
+      let emailSent = false
+      try {
+        const res = await fetch('/api/send-invite', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            toEmail: clean,
+            roomTitle: room.title,
+            inviterName: user.displayName || user.email,
+            inviteUrl,
+            role: inviteRole,
+          }),
+        })
+        if (res.ok) {
+          const data = await res.json()
+          emailSent = Boolean(data?.sent)
+        }
+      } catch {
+        // Fallback to manual mailto / link share
+      }
+
+      if (emailSent) {
+        setInviteNotice(`Invited ${clean} as ${inviteRole} and sent an email invite!`)
+      } else {
+        setLastInvited({ email: clean, url: inviteUrl })
+        setInviteNotice(`Added ${clean} as ${inviteRole} — they'll see the room on login, or click Send Email below!`)
+      }
     } catch (err) {
       setInviteError(err?.message || 'Unable to invite member.')
     } finally {
@@ -442,9 +473,21 @@ export default function Room({ user, isDark = false }) {
                     </p>
                   )}
                   {inviteNotice && (
-                    <p className="rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-1.5 text-xs font-bold text-slate-900">
-                      {inviteNotice}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-1.5 text-xs font-bold text-slate-900">
+                      <span>{inviteNotice}</span>
+                      {lastInvited && (
+                        <a
+                          href={`mailto:${encodeURIComponent(lastInvited.email)}?subject=${encodeURIComponent(
+                            `Join "${room.title}" on Memory Rooms`
+                          )}&body=${encodeURIComponent(
+                            `Hey! I added you to "${room.title}" on Memory Rooms.\n\nOpen the room here:\n${lastInvited.url}`
+                          )}`}
+                          className="rounded-full border border-slate-900 bg-white px-3 py-0.5 text-[11px] font-bold text-slate-900 hover:bg-sky-50"
+                        >
+                          Send Email ✉️
+                        </a>
+                      )}
+                    </div>
                   )}
 
                   {isOwner && (
